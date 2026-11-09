@@ -3,11 +3,22 @@ class SleepManager {
         this.currentAstronautId = "ast-01";
         this.storageKey = "astra_sleep_logs";
         this.chartInstance = null;
+        this.backendLogs = null;
+        this.backendError = "";
         this.init();
     }
 
     async init() {
-        const astronauts = DEMO_DATA.astronauts;
+        const user = window.authService?.getCurrentUser();
+        let astronauts = DEMO_DATA.astronauts;
+        if (window.apiService?.isApiMode) {
+            if (!user?.astronautId) { this.backendLogs = []; this.backendError = "Înregistrările personale de somn sunt disponibile conturilor de astronaut."; }
+            else {
+                this.currentAstronautId = user.astronautId;
+                astronauts = [{ id: user.astronautId, name: user.fullName, role: "Astronaut" }];
+                await this.refreshBackendLogs();
+            }
+        }
         const select = document.getElementById("astronautSelect");
         if (select) {
             select.innerHTML = "";
@@ -37,6 +48,7 @@ class SleepManager {
     }
 
     getLogs() {
+        if (window.apiService?.isApiMode) return this.backendLogs || [];
         try {
             const data = localStorage.getItem(`${this.storageKey}_${this.currentAstronautId}`);
             if (!data) {
@@ -55,13 +67,28 @@ class SleepManager {
         }
     }
 
+    async refreshBackendLogs() {
+        try {
+            const metrics = await window.apiService.getMetrics(this.currentAstronautId);
+            const days = new Map();
+            metrics.filter(m => ["SLEEP_DURATION", "SLEEP_QUALITY", "FATIGUE_LEVEL"].includes(m.metricType)).forEach(m => {
+                const day = (m.measuredAt || m.createdAt || "").slice(0, 10); if (!days.has(day)) days.set(day, { date: day, hours: null, quality: "N/A", interruptions: "N/A", fatigue: "N/A" });
+                const row = days.get(day);
+                if (m.metricType === "SLEEP_DURATION") row.hours = m.value;
+                if (m.metricType === "SLEEP_QUALITY") row.quality = `Score ${m.value}`;
+                if (m.metricType === "FATIGUE_LEVEL") row.fatigue = `Score ${m.value}`;
+            });
+            this.backendLogs = [...days.values()].reverse(); this.backendError = "";
+        } catch (error) { this.backendLogs = []; this.backendError = error.message; }
+    }
+
     saveLog(newLog) {
         const logs = this.getLogs();
         logs.push(newLog);
         localStorage.setItem(`${this.storageKey}_${this.currentAstronautId}`, JSON.stringify(logs));
     }
 
-    handleFormSubmit() {
+    async handleFormSubmit() {
         const entry = {
             date: "Azi (" + new Date().toISOString().substring(5, 10) + ")",
             hours: parseFloat(document.getElementById("logSleepDuration").value),
@@ -72,14 +99,20 @@ class SleepManager {
             fatigue: document.getElementById("logFatigueLevel").value
         };
 
-        this.saveLog(entry);
-        alert("Înregistrarea de somn a fost salvată local cu succes!");
+        if (window.apiService?.isApiMode) {
+            const entries = [["SLEEP_DURATION", entry.hours, "h"], ["SLEEP_QUALITY", ({ Poor: 1, Fair: 2, Good: 4, Excellent: 5 })[entry.quality] || 3, "score"], ["FATIGUE_LEVEL", ({ Low: 1, Moderate: 3, High: 5 })[entry.fatigue] || 3, "score"]];
+            try { for (const [metricType, value, unit] of entries) await window.apiService.createMetric(this.currentAstronautId, { metricType, value, unit, measuredAt: new Date().toISOString(), source: "MANUAL" }); await this.refreshBackendLogs(); }
+            catch (error) { alert(`Salvarea în backend a eșuat: ${error.message}`); return; }
+            alert("Datele de somn au fost salvate în backend.");
+        } else { this.saveLog(entry); alert("Înregistrarea de somn a fost salvată local (demo)."); }
+        document.getElementById("sleepLogForm")?.reset();
         this.renderAll();
     }
 
     renderAll() {
         const logs = this.getLogs();
-        const latest = logs[logs.length - 1] || { hours: 7.5, quality: "Good", bedtime: "22:30", wakeTime: "06:00", interruptions: 1, fatigue: "Low" };
+        const latest = logs[logs.length - 1] || (window.apiService?.isApiMode ? { hours: "N/A", quality: "N/A", bedtime: "N/A", wakeTime: "N/A", interruptions: "N/A", fatigue: "N/A" } : { hours: 7.5, quality: "Good", bedtime: "22:30", wakeTime: "06:00", interruptions: 1, fatigue: "Low" });
+        if (window.apiService?.isApiMode && !logs.length) { const status = document.getElementById("sleepRecommendationsList"); if (status) status.textContent = this.backendError || "Nu există măsurători de somn în backend."; }
 
         // A. Sleep Overview Cards
         const overviewGrid = document.getElementById("sleepOverviewGrid");

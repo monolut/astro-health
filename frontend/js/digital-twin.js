@@ -5,6 +5,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 class DigitalTwinManager {
     constructor() {
         this.currentAstronautId = null;
+        this.apiAstronauts = null;
+        this.apiVitals = {};
         this.chartInstance = null;
         this.selectedBone = null;
         this.originalMaterials = new Map();
@@ -282,6 +284,23 @@ class DigitalTwinManager {
 
     initUIData() {
         const select = document.getElementById("astronautSelect");
+        if (window.apiService?.isApiMode) {
+            const user = window.authService?.getCurrentUser();
+            window.apiService.getAstronauts().then(async astronauts => {
+                this.apiAstronauts = astronauts;
+                if (select) {
+                    select.innerHTML = "";
+                    astronauts.forEach(ast => { const option = document.createElement("option"); option.value = ast.id; option.textContent = `${ast.fullName} · Backend`; select.appendChild(option); });
+                    this.currentAstronautId = user?.astronautId || String(astronauts[0]?.id || "");
+                    select.value = this.currentAstronautId;
+                    select.addEventListener("change", async e => { this.currentAstronautId = e.target.value; await this.loadApiMetrics(); this.refreshUI(); });
+                } else this.currentAstronautId = user?.astronautId || String(astronauts[0]?.id || "");
+                await this.loadApiMetrics(); this.refreshUI();
+            }).catch(error => { this.apiError = error.message; this.apiAstronauts = []; this.refreshUI(); });
+            this.apiAstronauts = [];
+            this.refreshUI();
+            return;
+        }
         if (select && typeof DEMO_DATA !== 'undefined') {
             DEMO_DATA.astronauts.forEach(ast => {
                 const opt = document.createElement("option");
@@ -298,9 +317,18 @@ class DigitalTwinManager {
         this.refreshUI();
     }
 
+    async loadApiMetrics() {
+        if (!this.currentAstronautId) return;
+        const metrics = await window.apiService.getMetrics(this.currentAstronautId);
+        const result = {};
+        metrics.forEach(m => { if (!result[m.metricType]) result[m.metricType] = { value: m.value, unit: m.unit, source: m.source, measuredAt: m.measuredAt }; });
+        this.apiVitals = { heartRate: result.HEART_RATE, spo2: result.SPO2, bloodPressure: result.BLOOD_PRESSURE_SYSTOLIC && result.BLOOD_PRESSURE_DIASTOLIC ? { value: `${result.BLOOD_PRESSURE_SYSTOLIC.value}/${result.BLOOD_PRESSURE_DIASTOLIC.value}`, unit: "mmHg" } : null };
+    }
+
     getAstronautData() {
-        const vitals = DEMO_DATA.vitals?.[this.currentAstronautId] || {};
-        const ast = DEMO_DATA.astronauts.find(a => a.id === this.currentAstronautId) || {};
+        const apiMode = window.apiService?.isApiMode;
+        const vitals = apiMode ? (this.apiVitals || {}) : (DEMO_DATA.vitals?.[this.currentAstronautId] || {});
+        const ast = apiMode ? ((this.apiAstronauts || []).find(a => String(a.id) === String(this.currentAstronautId)) || {}) : (DEMO_DATA.astronauts.find(a => a.id === this.currentAstronautId) || {});
         let alerts = [];
         if (ast.userId) {
             try {
@@ -308,10 +336,12 @@ class DigitalTwinManager {
                 if (stored) alerts = JSON.parse(stored);
             } catch (e) {}
         }
-        return { vitals, ast, alerts };
+        if (apiMode) alerts = [];
+        return { vitals, ast: { ...ast, name: ast.fullName || ast.name, role: ast.role || "ASTRONAUT" }, alerts };
     }
 
     calculateHealthScore(vitals, alerts) {
+        if (window.apiService?.isApiMode) return { score: 0, status: "GRAY", reason: "Backend-ul furnizează măsurători, dar nu calculează un scor clinic." };
         if (!vitals || Object.keys(vitals).length === 0) return { score: 0, status: "GRAY", reason: "Insufficient Data" };
         let score = 100, status = "GREEN";
         const activeAlerts = alerts.filter(a => a.status !== "RESOLVED");

@@ -90,12 +90,14 @@
         </div>
     </form>
     <div class="demo-creds">
-        <strong>Conturi demo testare</strong> (parola pentru toate: <code>ASTRA-Demo-2026!</code>):<br>
+        <strong>Conturi demo locale</strong> (disponibile doar în Demo Mode; parola: <code>ASTRA-Demo-2026!</code>):<br>
         - Astronaut: mihailertea@gmail.com<br>
         - Medic: elena.vancea@astra.med<br>
         - Comandant: john.miller@astra.cmd
     </div>
+    <label style="font-size:.8rem;color:var(--text-muted);display:flex;gap:8px;align-items:center"><input id="apiModeToggle" type="checkbox"> Conectare la backend Spring Boot (debifat = demo local)</label>
 </div>
+<script src="js/api.js"></script>
 <script src="js/auth.js"></script>
 <script>
     document.getElementById("loginForm").addEventListener("submit", async (e) => {

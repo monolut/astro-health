@@ -74,6 +74,12 @@ class AuthService {
             const session = localStorage.getItem(this.sessionKey);
             if (!session) return null;
             const sessionUser = JSON.parse(session);
+            if (sessionUser?.accessToken && sessionUser?.userId) {
+                return { id: String(sessionUser.userId), fullName: sessionUser.fullName || sessionUser.email, email: sessionUser.email,
+                    role: sessionUser.role === "DOCTOR" ? "MEDICAL_OFFICER" : sessionUser.role, backendRole: sessionUser.role,
+                    astronautId: sessionUser.astronautId == null ? null : String(sessionUser.astronautId), crewId: sessionUser.crewId,
+                    avatar: sessionUser.role === "DOCTOR" ? "👩‍⚕️" : "🧑‍🚀", source: "backend" };
+            }
             if (!sessionUser || typeof sessionUser.id !== "string") return null;
             const canonicalUser = this.readUsers().find((user) => user.id === sessionUser.id && user.status === "Active");
             if (!canonicalUser) return null;
@@ -108,6 +114,12 @@ class AuthService {
     }
 
     async login(email, password) {
+        if (window.apiService?.isApiMode) {
+            const auth = await window.apiService.login(String(email || "").trim(), String(password || ""));
+            const session = { ...auth, lastLogin: new Date().toISOString(), source: "backend" };
+            localStorage.setItem(this.sessionKey, JSON.stringify(session));
+            return this.getCurrentUser();
+        }
         const normalizedEmail = String(email || "").trim().toLowerCase();
         const user = this.readUsers().find((candidate) => String(candidate.email).toLowerCase() === normalizedEmail);
         if (!user || !(await this.verifyPassword(String(password || ""), user.passwordHash, user.id))) {
@@ -121,6 +133,15 @@ class AuthService {
     }
 
     async signup(userData) {
+        if (window.apiService?.isApiMode) {
+            const auth = await window.apiService.registerAstronaut({
+                fullName: String(userData.fullName || "").trim(), email: String(userData.email || "").trim(),
+                password: String(userData.password || ""), crewId: String(userData.crewId || "").trim(),
+                nationality: userData.nationality || null, missionName: userData.missionName || null
+            });
+            localStorage.setItem(this.sessionKey, JSON.stringify({ ...auth, lastLogin: new Date().toISOString(), source: "backend" }));
+            return this.getCurrentUser();
+        }
         const users = this.readUsers();
         const email = String(userData.email || "").trim().toLowerCase();
         if (users.some((user) => String(user.email).toLowerCase() === email)) throw new Error("Adresa de email este deja înregistrată.");

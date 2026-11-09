@@ -5,6 +5,9 @@ class MedicalOperationsCenter {
     constructor() {
         if (!this.checkAccess()) return;
         this.storageKeyNotes = "astra_medical_officer_notes";
+        this.apiCrew = null;
+        this.apiMetricsByAstronaut = {};
+        this.apiError = "";
         this.init();
     }
 
@@ -18,14 +21,21 @@ class MedicalOperationsCenter {
         }
         return true;
     }
-    init() {
+    async init() {
         document.getElementById("rosterSearch")?.addEventListener("input", () => this.renderRoster());
         document.getElementById("rosterFilterStatus")?.addEventListener("change", () => this.renderRoster());
 
+        if (window.apiService?.isApiMode) {
+            try {
+                this.apiCrew = await window.apiService.getAstronauts();
+                await Promise.all(this.apiCrew.map(async astronaut => { this.apiMetricsByAstronaut[astronaut.id] = await window.apiService.getMetrics(astronaut.id); }));
+            } catch (error) { this.apiError = error.message; this.apiCrew = []; }
+        }
         this.renderAll();
     }
 
     getCrewMembers() {
+        if (window.apiService?.isApiMode) return (this.apiCrew || []).map(ast => ({ ...ast, name: ast.fullName, role: "Astronaut", mission: ast.missionName || "Mission" }));
         // Returnează lista completă de astronauți din demo-data sau stocare
         return DEMO_DATA.astronauts || [
             { id: "ast-01", name: "Cmdr. Elena Vance", role: "Commander", mission: "ARTEMIS-IV" },
@@ -35,6 +45,7 @@ class MedicalOperationsCenter {
     }
 
     evaluateAstronautStatus(astId) {
+        if (window.apiService?.isApiMode) return { status: "GRAY", label: "Statusul clinic nu este calculat de backend", badgeClass: "badge-gray", activeAlerts: [] };
         // Reguli de Clasificare Medicală: RED, YELLOW, GREEN, GRAY
         const alerts = JSON.parse(localStorage.getItem(`astra_smart_alerts_${astId}`)) || [];
         const activeAlerts = alerts.filter(a => a.status !== "RESOLVED");
@@ -107,7 +118,7 @@ class MedicalOperationsCenter {
 
         // Filtrare
         if (search) {
-            crew = crew.filter(c => c.name.toLowerCase().includes(search) || c.id.toLowerCase().includes(search));
+            crew = crew.filter(c => String(c.name || "").toLowerCase().includes(search) || String(c.id).toLowerCase().includes(search));
         }
         if (filterStatus !== "ALL") {
             crew = crew.filter(c => c.classification.status === filterStatus);
@@ -120,7 +131,7 @@ class MedicalOperationsCenter {
         }
 
         crew.forEach(ast => {
-            const vitals = DEMO_DATA.vitals?.[ast.id] || {};
+            const vitals = window.apiService?.isApiMode ? this.summarizeMetrics(this.apiMetricsByAstronaut[ast.id] || []) : (DEMO_DATA.vitals?.[ast.id] || {});
             const tr = document.createElement("tr");
             tr.className = "roster-row";
             tr.innerHTML = `
@@ -128,7 +139,7 @@ class MedicalOperationsCenter {
                 <td><strong>${escapeHtml(ast.name)}</strong><div style="font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(ast.id)} | ${escapeHtml(ast.role)}</div></td>
                 <td>${vitals.heartRate?.value || 'N/A'} bpm / ${vitals.spo2?.value || 'N/A'}%</td>
                 <td>${vitals.bloodPressure?.value || 'N/A'}</td>
-                <td>7.8h (Good)</td>
+                <td>${window.apiService?.isApiMode ? "N/A" : "7.8h (Demo)"}</td>
                 <td><span style="color: ${ast.classification.activeAlerts.length > 0 ? 'var(--accent-orange)' : 'var(--text-muted)'}; font-weight: bold;">${ast.classification.activeAlerts.length} active</span></td>
                 <td>Acum 12 min</td>
             `;
@@ -140,6 +151,7 @@ class MedicalOperationsCenter {
     renderAlertsFeed() {
         const container = document.getElementById("medicalAlertsFeed");
         if (!container) return;
+        if (window.apiService?.isApiMode) { container.textContent = "Alertele nu sunt disponibile prin API."; return; }
 
         let allAlerts = [];
         const crew = this.getCrewMembers();
@@ -203,7 +215,7 @@ class MedicalOperationsCenter {
     openMedicalProfile(ast) {
         const modal = document.getElementById("medicalProfileModal");
         const container = document.getElementById("modalContainer");
-        const vitals = DEMO_DATA.vitals?.[ast.id] || {};
+        const vitals = window.apiService?.isApiMode ? this.summarizeMetrics(this.apiMetricsByAstronaut[ast.id] || []) : (DEMO_DATA.vitals?.[ast.id] || {});
         const evalRes = this.evaluateAstronautStatus(ast.id);
         const notesKey = `${this.storageKeyNotes}_${ast.id}`;
         const notes = JSON.parse(localStorage.getItem(notesKey)) || [];
@@ -228,9 +240,9 @@ class MedicalOperationsCenter {
                     <div style="background: var(--bg-card); padding: 10px; border-radius: 6px;">Puls: <strong>${vitals.heartRate?.value || 'N/A'} bpm</strong></div>
                     <div style="background: var(--bg-card); padding: 10px; border-radius: 6px;">SpO2: <strong>${vitals.spo2?.value || 'N/A'}%</strong></div>
                     <div style="background: var(--bg-card); padding: 10px; border-radius: 6px;">Tensiune: <strong>${vitals.bloodPressure?.value || 'N/A'}</strong></div>
-                    <div style="background: var(--bg-card); padding: 10px; border-radius: 6px;">Temperatură: <strong>${vitals.temperature?.value || 'N/A'} °C</strong></div>
-                    <div style="background: var(--bg-card); padding: 10px; border-radius: 6px;">Densitate Os.: <strong>${vitals.boneDensity?.value || 'N/A'}%</strong></div>
-                    <div style="background: var(--bg-card); padding: 10px; border-radius: 6px;">Ritm Resp.: <strong>${vitals.respiratoryRate?.value || 'N/A'} rpm</strong></div>
+                    <div style="background: var(--bg-card); padding: 10px; border-radius: 6px;">Temperatură: <strong>${window.apiService?.isApiMode ? 'Indisponibilă' : `${vitals.temperature?.value || 'N/A'} °C`}</strong></div>
+                    <div style="background: var(--bg-card); padding: 10px; border-radius: 6px;">Densitate Os.: <strong>${window.apiService?.isApiMode ? 'Indisponibilă' : `${vitals.boneDensity?.value || 'N/A'}%`}</strong></div>
+                    <div style="background: var(--bg-card); padding: 10px; border-radius: 6px;">Ritm Resp.: <strong>${window.apiService?.isApiMode ? 'Indisponibil' : `${vitals.respiratoryRate?.value || 'N/A'} rpm`}</strong></div>
                 </div>
             </div>
 
@@ -290,7 +302,7 @@ class MedicalOperationsCenter {
                 data: {
                     labels: ["Green (Stable)", "Yellow (Monitor)", "Red (Urgent)", "Gray (No Data)"],
                     datasets: [{
-                        data: [1, 1, 1, 0],
+                        data: window.apiService?.isApiMode ? [0, 0, 0, this.getCrewMembers().length] : [1, 1, 1, 0],
                         backgroundColor: ["#10b981", "#f59e0b", "#ef4444", "#8892b0"]
                     }]
                 },
@@ -308,13 +320,21 @@ class MedicalOperationsCenter {
                     labels: ["Critical", "High", "Medium", "Low", "Info"],
                     datasets: [{
                         label: "Alerte Misiune",
-                        data: [1, 2, 1, 0, 1],
+                        data: window.apiService?.isApiMode ? [0, 0, 0, 0, 0] : [1, 2, 1, 0, 1],
                         backgroundColor: "#00f0ff"
                     }]
                 },
                 options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: "#8892b0" }, grid: { color: "#233554" } }, y: { ticks: { color: "#8892b0" }, grid: { color: "#233554" } } }, plugins: { legend: { display: false } } }
             });
         }
+    }
+
+    summarizeMetrics(metrics) {
+        const latest = {};
+        metrics.forEach(metric => { if (!latest[metric.metricType]) latest[metric.metricType] = metric; });
+        const value = type => latest[type] ? { value: latest[type].value, unit: latest[type].unit } : null;
+        const systolic = latest.BLOOD_PRESSURE_SYSTOLIC?.value, diastolic = latest.BLOOD_PRESSURE_DIASTOLIC?.value;
+        return { heartRate: value("HEART_RATE"), spo2: value("SPO2"), bloodPressure: systolic != null && diastolic != null ? { value: `${systolic}/${diastolic}` } : null };
     }
 }
 

@@ -10,14 +10,15 @@ class ChartsManager {
         if (!canvas) return;
         if (typeof Chart === "undefined") { canvas.parentElement.textContent = "Grafic indisponibil offline; datele de bază rămân accesibile."; return; }
         const ctx = canvas.getContext("2d");
+        const apiMode = window.apiService?.isApiMode;
         this.chartInstance = new Chart(ctx, {
             type: "line",
             data: {
-                labels: DEMO_DATA.history.labels,
+                labels: apiMode ? [] : DEMO_DATA.history.labels,
                 datasets: [
                     {
                         label: "Ritm Cardiac (bpm)",
-                        data: DEMO_DATA.history.heartRate,
+                        data: apiMode ? [] : DEMO_DATA.history.heartRate,
                         borderColor: "#00f0ff",
                         backgroundColor: "rgba(0, 240, 255, 0.1)",
                         tension: 0.4,
@@ -25,7 +26,7 @@ class ChartsManager {
                     },
                     {
                         label: "Oxigen SpO2 (%)",
-                        data: DEMO_DATA.history.spo2,
+                        data: apiMode ? [] : DEMO_DATA.history.spo2,
                         borderColor: "#10b981",
                         backgroundColor: "rgba(16, 185, 129, 0.1)",
                         tension: 0.4,
@@ -47,6 +48,22 @@ class ChartsManager {
                 }
             }
         });
+        if (apiMode) {
+            document.querySelectorAll(".btn-time").forEach(button => { button.disabled = true; button.title = "Intervale simulate nu sunt folosite în modul API"; });
+            const user = window.authService?.getCurrentUser();
+            if (user?.astronautId) window.apiService.getMetrics(user.astronautId).then(metrics => {
+                const hr = metrics.filter(m => m.metricType === "HEART_RATE").slice(0, 12).reverse();
+                const spo2 = metrics.filter(m => m.metricType === "SPO2").slice(0, 12).reverse();
+                const sources = entries => [...new Set(entries.map(entry => entry.source || "unknown"))].join(", ") || "no data";
+                this.chartInstance.data.datasets[0].label = `Ritm Cardiac · sursă: ${sources(hr)}`;
+                this.chartInstance.data.datasets[1].label = `SpO₂ · sursă: ${sources(spo2)}`;
+                const points = hr.length ? hr : spo2;
+                this.chartInstance.data.labels = points.map(m => new Date(m.measuredAt).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" }));
+                this.chartInstance.data.datasets[0].data = hr.map(m => Number(m.value));
+                this.chartInstance.data.datasets[1].data = spo2.map(m => Number(m.value));
+                this.chartInstance.update();
+            }).catch(() => { canvas.parentElement.setAttribute("aria-label", "Telemetrie API indisponibilă"); });
+        }
     }
 
     initTimeButtons() {

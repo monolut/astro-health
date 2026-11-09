@@ -5,7 +5,18 @@ class SelfAssessmentManager {
     }
 
     async init() {
-        const astronauts = DEMO_DATA.astronauts;
+        const user = window.authService?.getCurrentUser();
+        if (window.apiService?.isApiMode) {
+            if (!user?.astronautId) {
+                const form = document.getElementById("selfAssessmentForm");
+                if (form) form.innerHTML = '<p role="status">Self-assessment-ul este disponibil conturilor de astronaut. Conturile medicale pot consulta rosterul și măsurătorile din Medical Center.</p>';
+                return;
+            }
+            this.currentAstronautId = user.astronautId;
+        }
+        const astronauts = window.apiService?.isApiMode
+            ? [{ id: this.currentAstronautId, name: user.fullName, role: "Astronaut" }]
+            : DEMO_DATA.astronauts;
         const select = document.getElementById("astronautSelect");
         if (select) {
             select.innerHTML = "";
@@ -61,7 +72,7 @@ class SelfAssessmentManager {
         if (banner) banner.style.display = hasEmergency ? "block" : "none";
     }
 
-    handleSubmitAssessment() {
+    async handleSubmitAssessment() {
         const formData = {
             vitals: {
                 heartRate: document.getElementById("inputHeartRate").value || null,
@@ -93,8 +104,38 @@ class SelfAssessmentManager {
         formData.status = evaluation.status;
         formData.recommendations = evaluation.recommendations;
 
-        // Salvare locală sigură prin modulul storage
-        const result = assessmentStorage.saveAssessment(this.currentAstronautId, formData);
+        let result;
+        if (window.apiService?.isApiMode) {
+            const metricInputs = [
+                ["inputHeartRate", "HEART_RATE", "bpm"], ["inputSysBP", "BLOOD_PRESSURE_SYSTOLIC", "mmHg"],
+                ["inputDiaBP", "BLOOD_PRESSURE_DIASTOLIC", "mmHg"], ["inputSleepHours", "SLEEP_DURATION", "h"],
+                ["inputSleepQuality", "SLEEP_QUALITY", "score"], ["inputFatigue", "FATIGUE_LEVEL", "score"],
+                ["inputMood", "MOOD_LEVEL", "score"], ["inputStress", "STRESS_LEVEL", "score"],
+                ["inputMotivation", "WELLBEING_LEVEL", "score"]
+            ];
+            const toScore = (raw) => ({ "very poor": 1, "very bad": 1, poor: 2, bad: 2, low: 2, fair: 3, neutral: 3, moderate: 3, good: 4, high: 4, "very good": 5, "very high": 5, excellent: 5, "very low": 1 }[String(raw).toLowerCase()] || Number(raw));
+            const entries = metricInputs.map(([id, metricType, unit]) => {
+                const raw = document.getElementById(id)?.value;
+                const value = raw === "" || raw == null ? null : (unit === "score" ? toScore(raw) : Number(raw));
+                return value == null || !Number.isFinite(value) ? null : { metricType, value, unit, measuredAt: new Date().toISOString(), source: "MANUAL" };
+            }).filter(Boolean);
+            if (!entries.length) { alert("Introdu cel puțin o măsurătoare acceptată de backend."); return; }
+            const submitButton = document.querySelector("#selfAssessmentForm button[type='submit']");
+            if (submitButton) { submitButton.disabled = true; submitButton.textContent = "Se salvează…"; }
+            try {
+                const saved = [];
+                for (const metric of entries) saved.push(await window.apiService.createMetric(this.currentAstronautId, metric));
+                result = { success: true, data: { createdAt: saved[0]?.createdAt || new Date().toISOString(), id: `metric-${saved[0]?.id}`, metrics: saved, ...formData, status: evaluation.status, recommendations: evaluation.recommendations, persistedInBackend: true } };
+            } catch (error) {
+                alert(`Salvarea în backend a eșuat: ${error.message}`);
+                return;
+            } finally {
+                if (submitButton) { submitButton.disabled = false; submitButton.textContent = "SUBMIT ASSESSMENT"; }
+            }
+        } else {
+            result = assessmentStorage.saveAssessment(this.currentAstronautId, formData);
+            if (result.success) result.data = { ...result.data, persistedInBackend: false };
+        }
 
         if (result.success) {
             document.getElementById("assessmentFormContainer").style.display = "none";
@@ -145,6 +186,7 @@ class SelfAssessmentManager {
         let symptomsHtml = (data.symptoms.list && data.symptoms.list.length > 0) ? data.symptoms.list.join(', ') : "Niciun simptom selectat.";
 
         container.innerHTML = `
+            <div role="status" style="font-size:.8rem;color:var(--accent-yellow);margin-bottom:8px">${data.persistedInBackend ? "Măsurătorile compatibile au fost salvate în backend. Simptomele, notele, temperatura, glicemia și detaliile de somn neacceptate de API nu sunt persistate." : "Salvat doar în demo local; aceste date nu au fost trimise la backend."}</div>
             <div style="font-size: 0.81rem; color: var(--accent-cyan); font-family: var(--font-tech);">ID Unic: ${escapeHtml(data.id)} | Salvat la: ${escapeHtml(data.createdAt)}</div>
             <div class="form-grid" style="margin-top: 5px;">
                 <div class="summary-card">
@@ -168,13 +210,32 @@ class SelfAssessmentManager {
         summaryBox.scrollIntoView({ behavior: 'smooth' });
     }
 
-    renderHistory(activeId = null) {
-        const assessments = assessmentStorage.getAssessments(this.currentAstronautId);
+    async renderHistory(activeId = null) {
+        let assessments = assessmentStorage.getAssessments(this.currentAstronautId);
+        let backendError = "";
+        if (window.apiService?.isApiMode) {
+            try {
+                const metrics = await window.apiService.getMetrics(this.currentAstronautId);
+                const groups = new Map();
+                metrics.forEach((metric) => {
+                    const date = metric.measuredAt || metric.createdAt;
+                    const day = date ? new Date(date).toLocaleDateString("ro-RO", { timeZone: "UTC" }) : "Măsurătoare";
+                    if (!groups.has(day)) groups.set(day, { id: `api-${metric.id}`, createdAt: date, status: "Date persistate în backend", vitals: { heartRate: "-", sysBP: "-", diaBP: "-" }, sleep: { hours: "-", quality: "N/A" }, wellbeing: { stress: "N/A" }, symptoms: { list: [] }, recommendations: [], metrics: [] });
+                    const row = groups.get(day); row.metrics.push(metric);
+                    if (metric.metricType === "HEART_RATE") row.vitals.heartRate = metric.value;
+                    if (metric.metricType === "BLOOD_PRESSURE_SYSTOLIC") row.vitals.sysBP = metric.value;
+                    if (metric.metricType === "BLOOD_PRESSURE_DIASTOLIC") row.vitals.diaBP = metric.value;
+                    if (metric.metricType === "SLEEP_DURATION") row.sleep.hours = metric.value;
+                    if (metric.metricType === "STRESS_LEVEL") row.wellbeing.stress = metric.value;
+                });
+                assessments = [...groups.values()];
+            } catch (error) { backendError = error.message; assessments = []; }
+        }
         const container = document.getElementById("historyListContainer");
         const timeEl = document.getElementById("lastAssessmentTime");
         const badgeCount = document.getElementById("storageCountBadge");
 
-        if (badgeCount) badgeCount.textContent = `${assessments.length} salvate local`;
+        if (badgeCount) badgeCount.textContent = `${assessments.length} ${window.apiService?.isApiMode ? "din backend" : "salvate local"}`;
         if (assessments.length > 0 && timeEl) {
             timeEl.textContent = assessments[0].createdAt;
         } else if (timeEl) {
@@ -183,7 +244,7 @@ class SelfAssessmentManager {
 
         if (!container) return;
         if (assessments.length === 0) {
-            container.innerHTML = `<div style="font-size: 0.85rem; color: var(--text-muted);">Nicio evaluare salvată local momentan. Apăsați pe "Start New Assessment" pentru a crea una.</div>`;
+            container.innerHTML = `<div role="status" style="font-size: 0.85rem; color: var(--text-muted);">${escapeHtml(backendError || (window.apiService?.isApiMode ? "Nicio măsurătoare disponibilă în backend. Trimite o autoevaluare pentru a începe istoricul." : "Nicio evaluare salvată local momentan."))}</div>`;
             return;
         }
 
