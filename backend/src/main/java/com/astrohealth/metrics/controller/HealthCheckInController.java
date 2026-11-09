@@ -18,6 +18,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/astronauts/me/check-ins")
 @RequiredArgsConstructor
+@CrossOrigin("*")
 public class HealthCheckInController {
 
     private final HealthCheckInService healthCheckInService;

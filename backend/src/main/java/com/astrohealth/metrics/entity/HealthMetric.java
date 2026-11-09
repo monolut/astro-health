@@ -1,12 +1,9 @@
-
 package com.astrohealth.metrics.entity;
 
 import com.astrohealth.astronaut.entity.Astronaut;
 import com.astrohealth.metrics.enums.MetricSource;
 import com.astrohealth.metrics.enums.MetricType;
-
 import jakarta.persistence.*;
-
 import lombok.*;
 
 import java.math.BigDecimal;

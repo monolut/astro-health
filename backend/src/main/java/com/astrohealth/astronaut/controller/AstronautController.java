@@ -12,6 +12,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/astronauts")
 @RequiredArgsConstructor
+@CrossOrigin("*")
 public class AstronautController {
 
     private final AstronautService astronautService;

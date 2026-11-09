@@ -7,24 +7,14 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 public record HealthMetricResponse(
-
         Long id,
-
         Long astronautId,
-
         MetricType metricType,
-
         BigDecimal value,
-
         String unit,
-
         Instant measuredAt,
-
         MetricSource source,
-
         String externalReference,
-
         Instant createdAt
-
 ) {
 }
