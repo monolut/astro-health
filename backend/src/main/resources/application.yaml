@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: astro-health
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/astro_health
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:1234}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 1
+
+server:
+  port: 8080
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:ubtRZoz+ZyLEjXznLMCE+31DZpd7dAxUbztl/5KifnM=}
+    access-token-ttl: ${JWT_ACCESS_TOKEN_TTL:900000}
+
+  mission:
+    time-zone: ${MISSION_TIME_ZONE:UTC}
