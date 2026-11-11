@@ -1,10 +1,10 @@
+
 package com.astrohealth.metrics.service;
 
 import com.astrohealth.astronaut.entity.Astronaut;
 import com.astrohealth.astronaut.repository.AstronautRepository;
 import com.astrohealth.auth.entity.User;
 import com.astrohealth.auth.entity.UserRole;
-import com.astrohealth.auth.repository.UserRepository;
 import com.astrohealth.exception.ResourceNotFoundException;
 import com.astrohealth.metrics.dto.CreateHealthMetricRequest;
 import com.astrohealth.metrics.dto.CreateQuickUpdateRequest;
@@ -29,25 +29,12 @@ public class HealthMetricService {
 
     private final HealthMetricRepository healthMetricRepository;
     private final AstronautRepository astronautRepository;
-    private final UserRepository userRepository;
-
-    // --------------------------------------------------
-    // QUICK UPDATE
-    // --------------------------------------------------
 
     @Transactional
     public HealthMetricResponse createQuickUpdate(
-            Long astronautId,
             CreateQuickUpdateRequest request
     ) {
-        User currentUser = getCurrentUser();
-
-        validateAstronautAccess(currentUser, astronautId);
-
-        Astronaut astronaut = astronautRepository.findById(astronautId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Astronaut not found")
-                );
+        Astronaut astronaut = getCurrentAstronaut();
 
         HealthMetric metric = HealthMetric.builder()
                 .astronaut(astronaut)
@@ -60,20 +47,17 @@ public class HealthMetricService {
                 .externalReference(request.externalReference())
                 .build();
 
-        HealthMetric savedMetric = healthMetricRepository.save(metric);
-
-        return mapToResponse(savedMetric);
+        return mapToResponse(healthMetricRepository.save(metric));
     }
 
     @Transactional(readOnly = true)
-    public List<HealthMetricResponse> getQuickUpdates(Long astronautId) {
-        User currentUser = getCurrentUser();
-
-        validateAstronautAccess(currentUser, astronautId);
+    public List<HealthMetricResponse> getQuickUpdates() {
+        Astronaut astronaut = getCurrentAstronaut();
 
         return healthMetricRepository
-                .findAllByAstronautIdAndCheckInIsNullOrderByMeasuredAtDesc(
-                        astronautId
+                .findAllByAstronautIdAndCheckInIsNullAndSourceOrderByMeasuredAtDesc(
+                        astronaut.getId(),
+                        MetricSource.MANUAL
                 )
                 .stream()
                 .map(this::mapToResponse)
@@ -82,13 +66,10 @@ public class HealthMetricService {
 
     @Transactional(readOnly = true)
     public List<HealthMetricResponse> getQuickUpdates(
-            Long astronautId,
             Instant from,
             Instant to
     ) {
-        User currentUser = getCurrentUser();
-
-        validateAstronautAccess(currentUser, astronautId);
+        Astronaut astronaut = getCurrentAstronaut();
 
         if (from == null || to == null) {
             throw new ResponseStatusException(
@@ -105,8 +86,9 @@ public class HealthMetricService {
         }
 
         return healthMetricRepository
-                .findAllByAstronautIdAndCheckInIsNullAndMeasuredAtBetweenOrderByMeasuredAtDesc(
-                        astronautId,
+                .findAllByAstronautIdAndCheckInIsNullAndSourceAndMeasuredAtBetweenOrderByMeasuredAtDesc(
+                        astronaut.getId(),
+                        MetricSource.MANUAL,
                         from,
                         to
                 )
@@ -115,63 +97,66 @@ public class HealthMetricService {
                 .toList();
     }
 
-    // --------------------------------------------------
-    // EXISTING METRICS
-    // --------------------------------------------------
-
     @Transactional
     public HealthMetricResponse createMetric(
-            Long astronautId,
             CreateHealthMetricRequest request
     ) {
-        User currentUser = getCurrentUser();
-
-        validateAstronautAccess(currentUser, astronautId);
-
-        Astronaut astronaut = astronautRepository.findById(astronautId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Astronaut not found")
-                );
+        Astronaut astronaut = getCurrentAstronaut();
 
         HealthMetric metric = HealthMetric.builder()
                 .astronaut(astronaut)
+                .checkIn(null)
                 .metricType(request.metricType())
                 .value(request.value())
                 .unit(request.unit())
                 .measuredAt(request.measuredAt())
-                .source(request.source())
+                .source(MetricSource.MANUAL)
                 .externalReference(request.externalReference())
                 .build();
 
-        HealthMetric savedMetric = healthMetricRepository.save(metric);
-
-        return mapToResponse(savedMetric);
+        return mapToResponse(healthMetricRepository.save(metric));
     }
 
     @Transactional(readOnly = true)
-    public List<HealthMetricResponse> getAstronautMetrics(
-            Long astronautId
-    ) {
-        User currentUser = getCurrentUser();
-
-        validateAstronautAccess(currentUser, astronautId);
+    public List<HealthMetricResponse> getMyMetrics() {
+        Astronaut astronaut = getCurrentAstronaut();
 
         return healthMetricRepository
-                .findAllByAstronautIdOrderByMeasuredAtDesc(astronautId)
+                .findAllByAstronautIdOrderByMeasuredAtDesc(astronaut.getId())
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
     }
 
-    // --------------------------------------------------
-    // AUTHORIZATION
-    // --------------------------------------------------
+    @Transactional(readOnly = true)
+    public Astronaut getCurrentAstronaut() {
+        User currentUser = getCurrentUser();
+
+        if (currentUser.getRole() != UserRole.ASTRONAUT) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Only astronauts can access this resource"
+            );
+        }
+
+        if (currentUser.getAstronaut() == null) {
+            throw new ResourceNotFoundException("Astronaut not found");
+        }
+
+        Long astronautId = currentUser.getAstronaut().getId();
+
+        return astronautRepository.findById(astronautId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Astronaut not found")
+                );
+    }
 
     private User getCurrentUser() {
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null
+                || !authentication.isAuthenticated()
                 || !(authentication.getPrincipal() instanceof User user)) {
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
@@ -182,48 +167,7 @@ public class HealthMetricService {
         return user;
     }
 
-    private void validateAstronautAccess(
-            User currentUser,
-            Long astronautId
-    ) {
-        if (currentUser.getRole() == UserRole.ASTRONAUT) {
-
-            if (currentUser.getAstronaut() == null
-                    || !currentUser.getAstronaut().getId().equals(astronautId)) {
-                throw new ResourceNotFoundException("Astronaut not found");
-            }
-
-            return;
-        }
-
-        if (currentUser.getRole() == UserRole.DOCTOR) {
-
-            boolean belongsToDoctorCrew =
-                    userRepository.existsByAstronaut_IdAndCrewId(
-                            astronautId,
-                            currentUser.getCrewId()
-                    );
-
-            if (!belongsToDoctorCrew) {
-                throw new ResourceNotFoundException("Astronaut not found");
-            }
-
-            return;
-        }
-
-        throw new ResponseStatusException(
-                HttpStatus.FORBIDDEN,
-                "Access denied"
-        );
-    }
-
-    // --------------------------------------------------
-    // MAPPING
-    // --------------------------------------------------
-
-    private HealthMetricResponse mapToResponse(
-            HealthMetric metric
-    ) {
+    private HealthMetricResponse mapToResponse(HealthMetric metric) {
         return new HealthMetricResponse(
                 metric.getId(),
                 metric.getAstronaut().getId(),

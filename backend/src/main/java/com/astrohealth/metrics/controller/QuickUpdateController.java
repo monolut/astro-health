@@ -1,3 +1,4 @@
+
 package com.astrohealth.metrics.controller;
 
 import com.astrohealth.metrics.dto.CreateQuickUpdateRequest;
@@ -13,7 +14,7 @@ import java.time.Instant;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/astronauts/{astronautId}/quick-updates")
+@RequestMapping("/api/v1/astronauts/me/quick-updates")
 @RequiredArgsConstructor
 @CrossOrigin("*")
 public class QuickUpdateController {
@@ -23,19 +24,13 @@ public class QuickUpdateController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public HealthMetricResponse createQuickUpdate(
-            @PathVariable Long astronautId,
             @Valid @RequestBody CreateQuickUpdateRequest request
     ) {
-        return healthMetricService.createQuickUpdate(
-                astronautId,
-                request
-        );
+        return healthMetricService.createQuickUpdate(request);
     }
 
     @GetMapping
     public List<HealthMetricResponse> getQuickUpdates(
-            @PathVariable Long astronautId,
-
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
             Instant from,
@@ -45,13 +40,9 @@ public class QuickUpdateController {
             Instant to
     ) {
         if (from == null && to == null) {
-            return healthMetricService.getQuickUpdates(astronautId);
+            return healthMetricService.getQuickUpdates();
         }
 
-        return healthMetricService.getQuickUpdates(
-                astronautId,
-                from,
-                to
-        );
+        return healthMetricService.getQuickUpdates(from, to);
     }
 }
