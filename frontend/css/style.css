@@ -431,3 +431,207 @@ header {
     stroke: #ffea00;
     filter: url(#neon-glow-yellow);
 }
+/* --- Global Header & Navbar --- */
+.astra-global-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background-color: var(--bg-secondary, #111a2e);
+    border-bottom: 1px solid var(--border-color, #233554);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px;
+    width: 100%;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--text-main, #e2e8f0);
+}
+
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+}
+
+.brand-logo-box {
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid var(--accent-cyan, #00f0ff);
+    border-radius: 6px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-cyan, #00f0ff);
+    font-size: 1.1rem;
+}
+
+.brand-text h1 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin: 0;
+    color: var(--text-main, #e2e8f0);
+}
+
+.brand-text span {
+    font-size: 0.65rem;
+    color: var(--text-muted, #8892b0);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-family: var(--font-tech, monospace);
+}
+
+.header-auth-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+}
+
+.btn-auth-login {
+    background: transparent;
+    border: 1px solid var(--border-color, #233554);
+    color: var(--text-main, #e2e8f0);
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.btn-auth-login:hover {
+    border-color: var(--accent-cyan, #00f0ff);
+    color: var(--accent-cyan, #00f0ff);
+}
+
+.btn-auth-signup {
+    background: var(--accent-cyan, #00f0ff);
+    border: none;
+    color: var(--bg-primary, #0a0f1d);
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.2s;
+}
+
+.btn-auth-signup:hover {
+    opacity: 0.85;
+}
+
+/* User Profile Dropdown Pill */
+.user-profile-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-card, #16223f);
+    border: 1px solid var(--border-color, #233554);
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    user-select: none;
+}
+
+.user-profile-pill:hover {
+    border-color: var(--accent-cyan, #00f0ff);
+}
+
+.user-meta {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+}
+
+.user-meta .u-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-main, #e2e8f0);
+}
+
+.user-meta .u-role {
+    font-size: 0.7rem;
+    color: var(--text-muted, #8892b0);
+    font-family: var(--font-tech, monospace);
+    text-transform: uppercase;
+}
+
+.user-avatar-icon {
+    width: 32px;
+    height: 32px;
+    background: rgba(0, 240, 255, 0.15);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-cyan, #00f0ff);
+    font-size: 1rem;
+}
+
+.dropdown-arrow {
+    font-size: 0.75rem;
+    color: var(--text-muted, #8892b0);
+    transition: transform 0.2s;
+}
+
+/* Dropdown Menu */
+.profile-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 200px;
+    background: var(--bg-secondary, #111a2e);
+    border: 1px solid var(--border-color, #233554);
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 1001;
+}
+
+.profile-dropdown-menu.show {
+    display: flex;
+}
+
+.dropdown-item {
+    padding: 10px 16px;
+    font-size: 0.85rem;
+    color: var(--text-main, #e2e8f0);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+}
+
+.dropdown-item:hover {
+    background: rgba(0, 240, 255, 0.08);
+    color: var(--accent-cyan, #00f0ff);
+}
+
+.dropdown-divider {
+    height: 1px;
+    background: var(--border-color, #233554);
+    margin: 4px 0;
+}
+
+.dropdown-item.logout-item {
+    color: var(--accent-red, #ef4444);
+}
+.dropdown-item.logout-item:hover {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--accent-red, #ef4444);
+}
