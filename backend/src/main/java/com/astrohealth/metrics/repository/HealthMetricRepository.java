@@ -1,6 +1,8 @@
+
 package com.astrohealth.metrics.repository;
 
 import com.astrohealth.metrics.entity.HealthMetric;
+import com.astrohealth.metrics.enums.MetricSource;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.Instant;
@@ -17,13 +19,16 @@ public interface HealthMetricRepository
             Long checkInId
     );
 
-    List<HealthMetric> findAllByAstronautIdAndCheckInIsNullOrderByMeasuredAtDesc(
-            Long astronautId
+    List<HealthMetric>
+    findAllByAstronautIdAndCheckInIsNullAndSourceOrderByMeasuredAtDesc(
+            Long astronautId,
+            MetricSource source
     );
 
     List<HealthMetric>
-    findAllByAstronautIdAndCheckInIsNullAndMeasuredAtBetweenOrderByMeasuredAtDesc(
+    findAllByAstronautIdAndCheckInIsNullAndSourceAndMeasuredAtBetweenOrderByMeasuredAtDesc(
             Long astronautId,
+            MetricSource source,
             Instant from,
             Instant to
     );

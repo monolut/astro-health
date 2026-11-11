@@ -1,14 +1,12 @@
+
 package com.astrohealth.nasa.service;
 
 import com.astrohealth.astronaut.entity.Astronaut;
 import com.astrohealth.astronaut.repository.AstronautRepository;
-
 import com.astrohealth.exception.ResourceNotFoundException;
-
 import com.astrohealth.metrics.entity.HealthMetric;
 import com.astrohealth.metrics.enums.MetricSource;
 import com.astrohealth.metrics.repository.HealthMetricRepository;
-
 import com.astrohealth.nasa.dto.ImportReport;
 import com.astrohealth.nasa.exception.InvalidCsvException;
 
@@ -20,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -59,19 +58,25 @@ public class NasaCsvImportService {
 
         String fileName = file.getOriginalFilename();
 
-        List<HealthMetric> metrics = parsedMetrics.stream()
-                .map(parsedMetric -> HealthMetric.builder()
-                        .astronaut(astronaut)
-                        .metricType(parsedMetric.metricType())
-                        .value(parsedMetric.value())
-                        .unit(parsedMetric.unit())
-                        .measuredAt(parsedMetric.measuredAt())
-                        .source(MetricSource.NASA_OSDR)
-                        .externalReference(parsedMetric.externalReference())
-                        .datasetId(datasetId)
-                        .sourceFileName(fileName)
-                        .build())
-                .toList();
+        List<HealthMetric> metrics = new ArrayList<>();
+
+        for (NasaCsvParser.ParsedMetric parsedMetric : parsedMetrics) {
+
+            HealthMetric metric = HealthMetric.builder()
+                    .astronaut(astronaut)
+                    .checkIn(null)
+                    .metricType(parsedMetric.metricType())
+                    .value(parsedMetric.value())
+                    .unit(parsedMetric.unit())
+                    .measuredAt(parsedMetric.measuredAt())
+                    .source(MetricSource.NASA_OSDR)
+                    .externalReference(parsedMetric.externalReference())
+                    .datasetId(datasetId)
+                    .sourceFileName(fileName)
+                    .build();
+
+            metrics.add(metric);
+        }
 
         List<HealthMetric> savedMetrics =
                 healthMetricRepository.saveAll(metrics);
@@ -104,9 +109,11 @@ public class NasaCsvImportService {
 
         String fileName = file.getOriginalFilename();
 
-        if (fileName == null || !fileName.toLowerCase()
-                .endsWith(".csv")) {
-            throw new InvalidCsvException("Only CSV files are supported");
+        if (fileName == null ||
+                !fileName.toLowerCase().endsWith(".csv")) {
+            throw new InvalidCsvException(
+                    "Only CSV files are supported"
+            );
         }
 
         if (fileName.length() > 255) {
