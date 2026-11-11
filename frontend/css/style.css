@@ -635,3 +635,168 @@ header {
     background: rgba(239, 68, 68, 0.1);
     color: var(--accent-red, #ef4444);
 }
+/* Corectare sigură pentru header-ul global să nu se suprapună */
+.astra-global-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 9999 !important;
+    background-color: #0b1329 !important;
+    border-bottom: 1px solid #233554 !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 10px 24px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+/* Ascunde orice titlu vechi duplicat din pagini precum sleep.html */
+main > h1:first-of-type {
+    display: none !important;
+}
+/* --- ASTRA HUD Sci-Fi Enhancements --- */
+.panel-center {
+    position: relative;
+    background: radial-gradient(circle at center, #071328 0%, #030712 100%) !important;
+    border: 1px solid rgba(0, 240, 255, 0.3) !important;
+    box-shadow: inset 0 0 30px rgba(0, 240, 255, 0.05), 0 0 20px rgba(0, 0, 0, 0.8);
+}
+
+/* Cadru tehnic colțuri tip HUD */
+.panel-center::before, .panel-center::after {
+    content: '';
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    border-color: var(--accent-cyan, #00f0ff);
+    border-style: solid;
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0.7;
+}
+.panel-center::before { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
+.panel-center::after { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
+
+/* Platformă holografică circulară sub modelul 3D */
+.holo-platform {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%) rotateX(70deg);
+    width: 260px;
+    height: 260px;
+    border: 2px dashed rgba(0, 240, 255, 0.4);
+    border-radius: 50%;
+    box-shadow: 0 0 25px rgba(0, 240, 255, 0.2), inset 0 0 25px rgba(0, 240, 255, 0.2);
+    pointer-events: none;
+    z-index: 2;
+    animation: rotatePlatform 20s linear infinite;
+}
+
+@keyframes rotatePlatform {
+    from { transform: translateX(-50%) rotateX(70deg) rotate(0deg); }
+    to { transform: translateX(-50%) rotateX(70deg) rotate(360deg); }
+}
+
+/* Linii de telemetrie și etichete HUD flotante peste 3D */
+.hud-tag {
+    position: absolute;
+    font-family: var(--font-tech, monospace);
+    font-size: 0.65rem;
+    color: rgba(0, 240, 255, 0.7);
+    border-left: 2px solid var(--accent-cyan, #00f0ff);
+    padding-left: 6px;
+    pointer-events: none;
+    z-index: 5;
+    background: rgba(3, 7, 18, 0.6);
+    backdrop-filter: blur(2px);
+}
+.hud-tag-left { left: 20px; top: 30%; }
+.hud-tag-right { right: 20px; top: 35%; text-align: right; border-left: none; border-right: 2px solid var(--accent-cyan, #00f0ff); padding-right: 6px; padding-left: 0; }
+
+/* Stil pentru butonul de switch cont din dropdown */
+.switch-user-btn {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    padding: 8px 14px;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: background 0.15s;
+}
+.switch-user-btn:hover {
+    background: rgba(0, 240, 255, 0.1);
+    color: var(--accent-cyan);
+}
+.switch-user-btn.active-switch {
+    background: rgba(0, 240, 255, 0.15);
+    border-left: 3px solid var(--accent-cyan);
+    color: var(--accent-cyan);
+    font-weight: 600;
+}
+
+/* --- ASTRA Modal & Account Switcher Styles --- */
+.astra-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(3, 7, 18, 0.85);
+    backdrop-filter: blur(5px);
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.astra-modal-content {
+    background: var(--bg-secondary, #111a2e);
+    border: 1px solid var(--border-color, #233554);
+    border-radius: 12px;
+    width: 420px;
+    max-width: 90%;
+    padding: 24px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    box-sizing: border-box;
+}
+
+.switch-account-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-card, #16223f);
+    border: 1px solid var(--border-color, #233554);
+    padding: 10px 14px;
+    border-radius: 8px;
+    transition: border-color 0.2s;
+}
+
+.switch-account-card:hover {
+    border-color: var(--accent-cyan, #00f0ff);
+}
+
+.switch-account-card.current-active-card {
+    border-color: var(--accent-cyan, #00f0ff);
+    background: rgba(0, 240, 255, 0.05);
+}
+
+.btn-delete-account {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 4px;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+}
+
+.btn-delete-account:hover {
+    opacity: 1;
+}
+

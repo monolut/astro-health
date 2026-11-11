@@ -463,3 +463,13 @@ class DigitalTwinManager {
 document.addEventListener("DOMContentLoaded", () => {
     window.twinManager = new DigitalTwinManager();
 });
+const holoMaterial = new THREE.MeshStandardMaterial({
+    color: 0x00d2ff,          // Nuanță cian deschis
+    emissive: 0x005577,       // Strălucire internă albastră
+    emissiveIntensity: 0.4,
+    transparent: true,
+    opacity: 0.85,
+    roughness: 0.1,
+    metalness: 0.9,
+    wireframe: false          // Poți pune true dacă vrei efect de rețea geometrică (wireframe) pe oase!
+});
