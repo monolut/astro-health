@@ -11,8 +11,14 @@ import com.astrohealth.metrics.dto.CreateQuickUpdateRequest;
 import com.astrohealth.metrics.dto.HealthMetricResponse;
 import com.astrohealth.metrics.entity.HealthMetric;
 import com.astrohealth.metrics.enums.MetricSource;
+import com.astrohealth.metrics.enums.MetricType;
 import com.astrohealth.metrics.repository.HealthMetricRepository;
+import com.astrohealth.metrics.specification.HealthMetricSpecification;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -21,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -118,14 +125,39 @@ public class HealthMetricService {
     }
 
     @Transactional(readOnly = true)
-    public List<HealthMetricResponse> getMyMetrics() {
+    public Page<HealthMetricResponse> getMyMetrics(
+            MetricType metricType,
+            MetricSource source,
+            LocalDate from,
+            LocalDate to,
+            int page,
+            int size
+    ) {
         Astronaut astronaut = getCurrentAstronaut();
 
-        return healthMetricRepository
-                .findAllByAstronautIdOrderByMeasuredAtDesc(astronaut.getId())
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "'from' date cannot be after 'to' date"
+            );
+        }
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.DESC, "measuredAt")
+        );
+
+        return healthMetricRepository.findAll(
+                HealthMetricSpecification.filter(
+                        astronaut.getId(),
+                        metricType,
+                        source,
+                        from,
+                        to
+                ),
+                pageable
+        ).map(this::mapToResponse);
     }
 
     @Transactional(readOnly = true)

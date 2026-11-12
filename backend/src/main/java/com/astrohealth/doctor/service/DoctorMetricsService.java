@@ -6,15 +6,24 @@ import com.astrohealth.auth.entity.UserRole;
 import com.astrohealth.auth.repository.UserRepository;
 import com.astrohealth.metrics.dto.HealthMetricResponse;
 import com.astrohealth.metrics.entity.HealthMetric;
+import com.astrohealth.metrics.enums.MetricSource;
+import com.astrohealth.metrics.enums.MetricType;
 import com.astrohealth.metrics.repository.HealthMetricRepository;
+import com.astrohealth.metrics.specification.HealthMetricSpecification;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
+import java.time.LocalDate;
 
 @Service
 @RequiredArgsConstructor
@@ -24,7 +33,15 @@ public class DoctorMetricsService {
     private final HealthMetricRepository healthMetricRepository;
 
     @Transactional(readOnly = true)
-    public List<HealthMetricResponse> getAstronautMetrics(Long astronautId) {
+    public Page<HealthMetricResponse> getAstronautMetrics(
+            Long astronautId,
+            MetricType metricType,
+            MetricSource source,
+            LocalDate from,
+            LocalDate to,
+            int page,
+            int size
+    ) {
 
         User doctor = getCurrentDoctor();
 
@@ -36,6 +53,7 @@ public class DoctorMetricsService {
             );
         }
 
+        // Verify that the astronaut belongs to the doctor's crew
         boolean belongsToCrew =
                 userRepository.existsByAstronaut_IdAndCrewId(
                         astronautId,
@@ -48,11 +66,30 @@ public class DoctorMetricsService {
             );
         }
 
-        return healthMetricRepository
-                .findAllByAstronautIdOrderByMeasuredAtDesc(astronautId)
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "'from' date cannot be after 'to' date"
+            );
+        }
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.DESC, "measuredAt")
+        );
+
+        return healthMetricRepository.findAll(
+                        HealthMetricSpecification.filter(
+                                astronautId,
+                                metricType,
+                                source,
+                                from,
+                                to
+                        ),
+                        pageable
+                )
+                .map(this::mapToResponse);
     }
 
     private User getCurrentDoctor() {
@@ -63,6 +100,7 @@ public class DoctorMetricsService {
         if (authentication == null
                 || !authentication.isAuthenticated()
                 || !(authentication.getPrincipal() instanceof User user)) {
+
             throw new AccessDeniedException(
                     "Authenticated user not found"
             );

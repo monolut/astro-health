@@ -16,10 +16,13 @@ import com.astrohealth.metrics.enums.CheckInType;
 import com.astrohealth.metrics.enums.MetricSource;
 import com.astrohealth.metrics.repository.HealthCheckInRepository;
 import com.astrohealth.metrics.repository.HealthMetricRepository;
-
+import com.astrohealth.metrics.specification.HealthCheckInSpecification;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,11 +30,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
+import java.time.*;
 import java.util.List;
 
 @Service
@@ -120,6 +119,63 @@ public class HealthCheckInService {
                         .map(this::mapToResponse)
                         .toList()
         );
+    }
+
+    @Transactional(readOnly = true)
+    public Page<HealthCheckInResponse> getMyCheckIns(
+            CheckInType type,
+            LocalDate from,
+            LocalDate to,
+            int page,
+            int size
+    ) {
+        User currentUser = getCurrentUser();
+
+        if (currentUser.getRole() != UserRole.ASTRONAUT) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Only astronauts can access their check-ins"
+            );
+        }
+
+        if (currentUser.getAstronaut() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Astronaut profile not found"
+            );
+        }
+
+        validateDateRange(from, to);
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(
+                        Sort.Order.desc("checkInDate"),
+                        Sort.Order.asc("type")
+                )
+        );
+
+        Long astronautId = currentUser.getAstronaut().getId();
+
+        return healthCheckInRepository.findAll(
+                HealthCheckInSpecification.filter(
+                        astronautId,
+                        type,
+                        from,
+                        to
+                ),
+                pageable
+        ).map(this::mapToCheckInResponse);
+    }
+
+    private void validateDateRange(LocalDate from, LocalDate to) {
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "'from' date cannot be after 'to' date"
+            );
+        }
     }
 
     @Transactional(readOnly = true)

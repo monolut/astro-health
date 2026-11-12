@@ -32,7 +32,7 @@ server:
 app:
   jwt:
     secret: ${JWT_SECRET:ubtRZoz+ZyLEjXznLMCE+31DZpd7dAxUbztl/5KifnM=}
-    access-token-ttl: ${JWT_ACCESS_TOKEN_TTL:900000}
+    access-token-ttl: ${JWT_ACCESS_TOKEN_TTL:90000000}
 
   mission:
     time-zone: ${MISSION_TIME_ZONE:UTC}
