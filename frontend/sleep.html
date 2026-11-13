@@ -2,122 +2,111 @@
 <html lang="ro">
 <head>
     <meta charset="UTF-8">
-    <title>ASTRA Health - Sleep & Recovery</title>
+    <title>ASTRA Health - Sleep & Recovery Command</title>
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
     <style>
-        :root {
-            --bg-primary: #0a0f1d;
-            --bg-secondary: #111a2e;
-            --bg-card: #16223f;
-            --border-color: #233554;
-            --text-main: #e2e8f0;
-            --text-muted: #8892b0;
-            --accent-cyan: #00f0ff;
-            --accent-green: #10b981;
-            --accent-yellow: #f59e0b;
-            --accent-orange: #f97316;
-            --accent-red: #ef4444;
-            --font-tech: 'Courier New', Courier, monospace;
+        .sleep-hero-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
         }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            background-color: var(--bg-primary);
-            color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            overflow-x: hidden;
-        }
-
-        aside {
-            width: 260px;
-            background-color: var(--bg-secondary);
-            border-right: 1px solid var(--border-color);
+        .sleep-metric-card {
+            background: linear-gradient(135deg, rgba(17,26,46,0.9) 0%, rgba(22,34,63,0.7) 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 18px;
             display: flex;
             flex-direction: column;
-            padding: 20px;
-            flex-shrink: 0;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .sleep-metric-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 3px; height: 100%;
+            background: var(--accent-cyan);
+        }
+        .sleep-metric-card.success::after { background: var(--accent-green); }
+        .sleep-metric-card.warning::after { background: var(--accent-yellow); }
+
+        .metric-icon-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-family: var(--font-tech);
+        }
+        .metric-big-val {
+            font-size: 1.8rem;
+            font-weight: 700;
+            font-family: var(--font-tech);
+            color: var(--accent-cyan);
         }
 
-        .logo-area { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; }
-        .logo-area h1 { font-size: 1.2rem; letter-spacing: 1px; color: var(--accent-cyan); font-family: var(--font-tech); }
-
-        .nav-links { list-style: none; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
-        .nav-links li a {
-            display: flex; align-items: center; gap: 12px; padding: 12px 15px;
-            color: var(--text-muted); text-decoration: none; border-radius: 6px; transition: all 0.3s ease; font-size: 0.95rem;
+        .gamification-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 15px;
         }
-        .nav-links li.active a, .nav-links li a:hover {
-            background-color: var(--bg-card); color: var(--accent-cyan); border-left: 3px solid var(--accent-cyan);
+        .badge-grid {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
         }
-
-        .mode-toggle-box { background: var(--bg-card); padding: 12px; border-radius: 6px; font-size: 0.85rem; border: 1px solid var(--border-color); }
-        .mode-toggle-box label { display: flex; justify-content: space-between; align-items: center; cursor: pointer; color: var(--text-muted); }
-
-        main { flex-grow: 1; display: flex; flex-direction: column; height: 100vh; overflow-y: auto; }
-
-        header {
-            background-color: var(--bg-secondary); padding: 15px 30px;
-            border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;
+        .badge-item {
+            background: rgba(0,240,255,0.08);
+            border: 1px solid var(--accent-cyan);
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-main);
         }
-
-        .mission-info span { color: var(--accent-cyan); font-family: var(--font-tech); }
-        .astronaut-selector select { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 4px; outline: none; }
-
-        .dashboard-container { padding: 25px; display: flex; flex-direction: column; gap: 20px; max-width: 1300px; margin: 0 auto; width: 100%; }
-
-        .disclaimer-banner {
-            background: rgba(245, 158, 11, 0.1); border: 1px solid var(--accent-yellow); color: var(--accent-yellow);
-            padding: 10px 15px; border-radius: 6px; font-size: 0.85rem; font-family: var(--font-tech);
+        .badge-item.locked {
+            opacity: 0.4;
+            border-color: var(--border-color);
+            background: rgba(255,255,255,0.02);
         }
-
-        .panel-box {
-            background-color: var(--bg-secondary); border: 1px solid var(--border-color);
-            border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 15px;
+        .mood-selector {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 10px 0;
         }
-        .panel-title {
-            font-size: 1rem; font-weight: bold; color: var(--text-main);
-            border-bottom: 1px solid var(--border-color); padding-bottom: 8px;
-            display: flex; justify-content: space-between; align-items: center;
+        .mood-btn {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            font-size: 1.5rem;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
         }
-
-        .overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; }
-        .metric-card { background: var(--bg-card); padding: 15px; border-radius: 6px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 6px; }
-        .metric-title { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; }
-        .metric-val { font-size: 1.4rem; font-weight: bold; font-family: var(--font-tech); color: var(--accent-cyan); }
-
-        .chart-wrapper { position: relative; height: 260px; width: 100%; }
-
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; }
-        .form-group { display: flex; flex-direction: column; gap: 6px; background: var(--bg-card); padding: 12px; border-radius: 6px; border: 1px solid var(--border-color); }
-        .form-group label { font-size: 0.85rem; color: var(--text-main); font-weight: 600; }
-        .form-group input, .form-group select {
-            background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-main);
-            padding: 8px; border-radius: 4px; font-size: 0.9rem; outline: none;
-        }
-        .btn-action {
-            background: var(--accent-cyan); color: var(--bg-primary); border: none; padding: 10px 20px;
-            border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.95rem; width: fit-content; transition: opacity 0.2s;
-        }
-        .btn-action:hover { opacity: 0.85; }
-
-        .recommendation-item {
-            background: var(--bg-card); padding: 12px; border-radius: 6px; border-left: 3px solid var(--accent-cyan); font-size: 0.85rem;
+        .mood-btn.active, .mood-btn:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(0,240,255,0.15);
+            transform: scale(1.1);
         }
     </style>
-    <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
 <aside>
-
     <ul class="nav-links">
         <li><a href="index.html">📊 Dashboard</a></li>
         <li><a href="twin.html">🧬 Digital Twin</a></li>
         <li><a href="telemetry.html">📈 Telemetry</a></li>
-        <li><a href="ai.html">🤖 AI Companion</a></li>
+        <li><a href="ai.html">👤 AI Companion</a></li>
         <li><a href="insights.html">🛡️ Insights & Risks</a></li>
         <li><a href="assessment.html">📝 Self-Assessment</a></li>
         <li class="active"><a href="sleep.html">🌙 Sleep & Recovery</a></li>
@@ -130,7 +119,6 @@
         <li><a href="emergency.html">🚨 Emergency Center</a></li>
         <li><a href="alerts.html">🔔 Smart Alerts</a></li>
         <li><a href="medical-center.html">🩺 Medical Operations</a></li>
-
     </ul>
     <div class="mode-toggle-box">
         <label><span>API Mode · Dashboard API</span><input type="checkbox" id="apiModeToggle"></label>
@@ -138,90 +126,127 @@
 </aside>
 
 <main>
-    <header>
-        <div class="mission-info">Misiune: <span>ARTEMIS-IV LUNAR BASE</span> | Sleep & Recovery Module</div>
-        <div class="astronaut-selector"><select id="astronautSelect"></select></div>
-    </header>
-
     <div class="dashboard-container">
         <div class="disclaimer-banner">
-            ⚠️ NOTIFICARE: Monitorizarea somnului utilizează date biometrice simulate și intrări manuale pentru susținerea ritmului circadian în mediu izolat.
+            🌙 MODULUL DE SOMN & RECUPERARE ARTEMIS: Monitorizarea circadiană susține performanța neuro-cognitivă în medii izolate.
         </div>
 
-        <!-- NASA HAZARD INFO: ISOLATION & CONFINEMENT -->
-        <div class="panel-box" style="border-left: 4px solid var(--accent-yellow); background: linear-gradient(135deg, var(--bg-secondary) 0%, rgba(245,158,11,0.03) 100%);">
-            <div class="panel-title" style="color: var(--accent-yellow);">Context Spațial NASA: Hazardul de Izolare și Confinare (Isolation & Confinement)</div>
-            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
-                În misiunile spațiale de lungă durată, lipsa ciclului natural zi-noapte de pe Pământ și spațiile restrânse pot perturba grav <strong>ritmul circadian</strong>, calitatea somnului și starea comportamentală. Monitorizarea riguroasă a odihnei previne acumularea oboselii mentale și menține vigilența echipajului.
-            </p>
+        <!-- 1. SLEEP OVERVIEW CARDS -->
+        <div class="sleep-hero-grid" id="sleepOverviewGrid">
+            <!-- Generat din JS -->
         </div>
 
-        <!-- A. SLEEP OVERVIEW -->
+        <!-- 2. GAMIFICATION & ASTRO-STREAK -->
         <div class="panel-box">
-            <div class="panel-title">Sleep Overview (Ultima Sesiune)</div>
-            <div class="overview-grid" id="sleepOverviewGrid">
-                <!-- Populat din JS -->
+            <div class="panel-title">
+                <span>🏆 Progres & Status Astronaut (Gamification)</span>
+                <span id="astroLevelBadge" class="sim-tag">Nivel 1 · Cadet</span>
+            </div>
+            <div class="gamification-grid">
+                <div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:5px;">
+                        <span>XP Curent: <strong id="xpText" style="color:var(--accent-cyan);">0 XP</strong></span>
+                        <span id="nextLevelXp">Următorul nivel: 500 XP</span>
+                    </div>
+                    <div style="background:var(--bg-primary); border:1px solid var(--border-color); border-radius:4px; height:8px; overflow:hidden;">
+                        <div id="xpProgressBar" style="background:var(--accent-cyan); width:0%; height:100%; transition:width 0.4s;"></div>
+                    </div>
+                    <div style="margin-top:10px; font-size:0.75rem; color:var(--text-muted);">
+                        🔥 Sleep Streak: <strong id="sleepStreakCount" style="color:var(--accent-green);">0 zile consecutive</strong>
+                    </div>
+                </div>
+                <div>
+                    <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:5px; text-transform:uppercase;">Achievement Badges</div>
+                    <div class="badge-grid" id="badgeContainer">
+                        <!-- Inserat din JS -->
+                    </div>
+                </div>
             </div>
         </div>
 
-        <!-- B. SLEEP SCHEDULE & C. FATIGUE MONITORING (INPUT FORM) -->
+        <!-- 3. DAILY SLEEP CHECK-IN INTERACTIV -->
         <div class="panel-box">
-            <div class="panel-title">Înregistrare Manuală Somn & Oboseală (Daily Log)</div>
-            <form id="sleepLogForm" style="display: flex; flex-direction: column; gap: 15px;">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="logSleepDuration">Durată Somn (Ore)</label>
-                        <input type="number" step="0.5" id="logSleepDuration" placeholder="ex: 8.0" min="0" max="16" required>
+            <div class="panel-title">
+                <span>📝 Check-in Zilnic Somn & Oboseală (Daily Sleep Check-in)</span>
+                <span id="apiStatusTag" class="sim-tag">API SYNC ACTIV</span>
+            </div>
+            <form id="sleepForm" style="display: flex; flex-direction: column; gap: 20px; margin-top: 5px;">
+
+                <!-- Durata Somn (Slider 4 - 12h) -->
+                <div class="form-group" style="background:var(--bg-card); border:1px solid var(--border-color); padding:15px; border-radius:8px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                        <label for="sleepDurationSlider" style="font-weight:600; font-size:0.9rem;">Durată Somn Realizată</label>
+                        <span id="durationValLabel" style="font-family:var(--font-tech); color:var(--accent-cyan); font-size:1.1rem; font-weight:bold;">7.5 ore</span>
                     </div>
-                    <div class="form-group">
-                        <label for="logSleepQuality">Calitatea Somnului</label>
-                        <select id="logSleepQuality">
-                            <option value="Very Poor">Very Poor</option>
-                            <option value="Poor">Poor</option>
-                            <option value="Fair">Fair</option>
-                            <option value="Good" selected>Good</option>
-                            <option value="Excellent">Excellent</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="logBedtime">Ora Culcare (UTC)</label>
-                        <input type="time" id="logBedtime" value="22:30" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="logWakeTime">Ora Trezire (UTC)</label>
-                        <input type="time" id="logWakeTime" value="06:30" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="logInterruptions">Întreruperi În Timpul Nopții</label>
-                        <input type="number" id="logInterruptions" placeholder="ex: 1" min="0" max="10" value="0">
-                    </div>
-                    <div class="form-group">
-                        <label for="logFatigueLevel">Nivel Oboseală Raportat</label>
-                        <select id="logFatigueLevel">
-                            <option value="Low" selected>Low (Scăzut)</option>
-                            <option value="Moderate">Moderate (Moderat)</option>
-                            <option value="High">High (Ridicat)</option>
-                            <option value="Very High">Very High (Sever)</option>
-                        </select>
+                    <input type="range" id="sleepDurationSlider" min="4" max="12" step="0.25" value="7.5" style="width:100%; accent-color:var(--accent-cyan); cursor:pointer;">
+                    <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); margin-top:4px;">
+                        <span>4 ore (Critic)</span><span>8 ore (Optimal)</span><span>12 ore (Maxim)</span>
                     </div>
                 </div>
-                <button type="submit" class="btn-action">SALVEAZĂ ÎNREGISTRAREA</button>
+
+                <!-- Calitatea Somnului & Nivel Oboseală pe două coloane (Inversat / Implicit Maxim) -->
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+                    <!-- Coloana 1: Calitatea Somnului (Inversată: de la Excelent la Foarte Slab) -->
+                    <div class="form-group" style="background:var(--bg-card); border:1px solid var(--border-color); padding:15px; border-radius:8px;">
+                        <label style="font-weight:600; font-size:0.9rem; display:block; margin-bottom:10px;">Calitatea Somnului</label>
+                        <div style="display:flex; flex-direction:column; gap:6px;" id="qualityButtonsContainer">
+                            <button type="button" class="btn-time quality-btn active" data-val="5" style="width:100%; text-align:left; padding:8px;">⭐⭐⭐⭐⭐ Excelentă</button>
+                            <button type="button" class="btn-time quality-btn" data-val="4" style="width:100%; text-align:left; padding:8px;">⭐⭐⭐⭐ Bună</button>
+                            <button type="button" class="btn-time quality-btn" data-val="3" style="width:100%; text-align:left; padding:8px;">⭐⭐⭐ Medie</button>
+                            <button type="button" class="btn-time quality-btn" data-val="2" style="width:100%; text-align:left; padding:8px;">⭐⭐ Slabă</button>
+                            <button type="button" class="btn-time quality-btn" data-val="1" style="width:100%; text-align:left; padding:8px;">⭐ Foarte Slabă</button>
+                        </div>
+                        <input type="hidden" id="sleepQualityInput" value="5">
+                    </div>
+
+                    <!-- Coloana 2: Nivel Oboseală -->
+                    <div class="form-group" style="background:var(--bg-card); border:1px solid var(--border-color); padding:15px; border-radius:8px;">
+                        <label style="font-weight:600; font-size:0.9rem; display:block; margin-bottom:10px;">Nivel Oboseală</label>
+                        <div style="display:flex; flex-direction:column; gap:6px;" id="fatigueButtonsContainer">
+                            <button type="button" class="btn-time fatigue-btn active" data-val="Low" style="width:100%; text-align:left; padding:12px 8px;">🟢 Scăzut (Low)</button>
+                            <button type="button" class="btn-time fatigue-btn" data-val="Moderate" style="width:100%; text-align:left; padding:12px 8px;">🟡 Moderat (Moderate)</button>
+                            <button type="button" class="btn-time fatigue-btn" data-val="High" style="width:100%; text-align:left; padding:12px 8px;">🟠 Ridicat (High)</button>
+                            <button type="button" class="btn-time fatigue-btn" data-val="Very High" style="width:100%; text-align:left; padding:12px 8px;">🔴 Critic (Very High)</button>
+                        </div>
+                        <input type="hidden" id="fatigueLevelInput" value="Low">
+                    </div>
+                </div>
+
+                <!-- Întreruperi Nocturne -->
+                <div class="form-group" style="background:var(--bg-card); border:1px solid var(--border-color); padding:15px; border-radius:8px; width:100%;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                        <label for="interruptionsSlider" style="font-weight:600; font-size:0.85rem;">Întreruperi Nocturne</label>
+                        <span id="interruptionsValLabel" style="font-family:var(--font-tech); color:var(--accent-yellow); font-weight:bold;">1 trezire</span>
+                    </div>
+                    <input type="range" id="interruptionsSlider" min="0" max="10" step="1" value="1" style="width:100%; accent-color:var(--accent-yellow); cursor:pointer;">
+                </div>
+
+                <button type="submit" class="btn-action" style="width:100%; padding:14px; font-size:1rem; background:var(--accent-cyan); color:var(--bg-primary);">
+                    🚀 Înregistrează Check-in Somn & Obține XP
+                </button>
             </form>
         </div>
 
-        <!-- D. SLEEP & HEALTH CORRELATIONS (CHARTS) -->
+        <!-- 4. SLEEP ANALYTICS & CHARTS -->
         <div class="panel-box">
-            <div class="panel-title">Corelații Orientative: Durată Somn vs. Puls & Oboseală</div>
-            <div class="chart-wrapper">
-                <canvas id="sleepCorrelationsChart"></canvas>
+            <div class="panel-title">
+                <span>📈 Analiză Avansată & Corelații Somn / Oboseală</span>
+                <div class="chart-controls">
+                    <button type="button" class="btn-time active" id="filter7d">7 Zile</button>
+                    <button type="button" class="btn-time" id="filter30d">30 Zile</button>
+                    <button type="button" class="btn-time" id="filterAll">Tot timpul</button>
+                </div>
+            </div>
+            <div class="chart-wrapper" style="height: 280px;">
+                <canvas id="sleepAnalyticsChart"></canvas>
             </div>
         </div>
 
-        <!-- E. RECOVERY RECOMMENDATIONS -->
-        <div class="panel-box">
-            <div class="panel-title">Recomandări Personalizate de Recuperare (HRP Guidelines)</div>
-            <div style="display: flex; flex-direction: column; gap: 10px;" id="sleepRecommendationsList">
-                <!-- Populat din JS -->
+        <!-- 5. RECOVERY RECOMMENDATIONS (NASA Context) -->
+        <div class="panel-box" style="border-left:4px solid var(--accent-cyan);">
+            <div class="panel-title" style="color:var(--accent-cyan);">🩺 Recomandări Medicale de Recuperare (NASA HRP Guidelines)</div>
+            <div id="recommendationsContainer" style="display:flex; flex-direction:column; gap:12px;">
+                <!-- Generat din JS -->
             </div>
         </div>
 

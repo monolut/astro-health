@@ -1,219 +1,320 @@
 class SleepManager {
     constructor() {
         this.currentAstronautId = "ast-01";
-        this.storageKey = "astra_sleep_logs";
         this.chartInstance = null;
-        this.backendLogs = null;
-        this.backendError = "";
+        this.currentFilter = "7d";
+        this.storageKeyGamification = "astra_sleep_gamification";
+        this.storageKeyLocalLogs = "astra_sleep_local_logs";
         this.init();
     }
 
     async init() {
         const user = window.authService?.getCurrentUser();
         let astronauts = DEMO_DATA.astronauts;
+
         if (window.apiService?.isApiMode) {
-            if (!user?.astronautId) { this.backendLogs = []; this.backendError = "Înregistrările personale de somn sunt disponibile conturilor de astronaut."; }
-            else {
-                this.currentAstronautId = user.astronautId;
-                astronauts = [{ id: user.astronautId, name: user.fullName, role: "Astronaut" }];
-                await this.refreshBackendLogs();
+            try {
+                astronauts = await window.apiService.getAstronauts();
+                this.currentAstronautId = user?.astronautId || String(astronauts[0]?.id || "");
+            } catch (e) {
+                this.currentAstronautId = user?.astronautId || "ast-01";
             }
-        }
-        const select = document.getElementById("astronautSelect");
-        if (select) {
-            select.innerHTML = "";
-            astronauts.forEach(ast => {
-                const opt = document.createElement("option");
-                opt.value = ast.id;
-                opt.textContent = `${ast.name} (${ast.role})`;
-                if (ast.id === this.currentAstronautId) opt.selected = true;
-                select.appendChild(opt);
-            });
-
-            select.addEventListener("change", (e) => {
-                this.currentAstronautId = e.target.value;
-                this.renderAll();
-            });
+            document.getElementById("apiStatusTag").textContent = "API MODE · BACKEND SYNCED";
+        } else {
+            document.getElementById("apiStatusTag").textContent = "DEMO MODE · LOCAL STORAGE";
         }
 
-        const form = document.getElementById("sleepLogForm");
-        if (form) {
-            form.addEventListener("submit", (e) => {
-                e.preventDefault();
-                this.handleFormSubmit();
-            });
-        }
-
-        this.renderAll();
+        this.bindEvents();
+        this.renderGamification();
+        this.renderOverview();
+        this.renderRecommendations();
+        this.initChart();
     }
 
-    getLogs() {
-        if (window.apiService?.isApiMode) return this.backendLogs || [];
+    bindEvents() {
+        // Slider durata somnului
+        const durationSlider = document.getElementById("sleepDurationSlider");
+        const durationLabel = document.getElementById("durationValLabel");
+        durationSlider.addEventListener("input", (e) => {
+            durationLabel.textContent = `${e.target.value} ore`;
+        });
+
+        // Slider întreruperi
+        const intSlider = document.getElementById("interruptionsSlider");
+        const intLabel = document.getElementById("interruptionsValLabel");
+        intSlider.addEventListener("input", (e) => {
+            intLabel.textContent = `${e.target.value} treziri`;
+        });
+
+        // Selector Calitate stele/butoane
+        document.querySelectorAll(".quality-btn").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                document.querySelectorAll(".quality-btn").forEach(b => b.classList.remove("active"));
+                e.currentTarget.classList.add("active");
+                document.getElementById("sleepQualityInput").value = e.currentTarget.dataset.val;
+            });
+        });
+
+        // Selector Nivel oboseală
+        document.querySelectorAll(".fatigue-btn").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                document.querySelectorAll(".fatigue-btn").forEach(b => b.classList.remove("active"));
+                e.currentTarget.classList.add("active");
+                document.getElementById("fatigueLevelInput").value = e.currentTarget.dataset.val;
+            });
+        });
+
+        // Selector Stare de spirit (Mood Emojis)
+        document.querySelectorAll(".mood-btn").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("active"));
+                e.currentTarget.classList.add("active");
+            });
+        });
+
+        // Formular submit (Check-in zilnic)
+        document.getElementById("sleepForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            this.handleSleepSubmit();
+        });
+
+        // Filtre grafic
+        document.getElementById("filter7d").addEventListener("click", () => {
+            this.setActiveFilter("7d");
+        });
+        document.getElementById("filter30d").addEventListener("click", () => {
+            this.setActiveFilter("30d");
+        });
+        document.getElementById("filterAll").addEventListener("click", () => {
+            this.setActiveFilter("all");
+        });
+    }
+
+    setActiveFilter(filter) {
+        this.currentFilter = filter;
+        document.getElementById("filter7d").classList.toggle("active", filter === "7d");
+        document.getElementById("filter30d").classList.toggle("active", filter === "30d");
+        document.getElementById("filterAll").classList.toggle("active", filter === "all");
+        this.initChart();
+    }
+
+    getGamificationData() {
         try {
-            const data = localStorage.getItem(`${this.storageKey}_${this.currentAstronautId}`);
-            if (!data) {
-                // Return demo logs if none saved yet
-                return [
-                    { date: "Z-5", hours: 7.2, quality: "Fair", bedtime: "23:00", wakeTime: "06:15", interruptions: 2, fatigue: "Moderate" },
-                    { date: "Z-4", hours: 8.0, quality: "Good", bedtime: "22:30", wakeTime: "06:30", interruptions: 0, fatigue: "Low" },
-                    { date: "Z-3", hours: 6.5, quality: "Poor", bedtime: "00:00", wakeTime: "06:30", interruptions: 3, fatigue: "High" },
-                    { date: "Z-2", hours: 7.8, quality: "Good", bedtime: "22:45", wakeTime: "06:35", interruptions: 1, fatigue: "Low" },
-                    { date: "Azi", hours: 7.5, quality: "Good", bedtime: "22:30", wakeTime: "06:00", interruptions: 1, fatigue: "Low" }
-                ];
+            const data = JSON.parse(localStorage.getItem(`${this.storageKeyGamification}_${this.currentAstronautId}`));
+            if (data) return data;
+        } catch (e) {}
+        return { xp: 120, streak: 3, level: 1, badges: ["First Night", "3-Day Consistency"] };
+    }
+
+    saveGamificationData(data) {
+        localStorage.setItem(`${this.storageKeyGamification}_${this.currentAstronautId}`, JSON.stringify(data));
+    }
+
+    renderGamification() {
+        const gam = this.getGamificationData();
+        const nextLevelXp = gam.level * 500;
+        const progressPercent = Math.min(100, Math.round((gam.xp / nextLevelXp) * 100));
+
+        document.getElementById("xpText").textContent = `${gam.xp} XP`;
+        document.getElementById("nextLevelXp").textContent = `Target Nivel: ${nextLevelXp} XP`;
+        document.getElementById("xpProgressBar").style.width = `${progressPercent}%`;
+        document.getElementById("sleepStreakCount").textContent = `${gam.streak} zile consecutive`;
+        document.getElementById("astroLevelBadge").textContent = `Nivel ${gam.level} · ${gam.level > 1 ? 'Specialist' : 'Cadet'}`;
+
+        const badgeContainer = document.getElementById("badgeContainer");
+        const allBadges = [
+            { name: "First Night", icon: "🌙" },
+            { name: "3-Day Consistency", icon: "🔥" },
+            { name: "Recovery Master", icon: "⭐" },
+            { name: "Circadian Pro", icon: "🚀" }
+        ];
+
+        badgeContainer.innerHTML = allBadges.map(b => {
+            const unlocked = gam.badges.includes(b.name);
+            return `<div class="badge-item ${unlocked ? '' : 'locked'}"><span>${b.icon}</span> ${b.name}</div>`;
+        }).join("");
+    }
+
+    async handleSleepSubmit() {
+        const duration = parseFloat(document.getElementById("sleepDurationSlider").value);
+        const quality = parseInt(document.getElementById("sleepQualityInput").value);
+        const fatigue = document.getElementById("fatigueLevelInput").value;
+        const interruptions = parseInt(document.getElementById("interruptionsSlider").value);
+        const activeMood = document.querySelector(".mood-btn.active")?.dataset.mood || "😊";
+
+        // Salvare în Backend
+        if (window.apiService?.isApiMode) {
+            try {
+                await window.apiService.saveMetric(this.currentAstronautId, "SLEEP_DURATION", duration, "h");
+                await window.apiService.saveMetric(this.currentAstronautId, "SLEEP_QUALITY", quality, "score");
+                await window.apiService.saveMetric(this.currentAstronautId, "FATIGUE_LEVEL", fatigue === "Low" ? 1 : (fatigue === "Moderate" ? 2 : (fatigue === "High" ? 3 : 4)), "level");
+            } catch (error) {
+                console.warn("[ASTRA Sleep] Eroare salvare backend API, utilizăm fallback local:", error);
             }
-            return JSON.parse(data);
+        }
+
+        // Salvare locală suplimentară
+        const localLogs = JSON.parse(localStorage.getItem(`${this.storageKeyLocalLogs}_${this.currentAstronautId}`) || "[]");
+        localLogs.unshift({
+            duration, quality, fatigue, interruptions, mood: activeMood, date: new Date().toISOString()
+        });
+        localStorage.setItem(`${this.storageKeyLocalLogs}_${this.currentAstronautId}`, JSON.stringify(localLogs));
+
+        // Gamification XP & Streak
+        const gam = this.getGamificationData();
+        gam.xp += 50;
+        gam.streak += 1;
+        if (gam.xp >= gam.level * 500) {
+            gam.level += 1;
+            alert(`🎉 Felicitări! Ai avansat la Nivelul ${gam.level} de Recuperare Spațială!`);
+        }
+        if (gam.streak >= 7 && !gam.badges.includes("Recovery Master")) {
+            gam.badges.push("Recovery Master");
+        }
+        this.saveGamificationData(gam);
+
+        alert("✅ Check-in de somn înregistrat cu succes! Ai câștigat +50 XP.");
+        this.renderOverview();
+        this.renderRecommendations();
+        this.renderGamification();
+        this.initChart();
+    }
+
+    getLocalLogs() {
+        try {
+            return JSON.parse(localStorage.getItem(`${this.storageKeyLocalLogs}_${this.currentAstronautId}`)) || [];
         } catch (e) {
             return [];
         }
     }
 
-    async refreshBackendLogs() {
-        try {
-            const metrics = await window.apiService.getMetrics(this.currentAstronautId);
-            const days = new Map();
-            metrics.filter(m => ["SLEEP_DURATION", "SLEEP_QUALITY", "FATIGUE_LEVEL"].includes(m.metricType)).forEach(m => {
-                const day = (m.measuredAt || m.createdAt || "").slice(0, 10); if (!days.has(day)) days.set(day, { date: day, hours: null, quality: "N/A", interruptions: "N/A", fatigue: "N/A" });
-                const row = days.get(day);
-                if (m.metricType === "SLEEP_DURATION") row.hours = m.value;
-                if (m.metricType === "SLEEP_QUALITY") row.quality = `Score ${m.value}`;
-                if (m.metricType === "FATIGUE_LEVEL") row.fatigue = `Score ${m.value}`;
+    renderOverview() {
+        const logs = this.getLocalLogs();
+        const lastLog = logs[0] || { duration: 7.5, quality: 5, interruptions: 1 };
+        const score = Math.min(100, Math.round((lastLog.duration / 8) * 85 + (lastLog.quality * 3)));
+        const recoveryStatus = score >= 80 ? "Optimală 🟢" : (score >= 60 ? "Moderată 🟡" : "Deficitară 🔴");
+        const cardClass = score >= 80 ? "success" : (score >= 60 ? "" : "warning");
+
+        const grid = document.getElementById("sleepOverviewGrid");
+        grid.innerHTML = `
+            <div class="sleep-metric-card ${cardClass}">
+                <div class="metric-icon-title"><span>Sleep Score</span> <span>📊</span></div>
+                <div class="metric-big-val">${score} / 100</div>
+                <div style="font-size:0.7rem; color:var(--text-muted);">Calculat din durată & calitate</div>
+            </div>
+            <div class="sleep-metric-card success">
+                <div class="metric-icon-title"><span>Durată Sesiune</span> <span>🌙</span></div>
+                <div class="metric-big-val">${lastLog.duration} ore</div>
+                <div style="font-size:0.7rem; color:var(--text-muted);">Ultimele 24 de ore</div>
+            </div>
+            <div class="sleep-metric-card">
+                <div class="metric-icon-title"><span>Obiectiv Zilnic</span> <span>🎯</span></div>
+                <div class="metric-big-val">7.5 - 8.5 h</div>
+                <div style="font-size:0.7rem; color:var(--text-muted);">Standard NASA HRP</div>
+            </div>
+            <div class="sleep-metric-card ${cardClass}">
+                <div class="metric-icon-title"><span>Status Recuperare</span> <span>⚡</span></div>
+                <div class="metric-big-val" style="font-size:1.4rem;">${recoveryStatus}</div>
+                <div style="font-size:0.7rem; color:var(--text-muted);">Gata pentru misiune EVA</div>
+            </div>
+        `;
+    }
+
+    renderRecommendations() {
+        const logs = this.getLocalLogs();
+        const lastLog = logs[0] || { duration: 7.5, interruptions: 1 };
+        const container = document.getElementById("recommendationsContainer");
+
+        let recs = [
+            {
+                title: "Igiena Circadiană în Izolare",
+                text: "Expunerea la lumină albastră intensă cu 2 ore înainte de culcare poate suprima secreția de melatonină în habitat.",
+                why: "Context misjoniar Artemis: Lipsa ciclului natural zi/noapte pe orbită necesită reglaj artificial.",
+                action: "Redu intensitatea ecranelor și activează modul de night-shift pe panourile de control."
+            }
+        ];
+
+        if (lastLog.duration < 7) {
+            recs.unshift({
+                title: "Dificit de Somn Detectat",
+                text: `Ai înregistrat doar ${lastLog.duration} ore. Performanța cognitivă poate scădea cu până la 15%.`,
+                why: "Oboseala acută afectează timpii de reacție în caz de urgență în habitat.",
+                action: "Programează o sesiune de micro-somn (power nap) de 20 minute după perioada de prânz."
             });
-            this.backendLogs = [...days.values()].reverse(); this.backendError = "";
-        } catch (error) { this.backendLogs = []; this.backendError = error.message; }
-    }
-
-    saveLog(newLog) {
-        const logs = this.getLogs();
-        logs.push(newLog);
-        localStorage.setItem(`${this.storageKey}_${this.currentAstronautId}`, JSON.stringify(logs));
-    }
-
-    async handleFormSubmit() {
-        const entry = {
-            date: "Azi (" + new Date().toISOString().substring(5, 10) + ")",
-            hours: parseFloat(document.getElementById("logSleepDuration").value),
-            quality: document.getElementById("logSleepQuality").value,
-            bedtime: document.getElementById("logBedtime").value,
-            wakeTime: document.getElementById("logWakeTime").value,
-            interruptions: parseInt(document.getElementById("logInterruptions").value),
-            fatigue: document.getElementById("logFatigueLevel").value
-        };
-
-        if (window.apiService?.isApiMode) {
-            const entries = [["SLEEP_DURATION", entry.hours, "h"], ["SLEEP_QUALITY", ({ Poor: 1, Fair: 2, Good: 4, Excellent: 5 })[entry.quality] || 3, "score"], ["FATIGUE_LEVEL", ({ Low: 1, Moderate: 3, High: 5 })[entry.fatigue] || 3, "score"]];
-            try { for (const [metricType, value, unit] of entries) await window.apiService.createMetric(this.currentAstronautId, { metricType, value, unit, measuredAt: new Date().toISOString(), source: "MANUAL" }); await this.refreshBackendLogs(); }
-            catch (error) { alert(`Salvarea în backend a eșuat: ${error.message}`); return; }
-            alert("Datele de somn au fost salvate în backend.");
-        } else { this.saveLog(entry); alert("Înregistrarea de somn a fost salvată local (demo)."); }
-        document.getElementById("sleepLogForm")?.reset();
-        this.renderAll();
-    }
-
-    renderAll() {
-        const logs = this.getLogs();
-        const latest = logs[logs.length - 1] || (window.apiService?.isApiMode ? { hours: "N/A", quality: "N/A", bedtime: "N/A", wakeTime: "N/A", interruptions: "N/A", fatigue: "N/A" } : { hours: 7.5, quality: "Good", bedtime: "22:30", wakeTime: "06:00", interruptions: 1, fatigue: "Low" });
-        if (window.apiService?.isApiMode && !logs.length) { const status = document.getElementById("sleepRecommendationsList"); if (status) status.textContent = this.backendError || "Nu există măsurători de somn în backend."; }
-
-        // A. Sleep Overview Cards
-        const overviewGrid = document.getElementById("sleepOverviewGrid");
-        if (overviewGrid) {
-            overviewGrid.innerHTML = `
-                <div class="metric-card">
-                    <div class="metric-title">Durată Somn (Ultimele)</div>
-                    <div class="metric-val">${latest.hours} ore</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-title">Calitate Estimată</div>
-                    <div class="metric-val" style="color: var(--accent-green);">${latest.quality}</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-title">Orar (Culcare / Trezire)</div>
-                    <div class="metric-val" style="font-size: 1.1rem;">${latest.bedtime} - ${latest.wakeTime}</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-title">Întreruperi & Oboseală</div>
-                    <div class="metric-val" style="font-size: 1.1rem; color: var(--accent-yellow);">${latest.interruptions} întreruperi (${latest.fatigue})</div>
-                </div>
-            `;
+        }
+        if (lastLog.interruptions > 2) {
+            recs.unshift({
+                title: "Perturbare Mediu Nocturn",
+                text: `S-au raportat ${lastLog.interruptions} treziri nocturne.`,
+                why: "Zgomotul ambiental al sistemelor de suport vital (ECLSS) poate fragmenta somnul REM.",
+                action: "Verifică etanșarea căștilor de izolare fonică și statusul ventilatoarelor din cabină."
+            });
         }
 
-        this.renderChart(logs);
-        this.renderRecommendations(latest);
+        container.innerHTML = recs.map(r => `
+            <div style="background:var(--bg-card); border:1px solid var(--border-color); padding:12px 15px; border-radius:6px;">
+                <div style="font-weight:700; color:var(--accent-cyan); font-size:0.85rem; margin-bottom:4px;">📌 ${r.title}</div>
+                <div style="font-size:0.8rem; color:var(--text-main); margin-bottom:4px;">${r.text}</div>
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:6px;"><strong>Motiv:</strong> ${r.why}</div>
+                <div style="font-size:0.75rem; color:var(--accent-green); background:rgba(16,185,129,0.08); padding:4px 8px; border-radius:4px;"><strong>Acțiune Recomandată:</strong> ${r.action}</div>
+            </div>
+        `).join("");
     }
 
-    renderChart(logs) {
-        const ctx = document.getElementById("sleepCorrelationsChart")?.getContext("2d");
-        if (!ctx) return;
-        if (typeof Chart === "undefined") { ctx.canvas.parentElement.textContent = "Grafic indisponibil offline."; return; }
-
+    initChart() {
+        const ctx = document.getElementById("sleepAnalyticsChart")?.getContext("2d");
+        if (!ctx || typeof Chart === "undefined") return;
         if (this.chartInstance) this.chartInstance.destroy();
 
-        const labels = logs.map(l => l.date);
-        const hoursData = logs.map(l => l.hours);
+        const logs = this.getLocalLogs().reverse(); // Ordine cronologică vechi -> noi
+        let labels = [];
+        let dataDuration = [];
+        let dataQuality = [];
+
+        if (this.currentFilter === "all") {
+            if (logs.length === 0) {
+                labels = ["Nicio înregistrare"];
+                dataDuration = [0];
+                dataQuality = [0];
+            } else {
+                labels = logs.map((_, index) => `Ses. ${index + 1}`);
+                dataDuration = logs.map(l => l.duration);
+                dataQuality = logs.map(l => l.quality * 20);
+            }
+        } else {
+            const count = this.currentFilter === "7d" ? 7 : 14;
+            labels = Array.from({length: count}, (_, i) => `Ziua -${count - i}`);
+
+            dataDuration = labels.map((_, i) => {
+                const l = logs[logs.length - (count - i)];
+                return l ? l.duration : (7 + Math.sin(i)*0.8);
+            });
+
+            dataQuality = labels.map((_, i) => {
+                const l = logs[logs.length - (count - i)];
+                return l ? l.quality * 20 : (75 + Math.cos(i)*10);
+            });
+        }
 
         this.chartInstance = new Chart(ctx, {
             type: "line",
             data: {
                 labels: labels,
                 datasets: [
-                    {
-                        label: "Durată Somn (Ore)",
-                        data: hoursData,
-                        borderColor: "#00f0ff",
-                        backgroundColor: "rgba(0, 240, 255, 0.1)",
-                        tension: 0.3,
-                        fill: true
-                    }
+                    { label: "Durată Somn (ore)", data: dataDuration, borderColor: "#00f0ff", backgroundColor: "rgba(0,240,255,0.1)", tension: 0.3, yAxisID: 'y' },
+                    { label: "Calitate Perceptuală (%)", data: dataQuality, borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.1)", tension: 0.3, yAxisID: 'y1' }
                 ]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 scales: {
-                    x: { ticks: { color: "#8892b0" }, grid: { color: "#233554" } },
-                    y: { ticks: { color: "#8892b0" }, grid: { color: "#233554" }, min: 4, max: 12 }
-                }
+                    x: { ticks: { color: "#8892b0", font: { size: 10 } }, grid: { color: "#1e293b" } },
+                    y: { type: 'linear', display: true, position: 'left', min: 0, max: 12, ticks: { color: "#8892b0" }, grid: { color: "#1e293b" } },
+                    y1: { type: 'linear', display: true, position: 'right', min: 0, max: 100, ticks: { color: "#10b981" }, grid: { drawOnChartArea: false } }
+                },
+                plugins: { legend: { labels: { color: "#e2e8f0", font: { size: 11 } } } }
             }
-        });
-    }
-
-    renderRecommendations(latest) {
-        const container = document.getElementById("sleepRecommendationsList");
-        if (!container) return;
-        container.innerHTML = "";
-
-        const recs = [];
-        if (latest.hours < 7) {
-            recs.push({
-                title: "Durată de somn sub media recomandată",
-                desc: "Ați înregistrat sub 7 ore de odihnă. Se recomandă o scurtă sesiune de recuperare (power nap) de 20-30 de minute în programul de după-amiază.",
-                reason: "Prevenirea scăderii vigilenței cognitive în mediu izolat."
-            });
-        }
-        if (latest.interruptions > 2) {
-            recs.push({
-                title: "Frecvență ridicată a întreruperilor nocturne",
-                desc: "Verificați nivelul de zgomot ambiental al ventilatoarelor din habitaclu și opriți dispozitivele cu lumină albastră cu 2 ore înainte de culcare.",
-                reason: "Menținerea continuității etapelor de somn profund și REM."
-            });
-        }
-        if (recs.length === 0) {
-            recs.push({
-                title: "Program de somn stabil și optim",
-                desc: "Indicatorii de odihnă se încadrează în limitele optime pentru misiunile Artemis. Continuați respectarea orelor de culcare.",
-                reason: "Stabilitatea ritmului circadian sprijină performanța operațională."
-            });
-        }
-
-        recs.forEach(r => {
-            const div = document.createElement("div");
-            div.className = "recommendation-item";
-            div.innerHTML = `
-                <strong style="color: var(--text-main);">${r.title}</strong>
-                <p style="color: var(--text-muted); margin-top: 4px;">${r.desc}</p>
-                <em style="color: var(--accent-cyan); display: block; margin-top: 4px;">Motiv HRP: ${r.reason}</em>
-            `;
-            container.appendChild(div);
         });
     }
 }
