@@ -36,3 +36,12 @@ app:
 
   mission:
     time-zone: ${MISSION_TIME_ZONE:UTC}
+
+  ai:
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:}
+
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      model: ${OLLAMA_MODEL:qwen3.5:4b}

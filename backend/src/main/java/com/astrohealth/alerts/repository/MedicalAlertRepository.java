@@ -16,6 +16,12 @@ public interface MedicalAlertRepository
 
     boolean existsByHealthMetric_Id(Long healthMetricId);
 
+    boolean existsByHealthMetric_IdAndSeverityAndStatusIn(
+            Long healthMetricId,
+            com.astrohealth.alerts.enums.AlertSeverity severity,
+            List<AlertStatus> statuses
+    );
+
     @Query("""
             SELECT alert
             FROM MedicalAlert alert

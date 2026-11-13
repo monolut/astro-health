@@ -1,6 +1,7 @@
 package com.astrohealth.exception;
 
 import com.astrohealth.nasa.exception.InvalidCsvException;
+import com.astrohealth.ai.service.AIInsightBlockedException;
 import jakarta.validation.ConstraintViolationException;
 
 import org.springframework.http.HttpStatus;
@@ -14,6 +15,17 @@ import java.time.Instant;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(AIInsightBlockedException.class)
+    public ResponseEntity<AIInsightBlockedError> handleAiInsightBlocked(
+            AIInsightBlockedException exception
+    ) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(
+                new AIInsightBlockedError("AI_INSIGHT_BLOCKED_BY_CRITICAL_ALERT", exception.getMessage())
+        );
+    }
+
+    public record AIInsightBlockedError(String code, String message) {}
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiError> handleNotFound(

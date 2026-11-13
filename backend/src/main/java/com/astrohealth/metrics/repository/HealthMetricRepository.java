@@ -42,4 +42,7 @@ public interface HealthMetricRepository
             Instant from,
             Instant to
     );
+
+    Optional<HealthMetric> findByIdAndAstronautId(Long id, Long astronautId);
+
 }
