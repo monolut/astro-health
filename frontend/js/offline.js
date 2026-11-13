@@ -43,9 +43,30 @@ class OfflineManager {
             if (!data) {
                 // Initial demo queue items
                 const defaultQueue = [
-                    { id: "sync-1", type: "Blood Pressure (demo)", val: "120/80 mmHg", timestamp: "Exemplu demonstrativ", status: "pending_sync", demo: true },
-                    { id: "sync-2", type: "Symptom Report (demo)", val: "Intensitate 4/10", timestamp: "Exemplu demonstrativ", status: "pending_sync", demo: true },
-                    { id: "sync-3", type: "Daily Health Checklist (demo)", val: "75% completat", timestamp: "Exemplu demonstrativ", status: "pending_sync", demo: true }
+                    {
+                        id: "sync-1",
+                        type: "Blood Pressure (demo)",
+                        val: "120/80 mmHg",
+                        timestamp: "Exemplu demonstrativ",
+                        status: "pending_sync",
+                        demo: true
+                    },
+                    {
+                        id: "sync-2",
+                        type: "Symptom Report (demo)",
+                        val: "Intensitate 4/10",
+                        timestamp: "Exemplu demonstrativ",
+                        status: "pending_sync",
+                        demo: true
+                    },
+                    {
+                        id: "sync-3",
+                        type: "Daily Health Checklist (demo)",
+                        val: "75% completat",
+                        timestamp: "Exemplu demonstrativ",
+                        status: "pending_sync",
+                        demo: true
+                    }
                 ];
                 localStorage.setItem(`${this.storageKeyQueue}_${this.currentAstronautId}`, JSON.stringify(defaultQueue));
                 return defaultQueue;
@@ -64,9 +85,13 @@ class OfflineManager {
         try {
             const data = localStorage.getItem(`${this.storageKeyLogs}_${this.currentAstronautId}`);
             if (!data) return [
-                { time: "08:30 UTC", text: "Blood pressure measurement saved locally [Saved Locally / Pending Sync].", state: "pending" },
-                { time: "10:15 UTC", text: "Symptom report created in offline mode.", state: "pending" },
-                { time: "11:30 UTC", text: "Health checklist updated locally.", state: "pending" }
+                {
+                    time: "08:30 UTC",
+                    text: "Blood pressure measurement saved locally [Saved Locally / Pending Sync].",
+                    state: "pending"
+                },
+                {time: "10:15 UTC", text: "Symptom report created in offline mode.", state: "pending"},
+                {time: "11:30 UTC", text: "Health checklist updated locally.", state: "pending"}
             ];
             return JSON.parse(data);
         } catch (e) {
@@ -77,7 +102,7 @@ class OfflineManager {
     logActivity(text) {
         const logs = this.getActivityLogs();
         const timeStr = new Date().toISOString().replace('T', ' ').substring(11, 19) + " UTC";
-        logs.unshift({ time: timeStr, text: text, state: "info" });
+        logs.unshift({time: timeStr, text: text, state: "info"});
         localStorage.setItem(`${this.storageKeyLogs}_${this.currentAstronautId}`, JSON.stringify(logs));
         this.renderActivityLogs();
     }

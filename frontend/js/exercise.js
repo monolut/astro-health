@@ -30,8 +30,12 @@ class ExerciseManager {
     }
 
     storageRead(key) {
-        try { return localStorage.getItem(key); }
-        catch (error) { console.warn("[ASTRA Exercise] Local storage unavailable", error); return null; }
+        try {
+            return localStorage.getItem(key);
+        } catch (error) {
+            console.warn("[ASTRA Exercise] Local storage unavailable", error);
+            return null;
+        }
     }
 
     getWorkouts() {
@@ -40,7 +44,9 @@ class ExerciseManager {
         try {
             const list = JSON.parse(raw);
             return Array.isArray(list) ? list.filter((item) => item && Number.isFinite(Number(item.duration))) : [];
-        } catch (error) { return []; }
+        } catch (error) {
+            return [];
+        }
     }
 
     getDemoWorkouts() {
@@ -52,11 +58,56 @@ class ExerciseManager {
             return date.toISOString();
         };
         return [
-            { id: "demo-r-1", type: "Resistance", name: "ARED Squats & Deadlifts", duration: 60, intensity: "High", details: "4 seturi × 8 repetări (date demo)", createdAt: at(0, 8, 0), demo: true },
-            { id: "demo-c-1", type: "Cardio", name: "T2 Treadmill Interval Run", duration: 30, intensity: "Moderate", details: "Puls mediu: 142 bpm (date demo)", createdAt: at(0, 15, 30), demo: true },
-            { id: "demo-r-2", type: "Resistance", name: "ARED Full Body", duration: 55, intensity: "Moderate", details: "Sesiune demonstrativă", createdAt: at(1, 9, 0), demo: true },
-            { id: "demo-c-2", type: "Cardio", name: "Cycle Ergometer", duration: 35, intensity: "Moderate", details: "Sesiune demonstrativă", createdAt: at(1, 16, 0), demo: true },
-            { id: "demo-r-3", type: "Resistance", name: "ARED Lower Body", duration: 50, intensity: "High", details: "Sesiune demonstrativă", createdAt: at(2, 9, 0), demo: true }
+            {
+                id: "demo-r-1",
+                type: "Resistance",
+                name: "ARED Squats & Deadlifts",
+                duration: 60,
+                intensity: "High",
+                details: "4 seturi × 8 repetări (date demo)",
+                createdAt: at(0, 8, 0),
+                demo: true
+            },
+            {
+                id: "demo-c-1",
+                type: "Cardio",
+                name: "T2 Treadmill Interval Run",
+                duration: 30,
+                intensity: "Moderate",
+                details: "Puls mediu: 142 bpm (date demo)",
+                createdAt: at(0, 15, 30),
+                demo: true
+            },
+            {
+                id: "demo-r-2",
+                type: "Resistance",
+                name: "ARED Full Body",
+                duration: 55,
+                intensity: "Moderate",
+                details: "Sesiune demonstrativă",
+                createdAt: at(1, 9, 0),
+                demo: true
+            },
+            {
+                id: "demo-c-2",
+                type: "Cardio",
+                name: "Cycle Ergometer",
+                duration: 35,
+                intensity: "Moderate",
+                details: "Sesiune demonstrativă",
+                createdAt: at(1, 16, 0),
+                demo: true
+            },
+            {
+                id: "demo-r-3",
+                type: "Resistance",
+                name: "ARED Lower Body",
+                duration: 50,
+                intensity: "High",
+                details: "Sesiune demonstrativă",
+                createdAt: at(2, 9, 0),
+                demo: true
+            }
         ];
     }
 
@@ -77,16 +128,26 @@ class ExerciseManager {
     getBoneDensityData() {
         const raw = this.storageRead(`${this.boneKey}_${this.currentAstronautId}`);
         if (!raw) return null;
-        try { return JSON.parse(raw); } catch (error) { return null; }
+        try {
+            return JSON.parse(raw);
+        } catch (error) {
+            return null;
+        }
     }
 
     simulateBoneScan() {
-        const scan = { bmdValue: "94.2%", status: "Atenție (valoare demonstrativă)", createdAt: new Date().toISOString() };
+        const scan = {
+            bmdValue: "94.2%",
+            status: "Atenție (valoare demonstrativă)",
+            createdAt: new Date().toISOString()
+        };
         try {
             localStorage.setItem(`${this.boneKey}_${this.currentAstronautId}`, JSON.stringify(scan));
             this.renderBoneHealth();
             alert("Scanarea BMD demonstrativă a fost salvată local.");
-        } catch (error) { alert("Nu s-a putut salva scanarea: spațiul local nu este disponibil."); }
+        } catch (error) {
+            alert("Nu s-a putut salva scanarea: spațiul local nu este disponibil.");
+        }
     }
 
     handleFormSubmit() {
@@ -150,10 +211,10 @@ class ExerciseManager {
         return {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { labels: { color: "#e2e8f0" } } },
+            plugins: {legend: {labels: {color: "#e2e8f0"}}},
             scales: {
-                x: { ticks: { color: "#8892b0" }, grid: { color: "#233554" } },
-                y: { beginAtZero: true, ticks: { color: "#8892b0" }, grid: { color: "#233554" } }
+                x: {ticks: {color: "#8892b0"}, grid: {color: "#233554"}},
+                y: {beginAtZero: true, ticks: {color: "#8892b0"}, grid: {color: "#233554"}}
             }
         };
     }
@@ -164,8 +225,18 @@ class ExerciseManager {
         if (this.muscleChartInstance) this.muscleChartInstance.destroy();
         this.muscleChartInstance = new Chart(muscleCanvas, {
             type: "bar",
-            data: { labels: ["Membre superioare", "Core", "Membre inferioare"], datasets: [{ label: "Indice demonstrativ (%)", data: [98, 95, 92], backgroundColor: ["#00f0ff", "#10b981", "#f59e0b"] }] },
-            options: { ...this.chartOptions(), scales: { ...this.chartOptions().scales, y: { ...this.chartOptions().scales.y, min: 80, max: 100 } } }
+            data: {
+                labels: ["Membre superioare", "Core", "Membre inferioare"],
+                datasets: [{
+                    label: "Indice demonstrativ (%)",
+                    data: [98, 95, 92],
+                    backgroundColor: ["#00f0ff", "#10b981", "#f59e0b"]
+                }]
+            },
+            options: {
+                ...this.chartOptions(),
+                scales: {...this.chartOptions().scales, y: {...this.chartOptions().scales.y, min: 80, max: 100}}
+            }
         });
 
         const labels = [];
@@ -174,7 +245,7 @@ class ExerciseManager {
         for (let daysAgo = 6; daysAgo >= 0; daysAgo--) {
             const date = new Date();
             date.setDate(date.getDate() - daysAgo);
-            labels.push(daysAgo === 0 ? "Azi" : date.toLocaleDateString("ro-RO", { weekday: "short" }));
+            labels.push(daysAgo === 0 ? "Azi" : date.toLocaleDateString("ro-RO", {weekday: "short"}));
             const todays = workouts.filter((workout) => {
                 if (!workout.createdAt) return daysAgo === 0 && this.isToday(workout);
                 const loggedDate = new Date(workout.createdAt);
@@ -186,10 +257,24 @@ class ExerciseManager {
         if (this.historyChartInstance) this.historyChartInstance.destroy();
         this.historyChartInstance = new Chart(document.getElementById("trainingHistoryChart"), {
             type: "line",
-            data: { labels, datasets: [
-                { label: "Resistance (ARED) · min", data: resistance, borderColor: "#00f0ff", backgroundColor: "rgba(0,240,255,.1)", tension: .3 },
-                { label: "Cardio (T2 / Cycle) · min", data: cardio, borderColor: "#10b981", backgroundColor: "rgba(16,185,129,.1)", tension: .3 }
-            ] },
+            data: {
+                labels, datasets: [
+                    {
+                        label: "Resistance (ARED) · min",
+                        data: resistance,
+                        borderColor: "#00f0ff",
+                        backgroundColor: "rgba(0,240,255,.1)",
+                        tension: .3
+                    },
+                    {
+                        label: "Cardio (T2 / Cycle) · min",
+                        data: cardio,
+                        borderColor: "#10b981",
+                        backgroundColor: "rgba(16,185,129,.1)",
+                        tension: .3
+                    }
+                ]
+            },
             options: this.chartOptions()
         });
     }
@@ -204,9 +289,15 @@ class ExerciseManager {
         container.replaceChildren(...recs.map(([title, description, reason]) => {
             const card = document.createElement("div");
             card.className = "recommendation-item";
-            const heading = document.createElement("strong"); heading.textContent = title;
-            const body = document.createElement("p"); body.className = "subtle"; body.style.marginTop = "4px"; body.textContent = description;
-            const note = document.createElement("em"); note.style.cssText = "color:var(--accent-cyan);display:block;margin-top:4px"; note.textContent = `Context: ${reason}`;
+            const heading = document.createElement("strong");
+            heading.textContent = title;
+            const body = document.createElement("p");
+            body.className = "subtle";
+            body.style.marginTop = "4px";
+            body.textContent = description;
+            const note = document.createElement("em");
+            note.style.cssText = "color:var(--accent-cyan);display:block;margin-top:4px";
+            note.textContent = `Context: ${reason}`;
             card.append(heading, body, note);
             return card;
         }));
@@ -238,4 +329,6 @@ class ExerciseManager {
     }
 }
 
-document.addEventListener("DOMContentLoaded", () => { window.exerciseManager = new ExerciseManager(); });
+document.addEventListener("DOMContentLoaded", () => {
+    window.exerciseManager = new ExerciseManager();
+});

@@ -16,7 +16,13 @@
             --accent-red: #ef4444;
             --font-tech: 'Courier New', Courier, monospace;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
             background-color: var(--bg-primary);
             color: var(--text-main);
@@ -27,6 +33,7 @@
             align-items: center;
             padding: 20px;
         }
+
         .login-card {
             background: var(--bg-secondary);
             border: 1px solid var(--border-color);
@@ -34,14 +41,31 @@
             padding: 30px;
             width: 100%;
             max-width: 420px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
             display: flex;
             flex-direction: column;
             gap: 20px;
         }
-        .logo-title { font-family: var(--font-tech); color: var(--accent-cyan); font-size: 1.3rem; text-align: center; letter-spacing: 1px; }
-        .form-group { display: flex; flex-direction: column; gap: 6px; }
-        .form-group label { font-size: 0.85rem; color: var(--text-muted); }
+
+        .logo-title {
+            font-family: var(--font-tech);
+            color: var(--accent-cyan);
+            font-size: 1.3rem;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
         .form-group input {
             background: var(--bg-primary);
             border: 1px solid var(--border-color);
@@ -51,6 +75,7 @@
             font-size: 0.95rem;
             outline: none;
         }
+
         .btn-submit {
             background: var(--accent-cyan);
             color: var(--bg-primary);
@@ -62,11 +87,40 @@
             font-size: 1rem;
             transition: opacity 0.2s;
         }
-        .btn-submit:hover { opacity: 0.85; }
-        .links-row { display: flex; justify-content: space-between; font-size: 0.85rem; }
-        .links-row a { color: var(--accent-cyan); text-decoration: none; }
-        .error-msg { background: rgba(239,68,68,0.15); color: var(--accent-red); border: 1px solid var(--accent-red); padding: 10px; border-radius: 6px; font-size: 0.85rem; display: none; }
-        .demo-creds { background: var(--bg-card); padding: 10px; border-radius: 6px; font-size: 0.75rem; color: var(--text-muted); border: 1px dashed var(--border-color); }
+
+        .btn-submit:hover {
+            opacity: 0.85;
+        }
+
+        .links-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+
+        .links-row a {
+            color: var(--accent-cyan);
+            text-decoration: none;
+        }
+
+        .error-msg {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--accent-red);
+            border: 1px solid var(--accent-red);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .demo-creds {
+            background: var(--bg-card);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            border: 1px dashed var(--border-color);
+        }
     </style>
     <link rel="stylesheet" href="css/responsive.css">
 </head>
@@ -95,7 +149,8 @@
         - Medic: elena.vancea@astra.med<br>
         - Comandant: john.miller@astra.cmd
     </div>
-    <label style="font-size:.8rem;color:var(--text-muted);display:flex;gap:8px;align-items:center"><input id="apiModeToggle" type="checkbox"> Conectare la backend Spring Boot (debifat = demo local)</label>
+    <label style="font-size:.8rem;color:var(--text-muted);display:flex;gap:8px;align-items:center"><input
+            id="apiModeToggle" type="checkbox"> Conectare la backend Spring Boot (debifat = demo local)</label>
 </div>
 <script src="js/api.js"></script>
 <script src="js/auth.js"></script>
@@ -105,6 +160,11 @@
         const email = document.getElementById("email").value;
         const password = document.getElementById("password").value;
         const errBox = document.getElementById("errorAlert");
+        const submitButton = e.currentTarget.querySelector("button[type='submit']");
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = "Se autentifică…";
+        }
 
         try {
             await window.authService.login(email, password);
@@ -112,6 +172,11 @@
         } catch (err) {
             errBox.textContent = err.message;
             errBox.style.display = "block";
+        } finally {
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.textContent = "AUTENTIFICARE";
+            }
         }
     });
 </script>

@@ -47,12 +47,30 @@ class EmergencyManager {
                 version: "unverified",
                 lastReviewed: "2026-09-15",
                 steps: [
-                    { title: "1. Alertă", desc: "Conținut demonstrativ: anunță echipajul și echipa medicală folosind canalele oficiale." },
-                    { title: "2. Urmează procedura autorizată", desc: "Nu folosi acest demo pentru a decide tratamente sau intervenții." },
-                    { title: "3. Echipamente", desc: "Folosește numai echipamentele și pașii indicați în protocolul oficial disponibil misiunii." },
-                    { title: "4. Monitorizare", desc: "Înregistrează observațiile conform procedurii aprobate; acest modul nu interpretează valori." },
-                    { title: "5. Atenționare", desc: "Nu administra oxigen, medicamente sau alte intervenții pe baza acestui text demonstrativ." },
-                    { title: "6. Escaladare", desc: "Solicită imediat suportul echipei medicale prin canalul oficial și urmează instrucțiunile acesteia." }
+                    {
+                        title: "1. Alertă",
+                        desc: "Conținut demonstrativ: anunță echipajul și echipa medicală folosind canalele oficiale."
+                    },
+                    {
+                        title: "2. Urmează procedura autorizată",
+                        desc: "Nu folosi acest demo pentru a decide tratamente sau intervenții."
+                    },
+                    {
+                        title: "3. Echipamente",
+                        desc: "Folosește numai echipamentele și pașii indicați în protocolul oficial disponibil misiunii."
+                    },
+                    {
+                        title: "4. Monitorizare",
+                        desc: "Înregistrează observațiile conform procedurii aprobate; acest modul nu interpretează valori."
+                    },
+                    {
+                        title: "5. Atenționare",
+                        desc: "Nu administra oxigen, medicamente sau alte intervenții pe baza acestui text demonstrativ."
+                    },
+                    {
+                        title: "6. Escaladare",
+                        desc: "Solicită imediat suportul echipei medicale prin canalul oficial și urmează instrucțiunile acesteia."
+                    }
                 ]
             },
             {
@@ -64,12 +82,27 @@ class EmergencyManager {
                 version: "unverified",
                 lastReviewed: "2026-10-01",
                 steps: [
-                    { title: "1. Alertă", desc: "Conținut demonstrativ: anunță echipajul și echipa medicală prin canalele aprobate." },
-                    { title: "2. Urmează procedura autorizată", desc: "Acest demo nu oferă instrucțiuni de evaluare sau tratament." },
-                    { title: "3. Echipamente", desc: "Folosește echipamente numai conform protocolului oficial al misiunii." },
-                    { title: "4. Raportare", desc: "Înregistrează simptomele și observațiile în sistemul autorizat." },
-                    { title: "5. Atenționare", desc: "Nu administra medicamente și nu iniția intervenții pe baza textului demonstrativ." },
-                    { title: "6. Escaladare", desc: "Contactează imediat echipa medicală prin canalul oficial și urmează instrucțiunile sale." }
+                    {
+                        title: "1. Alertă",
+                        desc: "Conținut demonstrativ: anunță echipajul și echipa medicală prin canalele aprobate."
+                    },
+                    {
+                        title: "2. Urmează procedura autorizată",
+                        desc: "Acest demo nu oferă instrucțiuni de evaluare sau tratament."
+                    },
+                    {
+                        title: "3. Echipamente",
+                        desc: "Folosește echipamente numai conform protocolului oficial al misiunii."
+                    },
+                    {title: "4. Raportare", desc: "Înregistrează simptomele și observațiile în sistemul autorizat."},
+                    {
+                        title: "5. Atenționare",
+                        desc: "Nu administra medicamente și nu iniția intervenții pe baza textului demonstrativ."
+                    },
+                    {
+                        title: "6. Escaladare",
+                        desc: "Contactează imediat echipa medicală prin canalul oficial și urmează instrucțiunile sale."
+                    }
                 ]
             },
             {
@@ -81,12 +114,27 @@ class EmergencyManager {
                 version: "v1.0",
                 lastReviewed: "2026-10-20",
                 steps: [
-                    { title: "1. Situation & Assessment", desc: "Examinați extinderea și severitatea leziunii cutanate." },
-                    { title: "2. Initial Action", desc: "Spălați zona cu soluție salină sterilă sau apă curată. Nu aplicați gheață direct pe arsuri." },
-                    { title: "3. Equipment Needed", desc: "Kit de prim ajutor, comprese sterile, unguent pentru arsuri." },
-                    { title: "4. Step-by-Step Execution", desc: "Aplicați un pansament steril lejer pentru a preveni contaminarea." },
-                    { title: "5. Warnings & Contraindications", desc: "Nu spargeți bășicile formate pe piele." },
-                    { title: "6. Medical Escalation", desc: "Dacă suprafața afectată este mare sau prezintă semne de infecție, consultați medicul misiunii." }
+                    {
+                        title: "1. Situation & Assessment",
+                        desc: "Examinați extinderea și severitatea leziunii cutanate."
+                    },
+                    {
+                        title: "2. Initial Action",
+                        desc: "Spălați zona cu soluție salină sterilă sau apă curată. Nu aplicați gheață direct pe arsuri."
+                    },
+                    {
+                        title: "3. Equipment Needed",
+                        desc: "Kit de prim ajutor, comprese sterile, unguent pentru arsuri."
+                    },
+                    {
+                        title: "4. Step-by-Step Execution",
+                        desc: "Aplicați un pansament steril lejer pentru a preveni contaminarea."
+                    },
+                    {title: "5. Warnings & Contraindications", desc: "Nu spargeți bășicile formate pe piele."},
+                    {
+                        title: "6. Medical Escalation",
+                        desc: "Dacă suprafața afectată este mare sau prezintă semne de infecție, consultați medicul misiunii."
+                    }
                 ]
             }
         ];
@@ -121,7 +169,7 @@ class EmergencyManager {
 
         const box = document.getElementById("emergencyWizardBox");
         box.style.display = "block";
-        box.scrollIntoView({ behavior: 'smooth' });
+        box.scrollIntoView({behavior: 'smooth'});
         this.renderWizardStep();
     }
 
@@ -175,7 +223,8 @@ class EmergencyManager {
             const existing = JSON.parse(localStorage.getItem(`${this.storageKeyIncidents}_${this.currentAstronautId}`)) || [];
             existing.unshift(incident);
             localStorage.setItem(`${this.storageKeyIncidents}_${this.currentAstronautId}`, JSON.stringify(existing));
-        } catch (e) {}
+        } catch (e) {
+        }
 
         document.getElementById("incidentForm").reset();
         alert("Raportul de incident a fost salvat în dosarul medical central și pregătit pentru sincronizare offline.");

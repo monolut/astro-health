@@ -44,22 +44,79 @@
         }
 
         .panel-center {
-            flex: 1; display: flex; flex-direction: column; height: 100%; position: relative;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
             background: radial-gradient(ellipse at center, rgba(0, 20, 40, 0.8) 0%, var(--bg-primary) 80%);
-            border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
             box-sizing: border-box;
         }
 
-        @media(max-width: 1200px) {
-            .twin-layout { flex-direction: column; height: auto; overflow: visible; }
-            .panel-right { flex: none; width: 100%; height: auto; }
-            .panel-center { height: 600px; }
+        @media (max-width: 1200px) {
+            .twin-layout {
+                flex-direction: column;
+                height: auto;
+                overflow: visible;
+            }
+
+            .panel-right {
+                flex: none;
+                width: 100%;
+                height: auto;
+            }
+
+            .panel-center {
+                height: 600px;
+            }
         }
 
         /* 3D Container & Overlays */
-        #twin-3d-container { width: 100%; height: 100%; position: absolute; top: 0; left: 0; cursor: crosshair; }
-        .loading-overlay { position: absolute; top:0; left:0; width:100%; height:100%; background:var(--bg-primary); display:flex; flex-direction:column; justify-content:center; align-items:center; z-index: 20; color:var(--accent-cyan); font-family:var(--font-tech, monospace); transition: opacity 0.5s; }
-        .placeholder-overlay { position: absolute; top:0; left:0; width:100%; height:100%; background:rgba(10,15,29,0.9); display:none; flex-direction:column; justify-content:center; align-items:center; z-index: 15; color:var(--text-muted); text-align:center; padding:20px; }
+        #twin-3d-container {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            cursor: crosshair;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            color: var(--accent-cyan);
+            font-family: var(--font-tech, monospace);
+            transition: opacity 0.5s;
+        }
+
+        .placeholder-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 15, 29, 0.9);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 15;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 20px;
+        }
 
         /* Linia de scanare holografică animată */
         .scan-line {
@@ -75,31 +132,90 @@
         }
 
         @keyframes scanAnimation {
-            0% { top: 5%; opacity: 0.3; }
-            50% { opacity: 0.9; }
-            100% { top: 95%; opacity: 0.3; }
+            0% {
+                top: 5%;
+                opacity: 0.3;
+            }
+            50% {
+                opacity: 0.9;
+            }
+            100% {
+                top: 95%;
+                opacity: 0.3;
+            }
         }
 
         /* Controale de cameră mutate sus în loc de butoanele vechi */
         .top-cam-controls {
-            position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
-            display: flex; gap: 8px; background: rgba(10, 15, 29, 0.85); padding: 6px 12px;
-            border-radius: 8px; border: 1px solid var(--border-color); z-index: 10; backdrop-filter: blur(4px);
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            background: rgba(10, 15, 29, 0.85);
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            z-index: 10;
+            backdrop-filter: blur(4px);
         }
+
         .btn-view {
-            background: transparent; color: var(--text-muted); border: 1px solid transparent;
-            padding: 6px 12px; border-radius: 4px; font-size: 0.8rem; cursor: pointer; transition: 0.2s;
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
             font-family: var(--font-tech, monospace);
         }
-        .btn-view.active, .btn-view:hover { background: rgba(0, 240, 255, 0.1); color: var(--accent-cyan); border-color: var(--accent-cyan); }
+
+        .btn-view.active, .btn-view:hover {
+            background: rgba(0, 240, 255, 0.1);
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+        }
 
         /* Tabs */
-        .twin-tabs { display: flex; gap: 5px; border-bottom: 1px solid var(--border-color); margin-bottom: 15px; }
-        .twin-tab { padding: 8px 10px; font-size: 0.75rem; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; font-family: var(--font-tech, monospace); }
-        .twin-tab.active { color: var(--accent-cyan); border-bottom-color: var(--accent-cyan); }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-        .data-card { background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); padding: 12px; border-radius: 6px; margin-bottom: 10px; }
+        .twin-tabs {
+            display: flex;
+            gap: 5px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 15px;
+        }
+
+        .twin-tab {
+            padding: 8px 10px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            font-family: var(--font-tech, monospace);
+        }
+
+        .twin-tab.active {
+            color: var(--accent-cyan);
+            border-bottom-color: var(--accent-cyan);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .data-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
     </style>
 </head>
 <body>
@@ -113,7 +229,7 @@
         <li><a href="assessment.html">📝 Self-Assessment</a></li>
         <li><a href="sleep.html">🌙 Sleep & Recovery</a></li>
         <li><a href="exercise.html">💪 Exercise & Countermeasures</a></li>
-        <li><a href="environment.html">🌍 Environment Monitoring</a></li>
+
         <li><a href="procedures.html">🩺 Guided Procedures</a></li>
         <li><a href="checklist.html">✅ Daily Checklist</a></li>
         <li><a href="records.html">📋 Medical Records</a></li>
@@ -130,7 +246,8 @@
         <div class="astronaut-selector"><select id="astronautSelect"></select></div>
     </header>
 
-    <div class="dashboard-container" style="padding: 15px 20px; flex-grow: 1; overflow: hidden; box-sizing: border-box;">
+    <div class="dashboard-container"
+         style="padding: 15px 20px; flex-grow: 1; overflow: hidden; box-sizing: border-box;">
         <div class="twin-layout">
 
             <!-- CENTER PANEL: 3D HOLOGRAPHIC SCANNER (Cu controale sus și scan line) -->
@@ -162,7 +279,9 @@
 
                 <div id="loadingOverlay" class="loading-overlay">
                     <div>⟳ INIȚIALIZARE SCANER 3D...</div>
-                    <div style="font-size: 0.7rem; margin-top:10px; color:var(--text-muted);">Încărcare model GLB: assets/models/astronaut-skeleton.glb</div>
+                    <div style="font-size: 0.7rem; margin-top:10px; color:var(--text-muted);">Încărcare model GLB:
+                        assets/models/astronaut-skeleton.glb
+                    </div>
                 </div>
 
                 <div id="placeholderOverlay" class="placeholder-overlay">
@@ -180,8 +299,11 @@
                 <div style="display: flex; gap: 15px; align-items: center; margin-bottom: 15px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color); flex-shrink: 0;">
                     <div id="dt-sys-icon" style="font-size: 2rem; line-height: 1;">🦴</div>
                     <div>
-                        <h2 id="dt-sys-title" style="margin-bottom: 3px; font-size: 1.05rem; color: var(--text-main);">Osteo-Skeletal System</h2>
-                        <div id="dt-sys-status" style="font-size: 0.75rem; color: var(--text-muted);">Select a bone / region.</div>
+                        <h2 id="dt-sys-title" style="margin-bottom: 3px; font-size: 1.05rem; color: var(--text-main);">
+                            Osteo-Skeletal System</h2>
+                        <div id="dt-sys-status" style="font-size: 0.75rem; color: var(--text-muted);">Select a bone /
+                            region.
+                        </div>
                     </div>
                 </div>
 
@@ -193,12 +315,21 @@
                 </div>
 
                 <div style="flex-grow: 1; overflow-y: auto;">
-                    <div class="tab-content active" id="tab-overview"><div id="dt-content-overview"></div></div>
-                    <div class="tab-content" id="tab-trends">
-                        <div style="position: relative; height: 180px; width: 100%;"><canvas id="twinTrendChart"></canvas></div>
-                        <div id="dt-content-trend-dir" style="margin-top: 10px; font-size: 0.8rem; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 4px;">-</div>
+                    <div class="tab-content active" id="tab-overview">
+                        <div id="dt-content-overview"></div>
                     </div>
-                    <div class="tab-content" id="tab-risks"><div id="dt-content-risks"></div></div>
+                    <div class="tab-content" id="tab-trends">
+                        <div style="position: relative; height: 180px; width: 100%;">
+                            <canvas id="twinTrendChart"></canvas>
+                        </div>
+                        <div id="dt-content-trend-dir"
+                             style="margin-top: 10px; font-size: 0.8rem; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 4px;">
+                            -
+                        </div>
+                    </div>
+                    <div class="tab-content" id="tab-risks">
+                        <div id="dt-content-risks"></div>
+                    </div>
                     <div class="tab-content" id="tab-recs">
                         <div id="dt-content-recs"></div>
                         <div id="dt-module-links" style="margin-top: 15px;"></div>

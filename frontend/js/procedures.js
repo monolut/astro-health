@@ -122,7 +122,7 @@ class ProceduresManager {
         document.getElementById("step3Desc").textContent = proc.steps[3];
 
         document.getElementById("wizardContainer").style.display = "block";
-        document.getElementById("wizardContainer").scrollIntoView({ behavior: 'smooth' });
+        document.getElementById("wizardContainer").scrollIntoView({behavior: 'smooth'});
         this.updateWizardView();
     }
 
@@ -222,10 +222,14 @@ class ProceduresManager {
         const closeBtn = document.getElementById("closePracticeModalBtn");
 
         if (openBtn && modal) {
-            openBtn.addEventListener("click", () => { modal.style.display = "flex"; });
+            openBtn.addEventListener("click", () => {
+                modal.style.display = "flex";
+            });
         }
         if (closeBtn && modal) {
-            closeBtn.addEventListener("click", () => { modal.style.display = "none"; });
+            closeBtn.addEventListener("click", () => {
+                modal.style.display = "none";
+            });
         }
 
         document.querySelectorAll(".practice-choice").forEach(btn => {

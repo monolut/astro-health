@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
 const ANATOMY_CONFIG = {
     HEAD_BRAIN: {
@@ -97,7 +97,8 @@ class DigitalTwinManager {
                     return;
                 }
             }
-        } catch (e) {}
+        } catch (e) {
+        }
     }
 
     injectLegendAndTooltip() {
@@ -191,7 +192,7 @@ class DigitalTwinManager {
         this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
         this.camera.position.set(0, 0, 4.8);
 
-        this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        this.renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
         this.renderer.setSize(width, height);
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         container.appendChild(this.renderer.domElement);
@@ -408,7 +409,7 @@ class DigitalTwinManager {
 
     onPointerDown(event) {
         if (event.button !== 0) return;
-        this.pointerDownPos = { x: event.clientX, y: event.clientY };
+        this.pointerDownPos = {x: event.clientX, y: event.clientY};
 
         const onPointerUp = (upEvent) => {
             window.removeEventListener('pointerup', onPointerUp);
@@ -445,12 +446,18 @@ class DigitalTwinManager {
         const ast = (typeof DEMO_DATA !== 'undefined' && DEMO_DATA.astronauts?.find(a => a.id === this.currentAstronautId)) || {};
         return {
             ast,
-            lastUpdated: new Date().toLocaleString('ro-RO', { dateStyle: 'short', timeStyle: 'short' }),
+            lastUpdated: new Date().toLocaleString('ro-RO', {dateStyle: 'short', timeStyle: 'short'}),
             overallScore: 94,
-            head: { status: 'NORMAL', sleepDuration: 7.2, sleepQuality: 'Good', recoveryScore: 92, stressLevel: 'Moderate' },
-            heart: { status: 'NORMAL', hr: 72, restingHr: 61, bp: '118/76', hrv: '45 ms' },
-            lungs: { status: 'NORMAL', spo2: 98, respRate: 15, co2Exposure: '0.38%', airQuality: 'Optimal' },
-            skeletal: { status: 'NORMAL', bmd: 94.2, boneLoss: '-1.4%', boneMass: '3.12 kg', exerciseProgress: '85%' }
+            head: {
+                status: 'NORMAL',
+                sleepDuration: 7.2,
+                sleepQuality: 'Good',
+                recoveryScore: 92,
+                stressLevel: 'Moderate'
+            },
+            heart: {status: 'NORMAL', hr: 72, restingHr: 61, bp: '118/76', hrv: '45 ms'},
+            lungs: {status: 'NORMAL', spo2: 98, respRate: 15, co2Exposure: '0.38%', airQuality: 'Optimal'},
+            skeletal: {status: 'NORMAL', bmd: 94.2, boneLoss: '-1.4%', boneMass: '3.12 kg', exerciseProgress: '85%'}
         };
     }
 

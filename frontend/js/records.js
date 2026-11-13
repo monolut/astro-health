@@ -64,14 +64,36 @@ class MedicalRecordsManager {
 
     async refreshBackendMeasurements() {
         if (!window.apiService?.isApiMode || !this.currentAstronautId) return;
-        try { this.backendMeasurements = await window.apiService.getMetrics(this.currentAstronautId); this.backendError = ""; }
-        catch (error) { this.backendMeasurements = []; this.backendError = error.message; }
+        try {
+            this.backendMeasurements = await window.apiService.getMetrics(this.currentAstronautId);
+            this.backendError = "";
+        } catch (error) {
+            this.backendMeasurements = [];
+            this.backendError = error.message;
+        }
     }
 
     getAllMeasurements() {
         if (window.apiService?.isApiMode) {
-            const names = { HEART_RATE: ["Heart Rate", "bpm"], SPO2: ["SpO₂", "%"], BLOOD_PRESSURE_SYSTOLIC: ["Blood Pressure (systolic)", "mmHg"], BLOOD_PRESSURE_DIASTOLIC: ["Blood Pressure (diastolic)", "mmHg"], SLEEP_DURATION: ["Sleep duration", "h"], SLEEP_QUALITY: ["Sleep quality", "score"], MOOD_LEVEL: ["Mood", "score"], STRESS_LEVEL: ["Stress", "score"], FATIGUE_LEVEL: ["Fatigue", "score"], WELLBEING_LEVEL: ["Wellbeing", "score"] };
-            return (this.backendMeasurements || []).map(m => ({ type: names[m.metricType]?.[0] || m.metricType, value: m.value, unit: m.unit || names[m.metricType]?.[1] || "", timestamp: m.measuredAt || m.createdAt, source: `${m.source || "BACKEND"} · PostgreSQL` }));
+            const names = {
+                HEART_RATE: ["Heart Rate", "bpm"],
+                SPO2: ["SpO₂", "%"],
+                BLOOD_PRESSURE_SYSTOLIC: ["Blood Pressure (systolic)", "mmHg"],
+                BLOOD_PRESSURE_DIASTOLIC: ["Blood Pressure (diastolic)", "mmHg"],
+                SLEEP_DURATION: ["Sleep duration", "h"],
+                SLEEP_QUALITY: ["Sleep quality", "score"],
+                MOOD_LEVEL: ["Mood", "score"],
+                STRESS_LEVEL: ["Stress", "score"],
+                FATIGUE_LEVEL: ["Fatigue", "score"],
+                WELLBEING_LEVEL: ["Wellbeing", "score"]
+            };
+            return (this.backendMeasurements || []).map(m => ({
+                type: names[m.metricType]?.[0] || m.metricType,
+                value: m.value,
+                unit: m.unit || names[m.metricType]?.[1] || "",
+                timestamp: m.measuredAt || m.createdAt,
+                source: `${m.source || "BACKEND"} · PostgreSQL`
+            }));
         }
         // Colectează din ghiduri medicale, mediu și demo
         let unified = [];
@@ -90,23 +112,86 @@ class MedicalRecordsManager {
                 try {
                     const entries = JSON.parse(localStorage.getItem(key) || "[]");
                     if (Array.isArray(entries)) entries.forEach((entry) => unified.push(mapEntry(entry)));
-                } catch (error) { console.warn("[ASTRA Records] Skipping invalid local module data", key); }
+                } catch (error) {
+                    console.warn("[ASTRA Records] Skipping invalid local module data", key);
+                }
             };
-            appendStored(`astra_env_manual_logs_${this.currentAstronautId}`, (entry) => ({ type: "Habitat O₂", value: entry.o2, unit: "%", timestamp: entry.timestamp, source: "MANUAL DATA · Environment" }));
-            appendStored(`astra_env_manual_logs_${this.currentAstronautId}`, (entry) => ({ type: "Habitat CO₂", value: entry.co2, unit: "%", timestamp: entry.timestamp, source: "MANUAL DATA · Environment" }));
-            appendStored(`astra_env_manual_logs_${this.currentAstronautId}`, (entry) => ({ type: "Habitat Temperature", value: entry.temp, unit: "°C", timestamp: entry.timestamp, source: "MANUAL DATA · Environment" }));
-            appendStored(`astra_env_manual_logs_${this.currentAstronautId}`, (entry) => ({ type: "Radiation dose rate", value: entry.radiation, unit: "µSv/h", timestamp: entry.timestamp, source: "MANUAL DATA · Environment" }));
-            appendStored(`astra_sleep_logs_${this.currentAstronautId}`, (entry) => ({ type: "Sleep duration", value: entry.hours, unit: "h", timestamp: entry.date || "Dată indisponibilă", source: "MANUAL LOG · Sleep" }));
-            appendStored(`astra_exercise_logs_${this.currentAstronautId}`, (entry) => ({ type: `Exercise · ${entry.type}`, value: entry.duration, unit: "min", timestamp: entry.createdAt || entry.date || "Dată indisponibilă", source: entry.demo ? "DEMO DATA · Exercise" : "MANUAL LOG · Exercise" }));
-        } catch (e) {}
+            appendStored(`astra_env_manual_logs_${this.currentAstronautId}`, (entry) => ({
+                type: "Habitat O₂",
+                value: entry.o2,
+                unit: "%",
+                timestamp: entry.timestamp,
+                source: "MANUAL DATA · Environment"
+            }));
+            appendStored(`astra_env_manual_logs_${this.currentAstronautId}`, (entry) => ({
+                type: "Habitat CO₂",
+                value: entry.co2,
+                unit: "%",
+                timestamp: entry.timestamp,
+                source: "MANUAL DATA · Environment"
+            }));
+            appendStored(`astra_env_manual_logs_${this.currentAstronautId}`, (entry) => ({
+                type: "Habitat Temperature",
+                value: entry.temp,
+                unit: "°C",
+                timestamp: entry.timestamp,
+                source: "MANUAL DATA · Environment"
+            }));
+            appendStored(`astra_env_manual_logs_${this.currentAstronautId}`, (entry) => ({
+                type: "Radiation dose rate",
+                value: entry.radiation,
+                unit: "µSv/h",
+                timestamp: entry.timestamp,
+                source: "MANUAL DATA · Environment"
+            }));
+            appendStored(`astra_sleep_logs_${this.currentAstronautId}`, (entry) => ({
+                type: "Sleep duration",
+                value: entry.hours,
+                unit: "h",
+                timestamp: entry.date || "Dată indisponibilă",
+                source: "MANUAL LOG · Sleep"
+            }));
+            appendStored(`astra_exercise_logs_${this.currentAstronautId}`, (entry) => ({
+                type: `Exercise · ${entry.type}`,
+                value: entry.duration,
+                unit: "min",
+                timestamp: entry.createdAt || entry.date || "Dată indisponibilă",
+                source: entry.demo ? "DEMO DATA · Exercise" : "MANUAL LOG · Exercise"
+            }));
+        } catch (e) {
+        }
 
         // Adăugăm date demonstrative standard dacă lipsesc
         if (unified.length === 0 && !window.apiService?.isApiMode) {
             unified = [
-                { type: "Blood Pressure", value: "120/80", unit: "mmHg", timestamp: "2026-11-07 08:00:00 UTC", source: "DEMO DATA (AstroSkin)" },
-                { type: "Heart Rate", value: "72", unit: "BPM", timestamp: "2026-11-07 08:05:00 UTC", source: "DEMO DATA (Biometric)" },
-                { type: "Temperature", value: "36.7", unit: "°C", timestamp: "2026-11-07 08:10:00 UTC", source: "DEMO DATA (Ambient)" },
-                { type: "SpO2", value: "98", unit: "%", timestamp: "2026-11-07 08:15:00 UTC", source: "DEMO DATA (Pulsoximetru)" }
+                {
+                    type: "Blood Pressure",
+                    value: "120/80",
+                    unit: "mmHg",
+                    timestamp: "2026-11-07 08:00:00 UTC",
+                    source: "DEMO DATA (AstroSkin)"
+                },
+                {
+                    type: "Heart Rate",
+                    value: "72",
+                    unit: "BPM",
+                    timestamp: "2026-11-07 08:05:00 UTC",
+                    source: "DEMO DATA (Biometric)"
+                },
+                {
+                    type: "Temperature",
+                    value: "36.7",
+                    unit: "°C",
+                    timestamp: "2026-11-07 08:10:00 UTC",
+                    source: "DEMO DATA (Ambient)"
+                },
+                {
+                    type: "SpO2",
+                    value: "98",
+                    unit: "%",
+                    timestamp: "2026-11-07 08:15:00 UTC",
+                    source: "DEMO DATA (Pulsoximetru)"
+                }
             ];
         }
         return unified;
@@ -206,7 +291,10 @@ class MedicalRecordsManager {
 
     renderCharts() {
         if (typeof Chart === "undefined") {
-            ["trendsChart1", "trendsChart2"].forEach((id) => { const canvas = document.getElementById(id); if (canvas) canvas.parentElement.textContent = "Grafic indisponibil offline."; });
+            ["trendsChart1", "trendsChart2"].forEach((id) => {
+                const canvas = document.getElementById(id);
+                if (canvas) canvas.parentElement.textContent = "Grafic indisponibil offline.";
+            });
             return;
         }
         if (window.apiService?.isApiMode) {
@@ -217,10 +305,22 @@ class MedicalRecordsManager {
             if (first) {
                 if (this.chartInstance1) this.chartInstance1.destroy();
                 const source = heart.length ? heart : oxygen;
-                this.chartInstance1 = new Chart(first.getContext("2d"), { type: "line", data: { labels: source.map(m => new Date(m.measuredAt).toLocaleDateString("ro-RO")), datasets: [
-                    { label: "Puls (bpm) · backend", data: heart.map(m => Number(m.value)), borderColor: "#00f0ff" },
-                    { label: "SpO₂ (%) · backend", data: oxygen.map(m => Number(m.value)), borderColor: "#10b981" }
-                ] }, options: { responsive: true, maintainAspectRatio: false } });
+                this.chartInstance1 = new Chart(first.getContext("2d"), {
+                    type: "line", data: {
+                        labels: source.map(m => new Date(m.measuredAt).toLocaleDateString("ro-RO")), datasets: [
+                            {
+                                label: "Puls (bpm) · backend",
+                                data: heart.map(m => Number(m.value)),
+                                borderColor: "#00f0ff"
+                            },
+                            {
+                                label: "SpO₂ (%) · backend",
+                                data: oxygen.map(m => Number(m.value)),
+                                borderColor: "#10b981"
+                            }
+                        ]
+                    }, options: {responsive: true, maintainAspectRatio: false}
+                });
             }
             const second = document.getElementById("trendsChart2");
             if (second) second.parentElement.textContent = "Temperatura și glicemia nu sunt încă acceptate de API-ul backend.";
@@ -235,11 +335,30 @@ class MedicalRecordsManager {
                 data: {
                     labels: ["Ziua -4", "Ziua -3", "Ziua -2", "Ziua -1", "Azi"],
                     datasets: [
-                        { label: "Puls (BPM)", data: [70, 72, 71, 74, 72], borderColor: "#00f0ff", backgroundColor: "rgba(0,240,255,0.1)", tension: 0.3 },
-                        { label: "SpO2 (%)", data: [98, 97, 98, 99, 98], borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.1)", tension: 0.3 }
+                        {
+                            label: "Puls (BPM)",
+                            data: [70, 72, 71, 74, 72],
+                            borderColor: "#00f0ff",
+                            backgroundColor: "rgba(0,240,255,0.1)",
+                            tension: 0.3
+                        },
+                        {
+                            label: "SpO2 (%)",
+                            data: [98, 97, 98, 99, 98],
+                            borderColor: "#10b981",
+                            backgroundColor: "rgba(16,185,129,0.1)",
+                            tension: 0.3
+                        }
                     ]
                 },
-                options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: "#8892b0" }, grid: { color: "#233554" } }, y: { ticks: { color: "#8892b0" }, grid: { color: "#233554" } } } }
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {ticks: {color: "#8892b0"}, grid: {color: "#233554"}},
+                        y: {ticks: {color: "#8892b0"}, grid: {color: "#233554"}}
+                    }
+                }
             });
         }
 
@@ -252,10 +371,23 @@ class MedicalRecordsManager {
                 data: {
                     labels: ["Ziua -4", "Ziua -3", "Ziua -2", "Ziua -1", "Azi"],
                     datasets: [
-                        { label: "Temperatură (°C)", data: [36.6, 36.7, 36.8, 36.7, 36.7], borderColor: "#f59e0b", backgroundColor: "rgba(245,158,11,0.1)", tension: 0.3 }
+                        {
+                            label: "Temperatură (°C)",
+                            data: [36.6, 36.7, 36.8, 36.7, 36.7],
+                            borderColor: "#f59e0b",
+                            backgroundColor: "rgba(245,158,11,0.1)",
+                            tension: 0.3
+                        }
                     ]
                 },
-                options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: "#8892b0" }, grid: { color: "#233554" } }, y: { ticks: { color: "#8892b0" }, grid: { color: "#233554" } } } }
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {ticks: {color: "#8892b0"}, grid: {color: "#233554"}},
+                        y: {ticks: {color: "#8892b0"}, grid: {color: "#233554"}}
+                    }
+                }
             });
         }
     }
@@ -269,8 +401,18 @@ class MedicalRecordsManager {
 
         // Evenimente statice demonstrative pentru Medical Timeline
         const timelineEvents = window.apiService?.isApiMode ? [] : [
-            { time: "08:00 UTC", type: "Blood Pressure Measurement", desc: "Exemplu de înregistrare demonstrativă, nu provine dintr-o măsurătoare.", source: "DEMO DATA" },
-            { time: "09:30 UTC", type: "Exercise Session", desc: "Exemplu de antrenament demonstrativ, nu provine dintr-o sesiune sincronizată.", source: "DEMO DATA" }
+            {
+                time: "08:00 UTC",
+                type: "Blood Pressure Measurement",
+                desc: "Exemplu de înregistrare demonstrativă, nu provine dintr-o măsurătoare.",
+                source: "DEMO DATA"
+            },
+            {
+                time: "09:30 UTC",
+                type: "Exercise Session",
+                desc: "Exemplu de antrenament demonstrativ, nu provine dintr-o sesiune sincronizată.",
+                source: "DEMO DATA"
+            }
         ];
 
         symptoms.forEach(s => {
@@ -282,7 +424,10 @@ class MedicalRecordsManager {
             });
         });
 
-        if (!timelineEvents.length && window.apiService?.isApiMode) { container.textContent = "Cronologia evenimentelor non-metrice nu este disponibilă prin API."; return; }
+        if (!timelineEvents.length && window.apiService?.isApiMode) {
+            container.textContent = "Cronologia evenimentelor non-metrice nu este disponibilă prin API.";
+            return;
+        }
 
         timelineEvents.forEach(ev => {
             const div = document.createElement("div");
@@ -309,7 +454,7 @@ class MedicalRecordsManager {
         measurements.forEach(m => {
             csv += [m.type, m.value, m.unit, m.timestamp, m.source].map(cell).join(",") + "\n";
         });
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -325,7 +470,7 @@ class MedicalRecordsManager {
             measurements: this.getAllMeasurements(),
             symptoms: this.getSymptoms()
         };
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;

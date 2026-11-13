@@ -19,7 +19,11 @@
             --font-tech: 'Courier New', Courier, monospace;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
         body {
             background-color: var(--bg-primary);
@@ -40,81 +44,257 @@
             flex-shrink: 0;
         }
 
-        .logo-area { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; }
-        .logo-area h1 { font-size: 1.2rem; letter-spacing: 1px; color: var(--accent-cyan); font-family: var(--font-tech); }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
 
-        .nav-links { list-style: none; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
+        .logo-area h1 {
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            color: var(--accent-cyan);
+            font-family: var(--font-tech);
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex-grow: 1;
+        }
+
         .nav-links li a {
-            display: flex; align-items: center; gap: 12px; padding: 12px 15px;
-            color: var(--text-muted); text-decoration: none; border-radius: 6px; transition: all 0.3s ease; font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
         }
+
         .nav-links li.active a, .nav-links li a:hover {
-            background-color: var(--bg-card); color: var(--accent-cyan); border-left: 3px solid var(--accent-cyan);
+            background-color: var(--bg-card);
+            color: var(--accent-cyan);
+            border-left: 3px solid var(--accent-cyan);
         }
 
-        .mode-toggle-box { background: var(--bg-card); padding: 12px; border-radius: 6px; font-size: 0.85rem; border: 1px solid var(--border-color); }
-        .mode-toggle-box label { display: flex; justify-content: space-between; align-items: center; cursor: pointer; color: var(--text-muted); }
+        .mode-toggle-box {
+            background: var(--bg-card);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            border: 1px solid var(--border-color);
+        }
 
-        main { flex-grow: 1; display: flex; flex-direction: column; height: 100vh; overflow-y: auto; }
+        .mode-toggle-box label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        main {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow-y: auto;
+        }
 
         header {
-            background-color: var(--bg-secondary); padding: 15px 30px;
-            border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;
+            background-color: var(--bg-secondary);
+            padding: 15px 30px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
-        .mission-info span { color: var(--accent-cyan); font-family: var(--font-tech); }
-        .astronaut-selector select { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 4px; outline: none; }
+        .mission-info span {
+            color: var(--accent-cyan);
+            font-family: var(--font-tech);
+        }
 
-        .dashboard-container { padding: 25px; display: flex; flex-direction: column; gap: 20px; max-width: 1200px; margin: 0 auto; width: 100%; }
+        .astronaut-selector select {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .dashboard-container {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
 
         .local-storage-notice {
-            background: rgba(0, 240, 255, 0.08); border: 1px solid var(--accent-cyan); color: var(--accent-cyan);
-            padding: 10px 15px; border-radius: 6px; font-size: 0.85rem; font-family: var(--font-tech);
-            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-family: var(--font-tech);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .emergency-banner {
-            background: rgba(239, 68, 68, 0.15); border: 1px solid var(--accent-red); color: var(--accent-red);
-            padding: 12px 15px; border-radius: 6px; font-size: 0.9rem; font-weight: bold; display: none;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--accent-red);
+            color: var(--accent-red);
+            padding: 12px 15px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: none;
         }
 
         .panel-box {
-            background-color: var(--bg-secondary); border: 1px solid var(--border-color);
-            border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 15px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
         }
+
         .panel-title {
-            font-size: 1rem; font-weight: bold; color: var(--text-main);
-            border-bottom: 1px solid var(--border-color); padding-bottom: 8px;
-            display: flex; justify-content: space-between; align-items: center;
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; }
-        .form-group { display: flex; flex-direction: column; gap: 6px; background: var(--bg-card); padding: 12px; border-radius: 6px; border: 1px solid var(--border-color); }
-        .form-group label { font-size: 0.85rem; color: var(--text-main); font-weight: 600; }
-        .form-group span.help { font-size: 0.75rem; color: var(--text-muted); }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: var(--bg-card);
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .form-group span.help {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
         .form-group input, .form-group select, .form-group textarea {
-            background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-main);
-            padding: 8px; border-radius: 4px; font-size: 0.9rem; outline: none;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            outline: none;
         }
 
-        .symptom-category h4 { font-size: 0.85rem; color: var(--accent-cyan); margin-bottom: 8px; text-transform: uppercase; font-family: var(--font-tech); }
-        .symptoms-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
-        .symptom-checkbox { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; background: var(--bg-primary); padding: 8px; border-radius: 4px; cursor: pointer; border: 1px solid var(--border-color); }
-        .symptom-checkbox input { accent-color: var(--accent-cyan); width: 16px; height: 16px; }
+        .symptom-category h4 {
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            font-family: var(--font-tech);
+        }
+
+        .symptoms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 8px;
+        }
+
+        .symptom-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            background: var(--bg-primary);
+            padding: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+        }
+
+        .symptom-checkbox input {
+            accent-color: var(--accent-cyan);
+            width: 16px;
+            height: 16px;
+        }
 
         .btn-action {
-            background: var(--accent-cyan); color: var(--bg-primary); border: none; padding: 10px 20px;
-            border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.95rem; transition: opacity 0.2s; width: fit-content;
+            background: var(--accent-cyan);
+            color: var(--bg-primary);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: opacity 0.2s;
+            width: fit-content;
         }
-        .btn-action:hover { opacity: 0.85; }
 
-        .summary-card { background: var(--bg-card); padding: 15px; border-radius: 6px; border: 1px solid var(--border-color); }
-        .history-row {
-            display: flex; justify-content: space-between; align-items: center; background: var(--bg-card);
-            padding: 12px 15px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 0.85rem;
-            transition: border-color 0.2s; cursor: pointer;
+        .btn-action:hover {
+            opacity: 0.85;
         }
-        .history-row:hover { border-color: var(--accent-cyan); }
+
+        .summary-card {
+            background: var(--bg-card);
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .history-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            padding: 12px 15px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            transition: border-color 0.2s;
+            cursor: pointer;
+        }
+
+        .history-row:hover {
+            border-color: var(--accent-cyan);
+        }
     </style>
     <link rel="stylesheet" href="css/responsive.css">
 </head>
@@ -130,7 +310,7 @@
         <li class="active"><a href="assessment.html">📝 Self-Assessment</a></li>
         <li><a href="sleep.html">🌙 Sleep & Recovery</a></li>
         <li><a href="exercise.html">💪 Exercise & Countermeasures</a></li>
-        <li><a href="environment.html">🌍 Environment Monitoring</a></li>
+
         <li><a href="procedures.html">🩺 Guided Procedures</a></li>
         <li><a href="checklist.html">✅ Daily Checklist</a></li>
         <li><a href="records.html">📋 Medical Records</a></li>
@@ -162,13 +342,18 @@
         </div>
 
         <!-- OVERVIEW -->
-        <div class="panel-box" style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+        <div class="panel-box"
+             style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
             <div>
-                <h2 style="font-size: 1.3rem; color: var(--accent-cyan); font-family: var(--font-tech);">SELF-ASSESSMENT CENTER</h2>
-                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Monitor your health. Understand your body. Take action.</p>
+                <h2 style="font-size: 1.3rem; color: var(--accent-cyan); font-family: var(--font-tech);">SELF-ASSESSMENT
+                    CENTER</h2>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Monitor your health.
+                    Understand your body. Take action.</p>
             </div>
             <div style="display: flex; gap: 20px; align-items: center;">
-                <div style="font-size: 0.85rem;">Ultima evaluare: <strong id="lastAssessmentTime" style="color: var(--text-main);">Niciuna</strong></div>
+                <div style="font-size: 0.85rem;">Ultima evaluare: <strong id="lastAssessmentTime"
+                                                                          style="color: var(--text-main);">Niciuna</strong>
+                </div>
                 <button class="btn-action" id="startNewBtn">START NEW ASSESSMENT</button>
             </div>
         </div>
@@ -179,7 +364,8 @@
 
             <form id="selfAssessmentForm" style="display: flex; flex-direction: column; gap: 20px;">
                 <div>
-                    <h3 style="font-size: 0.95rem; color: var(--accent-cyan); margin-bottom: 10px;">1. Parametri Fiziologici (Vital Signs)</h3>
+                    <h3 style="font-size: 0.95rem; color: var(--accent-cyan); margin-bottom: 10px;">1. Parametri
+                        Fiziologici (Vital Signs)</h3>
                     <div class="form-grid">
                         <div class="form-group">
                             <label for="inputHeartRate">Heart Rate (BPM)</label>
@@ -205,7 +391,8 @@
                 </div>
 
                 <div>
-                    <h3 style="font-size: 0.95rem; color: var(--accent-cyan); margin-bottom: 10px;">2. Somn și Recuperare</h3>
+                    <h3 style="font-size: 0.95rem; color: var(--accent-cyan); margin-bottom: 10px;">2. Somn și
+                        Recuperare</h3>
                     <div class="form-grid">
                         <div class="form-group">
                             <label for="inputSleepHours">Durată Somn (Ore)</label>
@@ -238,7 +425,8 @@
                 </div>
 
                 <div>
-                    <h3 style="font-size: 0.95rem; color: var(--accent-cyan); margin-bottom: 10px;">3. Stare Emoțională & Psihologică</h3>
+                    <h3 style="font-size: 0.95rem; color: var(--accent-cyan); margin-bottom: 10px;">3. Stare Emoțională
+                        & Psihologică</h3>
                     <div class="form-grid">
                         <div class="form-group">
                             <label for="inputMood">Dispoziție Curentă</label>
@@ -295,49 +483,67 @@
                         <div class="symptom-category">
                             <h4>Cardiovascular</h4>
                             <div class="symptoms-grid">
-                                <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Chest discomfort"> Chest discomfort</label>
-                                <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Palpitations"> Palpitations</label>
-                                <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Dizziness"> Dizziness</label>
+                                <label class="symptom-checkbox"><input type="checkbox" name="symptom"
+                                                                       value="Chest discomfort"> Chest
+                                    discomfort</label>
+                                <label class="symptom-checkbox"><input type="checkbox" name="symptom"
+                                                                       value="Palpitations"> Palpitations</label>
+                                <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Dizziness">
+                                    Dizziness</label>
                             </div>
                         </div>
                         <div class="symptom-category">
                             <h4>Neurological</h4>
                             <div class="symptoms-grid">
-                                <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Headache"> Headache</label>
-                                <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Difficulty concentrating"> Difficulty concentrating</label>
+                                <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Headache">
+                                    Headache</label>
+                                <label class="symptom-checkbox"><input type="checkbox" name="symptom"
+                                                                       value="Difficulty concentrating"> Difficulty
+                                    concentrating</label>
                             </div>
                         </div>
                         <div class="symptom-category">
                             <h4>Musculoskeletal</h4>
                             <div class="symptoms-grid">
-                                <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Muscle pain"> Muscle pain</label>
-                                <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Joint pain"> Joint pain</label>
+                                <label class="symptom-checkbox"><input type="checkbox" name="symptom"
+                                                                       value="Muscle pain"> Muscle pain</label>
+                                <label class="symptom-checkbox"><input type="checkbox" name="symptom"
+                                                                       value="Joint pain"> Joint pain</label>
                             </div>
                         </div>
                         <div class="symptom-category">
                             <h4>General</h4>
                             <div class="symptoms-grid">
-                                <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Nausea"> Nausea</label>
-                                <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Shortness of breath"> Shortness of breath</label>
+                                <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Nausea">
+                                    Nausea</label>
+                                <label class="symptom-checkbox"><input type="checkbox" name="symptom"
+                                                                       value="Shortness of breath"> Shortness of breath</label>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <button type="submit" class="btn-action" style="background: var(--accent-green); color: var(--bg-primary);">SUBMIT ASSESSMENT</button>
+                <button type="submit" class="btn-action"
+                        style="background: var(--accent-green); color: var(--bg-primary);">SUBMIT ASSESSMENT
+                </button>
             </form>
         </div>
 
         <!-- REZUMAT -->
         <div class="panel-box" id="assessmentSummaryContainer" style="display: none;">
-            <div class="panel-title"><span>Detalii / Rezumat Evaluare</span><strong id="summaryStatusBadge" style="color: var(--accent-green);">NORMAL</strong></div>
+            <div class="panel-title"><span>Detalii / Rezumat Evaluare</span><strong id="summaryStatusBadge"
+                                                                                    style="color: var(--accent-green);">NORMAL</strong>
+            </div>
             <div id="summaryContentBody" style="display: flex; flex-direction: column; gap: 15px;"></div>
-            <button class="btn-action" id="backToAssessmentListBtn" style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color);">Închide Detalii</button>
+            <button class="btn-action" id="backToAssessmentListBtn"
+                    style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color);">
+                Închide Detalii
+            </button>
         </div>
 
         <!-- ISTORIC -->
         <div class="panel-box">
-            <div class="panel-title">Istoric Evaluări Salvate Local (LocalStorage)</div>
+            <div class="panel-title" id="assessmentHistoryTitle">Istoric Evaluări Salvate Local (LocalStorage)</div>
             <div style="display: flex; flex-direction: column; gap: 10px;" id="historyListContainer"></div>
         </div>
 

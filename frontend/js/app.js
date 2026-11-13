@@ -5,7 +5,10 @@ class App {
     }
 
     async init() {
-        document.getElementById("apiModeToggle")?.addEventListener("change", () => { this.currentAstronautId = null; this.init(); });
+        document.getElementById("apiModeToggle")?.addEventListener("change", () => {
+            this.currentAstronautId = null;
+            this.init();
+        });
         const user = window.authService?.getCurrentUser();
 
         let astronauts;
@@ -45,23 +48,41 @@ class App {
             const metrics = apiService.isApiMode ? await apiService.getMetrics(this.currentAstronautId) : null;
             const vitals = apiService.isApiMode ? this.latestVitals(metrics) : DEMO_DATA.vitals[this.currentAstronautId];
             this.renderVitals(vitals);
-            this.renderAlerts(apiService.isApiMode ? [{ timestamp: "BACKEND", level: "info", message: "Alertele nu sunt încă disponibile prin API." }] : DEMO_DATA.alerts);
+            this.renderAlerts(apiService.isApiMode ? [{
+                timestamp: "BACKEND",
+                level: "info",
+                message: "Alertele nu sunt încă disponibile prin API."
+            }] : DEMO_DATA.alerts);
             const alertWidget = document.getElementById("dashboardAlertsContent");
             if (apiService.isApiMode && alertWidget) alertWidget.textContent = "Alertele nu sunt disponibile în backend. Nu există o evaluare de risc derivată din API.";
         } catch (error) {
             this.renderVitals(null);
-            this.renderAlerts([{ level: "warning", timestamp: "SYSTEM", message: `Date indisponibile din API: ${error.message}` }]);
+            this.renderAlerts([{
+                level: "warning",
+                timestamp: "SYSTEM",
+                message: `Date indisponibile din API: ${error.message}`
+            }]);
         }
     }
 
     latestVitals(metrics) {
         const latest = {};
-        (metrics || []).forEach((metric) => { if (!latest[metric.metricType]) latest[metric.metricType] = metric; });
-        const card = (type, status = "recorded") => latest[type] ? { value: latest[type].value, unit: latest[type].unit, status, measuredAt: latest[type].measuredAt, source: latest[type].source } : null;
+        (metrics || []).forEach((metric) => {
+            if (!latest[metric.metricType]) latest[metric.metricType] = metric;
+        });
+        const card = (type, status = "recorded") => latest[type] ? {
+            value: latest[type].value,
+            unit: latest[type].unit,
+            status,
+            measuredAt: latest[type].measuredAt,
+            source: latest[type].source
+        } : null;
         const sys = latest.BLOOD_PRESSURE_SYSTOLIC, dia = latest.BLOOD_PRESSURE_DIASTOLIC;
-        return { heartRate: card("HEART_RATE"), spo2: card("SPO2"), sleep: card("SLEEP_DURATION"),
+        return {
+            heartRate: card("HEART_RATE"), spo2: card("SPO2"), sleep: card("SLEEP_DURATION"),
             mood: card("MOOD_LEVEL"), stress: card("STRESS_LEVEL"), fatigue: card("FATIGUE_LEVEL"),
-            bloodPressure: sys && dia ? { value: `${sys.value}/${dia.value}`, unit: "mmHg", status: "recorded" } : null };
+            bloodPressure: sys && dia ? {value: `${sys.value}/${dia.value}`, unit: "mmHg", status: "recorded"} : null
+        };
     }
 
     renderVitals(vitals) {
@@ -70,11 +91,11 @@ class App {
         grid.innerHTML = "";
 
         const mapping = [
-            { key: "heartRate", label: "Ritm Cardiac" },
-            { key: "spo2", label: "Oxigen (SpO2)" },
-            { key: "bloodPressure", label: "Tensiune Arterială" },
-            { key: "sleep", label: "Durată Somn" }, { key: "mood", label: "Stare Emoțională" },
-            { key: "stress", label: "Nivel Stres" }, { key: "fatigue", label: "Oboseală" }
+            {key: "heartRate", label: "Ritm Cardiac"},
+            {key: "spo2", label: "Oxigen (SpO2)"},
+            {key: "bloodPressure", label: "Tensiune Arterială"},
+            {key: "sleep", label: "Durată Somn"}, {key: "mood", label: "Stare Emoțională"},
+            {key: "stress", label: "Nivel Stres"}, {key: "fatigue", label: "Oboseală"}
         ];
 
         if (!vitals || typeof vitals !== "object") {

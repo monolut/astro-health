@@ -1,6 +1,7 @@
 class SelfAssessmentManager {
     constructor() {
         this.currentAstronautId = "ast-01";
+        this.explicitMetricSelections = new Set();
         this.init();
     }
 
@@ -15,7 +16,7 @@ class SelfAssessmentManager {
             this.currentAstronautId = user.astronautId;
         }
         const astronauts = window.apiService?.isApiMode
-            ? [{ id: this.currentAstronautId, name: user.fullName, role: "Astronaut" }]
+            ? [{id: this.currentAstronautId, name: user.fullName, role: "Astronaut"}]
             : DEMO_DATA.astronauts;
         const select = document.getElementById("astronautSelect");
         if (select) {
@@ -39,13 +40,23 @@ class SelfAssessmentManager {
         if (startBtn && formContainer) {
             startBtn.addEventListener("click", () => {
                 formContainer.style.display = formContainer.style.display === "none" ? "block" : "none";
-                formContainer.scrollIntoView({ behavior: 'smooth' });
+                formContainer.scrollIntoView({behavior: 'smooth'});
             });
         }
 
         document.querySelectorAll("input[name='symptom']").forEach(cb => {
             cb.addEventListener("change", () => this.checkEmergencySymptoms());
         });
+
+        ["inputSleepQuality", "inputFatigue", "inputMood", "inputStress", "inputMotivation"].forEach(id => {
+            const field = document.getElementById(id);
+            ["change", "pointerdown", "keydown"].forEach(eventName =>
+                field?.addEventListener(eventName, () => this.explicitMetricSelections.add(id)));
+        });
+        const historyTitle = document.getElementById("assessmentHistoryTitle");
+        if (historyTitle) historyTitle.textContent = window.apiService?.isApiMode
+            ? "Istoric măsurători confirmate de backend"
+            : "Istoric Evaluări Salvate Local (LocalStorage)";
 
         const form = document.getElementById("selfAssessmentForm");
         if (form) {
@@ -83,14 +94,14 @@ class SelfAssessmentManager {
             },
             sleep: {
                 hours: document.getElementById("inputSleepHours").value || null,
-                quality: document.getElementById("inputSleepQuality").value,
+                quality: window.apiService?.isApiMode && !this.explicitMetricSelections.has("inputSleepQuality") ? "" : document.getElementById("inputSleepQuality").value,
                 interruptions: document.getElementById("inputSleepInterruptions").value || 0,
-                fatigue: document.getElementById("inputFatigue").value
+                fatigue: window.apiService?.isApiMode && !this.explicitMetricSelections.has("inputFatigue") ? "" : document.getElementById("inputFatigue").value
             },
             wellbeing: {
-                mood: document.getElementById("inputMood").value,
-                stress: document.getElementById("inputStress").value,
-                motivation: document.getElementById("inputMotivation").value,
+                mood: window.apiService?.isApiMode && !this.explicitMetricSelections.has("inputMood") ? "" : document.getElementById("inputMood").value,
+                stress: window.apiService?.isApiMode && !this.explicitMetricSelections.has("inputStress") ? "" : document.getElementById("inputStress").value,
+                motivation: window.apiService?.isApiMode && !this.explicitMetricSelections.has("inputMotivation") ? "" : document.getElementById("inputMotivation").value,
                 notes: document.getElementById("inputNotes").value || ""
             },
             symptoms: {
@@ -113,28 +124,69 @@ class SelfAssessmentManager {
                 ["inputMood", "MOOD_LEVEL", "score"], ["inputStress", "STRESS_LEVEL", "score"],
                 ["inputMotivation", "WELLBEING_LEVEL", "score"]
             ];
-            const toScore = (raw) => ({ "very poor": 1, "very bad": 1, poor: 2, bad: 2, low: 2, fair: 3, neutral: 3, moderate: 3, good: 4, high: 4, "very good": 5, "very high": 5, excellent: 5, "very low": 1 }[String(raw).toLowerCase()] || Number(raw));
+            const toScore = (raw) => ({
+                "very poor": 1,
+                "very bad": 1,
+                poor: 2,
+                bad: 2,
+                low: 2,
+                fair: 3,
+                neutral: 3,
+                moderate: 3,
+                good: 4,
+                high: 4,
+                "very good": 5,
+                "very high": 5,
+                excellent: 5,
+                "very low": 1
+            }[String(raw).toLowerCase()] || Number(raw));
             const entries = metricInputs.map(([id, metricType, unit]) => {
                 const raw = document.getElementById(id)?.value;
+                if (document.getElementById(id)?.tagName === "SELECT" && !this.explicitMetricSelections.has(id)) return null;
                 const value = raw === "" || raw == null ? null : (unit === "score" ? toScore(raw) : Number(raw));
-                return value == null || !Number.isFinite(value) ? null : { metricType, value, unit, measuredAt: new Date().toISOString(), source: "MANUAL" };
+                return value == null || !Number.isFinite(value) ? null : {
+                    metricType,
+                    value,
+                    unit,
+                    measuredAt: new Date().toISOString(),
+                    source: "MANUAL"
+                };
             }).filter(Boolean);
-            if (!entries.length) { alert("Introdu cel puțin o măsurătoare acceptată de backend."); return; }
+            if (!entries.length) {
+                alert("Introdu cel puțin o măsurătoare acceptată de backend.");
+                return;
+            }
             const submitButton = document.querySelector("#selfAssessmentForm button[type='submit']");
-            if (submitButton) { submitButton.disabled = true; submitButton.textContent = "Se salvează…"; }
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.textContent = "Se salvează…";
+            }
             try {
                 const saved = [];
                 for (const metric of entries) saved.push(await window.apiService.createMetric(this.currentAstronautId, metric));
-                result = { success: true, data: { createdAt: saved[0]?.createdAt || new Date().toISOString(), id: `metric-${saved[0]?.id}`, metrics: saved, ...formData, status: evaluation.status, recommendations: evaluation.recommendations, persistedInBackend: true } };
+                result = {
+                    success: true,
+                    data: {
+                        createdAt: saved[0]?.createdAt || new Date().toISOString(),
+                        id: `metric-${saved[0]?.id}`,
+                        metrics: saved, ...formData,
+                        status: evaluation.status,
+                        recommendations: evaluation.recommendations,
+                        persistedInBackend: true
+                    }
+                };
             } catch (error) {
                 alert(`Salvarea în backend a eșuat: ${error.message}`);
                 return;
             } finally {
-                if (submitButton) { submitButton.disabled = false; submitButton.textContent = "SUBMIT ASSESSMENT"; }
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = "SUBMIT ASSESSMENT";
+                }
             }
         } else {
             result = assessmentStorage.saveAssessment(this.currentAstronautId, formData);
-            if (result.success) result.data = { ...result.data, persistedInBackend: false };
+            if (result.success) result.data = {...result.data, persistedInBackend: false};
         }
 
         if (result.success) {
@@ -142,6 +194,7 @@ class SelfAssessmentManager {
             this.renderSummary(result.data);
             this.renderHistory();
             document.getElementById("selfAssessmentForm").reset();
+            this.explicitMetricSelections.clear();
         } else {
             alert("Eroare la salvarea locală a evaluării.");
         }
@@ -156,14 +209,22 @@ class SelfAssessmentManager {
 
         if (hasEmergency || data.symptoms.severity === "Severe") {
             status = "Urgent – Follow Mission Medical Protocol";
-            recs.push({ title: "Protocol Medical de Urgență", desc: "Contactați imediat chirurgul de zbor.", reason: "Simptome critice raportate." });
+            recs.push({
+                title: "Protocol Medical de Urgență",
+                desc: "Contactați imediat chirurgul de zbor.",
+                reason: "Simptome critice raportate."
+            });
         } else if (highStress || poorSleep || data.symptoms.list.length > 0) {
             status = "Attention Recommended";
-            recs.push({ title: "Optimizare Odihnă & Stres", desc: "Se recomandă sesiuni de relaxare și somn suplimentar.", reason: "Factori de risc detectați." });
+            recs.push({
+                title: "Optimizare Odihnă & Stres",
+                desc: "Se recomandă sesiuni de relaxare și somn suplimentar.",
+                reason: "Factori de risc detectați."
+            });
         } else {
-            recs.push({ title: "Menținere Rutină", desc: "Parametri în limite nominale.", reason: "Fără abateri." });
+            recs.push({title: "Menținere Rutină", desc: "Parametri în limite nominale.", reason: "Fără abateri."});
         }
-        return { status, recommendations: recs };
+        return {status, recommendations: recs};
     }
 
     renderSummary(data) {
@@ -195,7 +256,7 @@ class SelfAssessmentManager {
                 </div>
                 <div class="summary-card">
                     <div style="font-size: 0.75rem; color: var(--text-muted);">Somn & Emoțional</div>
-                    <div style="font-size: 0.9rem; margin-top: 4px;">Somn: ${escapeHtml(data.sleep.hours || '-')}h | Stres: ${escapeHtml(data.wellbeing.stress)}</div>
+                    <div style="font-size: 0.9rem; margin-top: 4px;">Somn: ${escapeHtml(data.sleep.hours || '-')}h | Stres: ${escapeHtml(data.wellbeing.stress || 'Nespecificat')}</div>
                 </div>
             </div>
             <div class="summary-card">
@@ -207,7 +268,7 @@ class SelfAssessmentManager {
         `;
 
         summaryBox.style.display = "block";
-        summaryBox.scrollIntoView({ behavior: 'smooth' });
+        summaryBox.scrollIntoView({behavior: 'smooth'});
     }
 
     async renderHistory(activeId = null) {
@@ -219,9 +280,20 @@ class SelfAssessmentManager {
                 const groups = new Map();
                 metrics.forEach((metric) => {
                     const date = metric.measuredAt || metric.createdAt;
-                    const day = date ? new Date(date).toLocaleDateString("ro-RO", { timeZone: "UTC" }) : "Măsurătoare";
-                    if (!groups.has(day)) groups.set(day, { id: `api-${metric.id}`, createdAt: date, status: "Date persistate în backend", vitals: { heartRate: "-", sysBP: "-", diaBP: "-" }, sleep: { hours: "-", quality: "N/A" }, wellbeing: { stress: "N/A" }, symptoms: { list: [] }, recommendations: [], metrics: [] });
-                    const row = groups.get(day); row.metrics.push(metric);
+                    const day = date ? new Date(date).toLocaleDateString("ro-RO", {timeZone: "UTC"}) : "Măsurătoare";
+                    if (!groups.has(day)) groups.set(day, {
+                        id: `api-${metric.id}`,
+                        createdAt: date,
+                        status: "Date persistate în backend",
+                        vitals: {heartRate: "-", sysBP: "-", diaBP: "-"},
+                        sleep: {hours: "-", quality: "N/A"},
+                        wellbeing: {stress: "N/A"},
+                        symptoms: {list: []},
+                        recommendations: [],
+                        metrics: []
+                    });
+                    const row = groups.get(day);
+                    row.metrics.push(metric);
                     if (metric.metricType === "HEART_RATE") row.vitals.heartRate = metric.value;
                     if (metric.metricType === "BLOOD_PRESSURE_SYSTOLIC") row.vitals.sysBP = metric.value;
                     if (metric.metricType === "BLOOD_PRESSURE_DIASTOLIC") row.vitals.diaBP = metric.value;
@@ -229,7 +301,10 @@ class SelfAssessmentManager {
                     if (metric.metricType === "STRESS_LEVEL") row.wellbeing.stress = metric.value;
                 });
                 assessments = [...groups.values()];
-            } catch (error) { backendError = error.message; assessments = []; }
+            } catch (error) {
+                backendError = error.message;
+                assessments = [];
+            }
         }
         const container = document.getElementById("historyListContainer");
         const timeEl = document.getElementById("lastAssessmentTime");

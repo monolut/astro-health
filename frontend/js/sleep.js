@@ -5,6 +5,7 @@ class SleepManager {
         this.currentFilter = "7d";
         this.storageKeyGamification = "astra_sleep_gamification";
         this.storageKeyLocalLogs = "astra_sleep_local_logs";
+        this.apiSleepLogs = [];
         this.init();
     }
 
@@ -15,11 +16,25 @@ class SleepManager {
         if (window.apiService?.isApiMode) {
             try {
                 astronauts = await window.apiService.getAstronauts();
-                this.currentAstronautId = user?.astronautId || String(astronauts[0]?.id || "");
+                this.currentAstronautId = user?.astronautId || "";
+                if (!this.currentAstronautId) throw new Error("Autentifică-te cu un cont de astronaut înainte să înregistrezi somnul.");
+                const metrics = await window.apiService.getMetrics(this.currentAstronautId);
+                const byDate = new Map();
+                metrics.filter(metric => ["SLEEP_DURATION", "SLEEP_QUALITY", "FATIGUE_LEVEL"].includes(metric.metricType)).forEach(metric => {
+                    const date = metric.measuredAt || metric.createdAt;
+                    const key = date ? new Date(date).toISOString().slice(0, 10) : "unknown";
+                    const log = byDate.get(key) || {date, interruptions: 0};
+                    if (metric.metricType === "SLEEP_DURATION") log.duration = Number(metric.value);
+                    if (metric.metricType === "SLEEP_QUALITY") log.quality = Number(metric.value);
+                    if (metric.metricType === "FATIGUE_LEVEL") log.fatigue = Number(metric.value);
+                    byDate.set(key, log);
+                });
+                this.apiSleepLogs = [...byDate.values()].filter(log => Number.isFinite(log.duration)).sort((a, b) => new Date(b.date) - new Date(a.date));
             } catch (e) {
-                this.currentAstronautId = user?.astronautId || "ast-01";
+                this.apiLoadError = e.message;
+                this.currentAstronautId = user?.astronautId || "";
             }
-            document.getElementById("apiStatusTag").textContent = "API MODE · BACKEND SYNCED";
+            document.getElementById("apiStatusTag").textContent = this.apiLoadError ? "API MODE · DATE INDISPONIBILE" : "API MODE · BACKEND CONNECTED";
         } else {
             document.getElementById("apiStatusTag").textContent = "DEMO MODE · LOCAL STORAGE";
         }
@@ -102,8 +117,9 @@ class SleepManager {
         try {
             const data = JSON.parse(localStorage.getItem(`${this.storageKeyGamification}_${this.currentAstronautId}`));
             if (data) return data;
-        } catch (e) {}
-        return { xp: 120, streak: 3, level: 1, badges: ["First Night", "3-Day Consistency"] };
+        } catch (e) {
+        }
+        return {xp: 120, streak: 3, level: 1, badges: ["First Night", "3-Day Consistency"]};
     }
 
     saveGamificationData(data) {
@@ -115,18 +131,19 @@ class SleepManager {
         const nextLevelXp = gam.level * 500;
         const progressPercent = Math.min(100, Math.round((gam.xp / nextLevelXp) * 100));
 
-        document.getElementById("xpText").textContent = `${gam.xp} XP`;
+        const localMarker = window.apiService?.isApiMode ? " · LOCAL" : "";
+        document.getElementById("xpText").textContent = `${gam.xp} XP${localMarker}`;
         document.getElementById("nextLevelXp").textContent = `Target Nivel: ${nextLevelXp} XP`;
         document.getElementById("xpProgressBar").style.width = `${progressPercent}%`;
-        document.getElementById("sleepStreakCount").textContent = `${gam.streak} zile consecutive`;
-        document.getElementById("astroLevelBadge").textContent = `Nivel ${gam.level} · ${gam.level > 1 ? 'Specialist' : 'Cadet'}`;
+        document.getElementById("sleepStreakCount").textContent = `${gam.streak} zile consecutive${localMarker}`;
+        document.getElementById("astroLevelBadge").textContent = `Nivel ${gam.level} · ${gam.level > 1 ? 'Specialist' : 'Cadet'}${localMarker}`;
 
         const badgeContainer = document.getElementById("badgeContainer");
         const allBadges = [
-            { name: "First Night", icon: "🌙" },
-            { name: "3-Day Consistency", icon: "🔥" },
-            { name: "Recovery Master", icon: "⭐" },
-            { name: "Circadian Pro", icon: "🚀" }
+            {name: "First Night", icon: "🌙"},
+            {name: "3-Day Consistency", icon: "🔥"},
+            {name: "Recovery Master", icon: "⭐"},
+            {name: "Circadian Pro", icon: "🚀"}
         ];
 
         badgeContainer.innerHTML = allBadges.map(b => {
@@ -144,12 +161,33 @@ class SleepManager {
 
         // Salvare în Backend
         if (window.apiService?.isApiMode) {
+            const submitButton = document.querySelector("#sleepForm button[type='submit']");
+            if (submitButton?.disabled) return;
+            const originalButtonText = submitButton?.textContent;
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.textContent = "Se salvează…";
+            }
             try {
-                await window.apiService.saveMetric(this.currentAstronautId, "SLEEP_DURATION", duration, "h");
-                await window.apiService.saveMetric(this.currentAstronautId, "SLEEP_QUALITY", quality, "score");
-                await window.apiService.saveMetric(this.currentAstronautId, "FATIGUE_LEVEL", fatigue === "Low" ? 1 : (fatigue === "Moderate" ? 2 : (fatigue === "High" ? 3 : 4)), "level");
+                const fatigueValue = fatigue === "Low" ? 1 : (fatigue === "Moderate" ? 2 : (fatigue === "High" ? 3 : 4));
+                const [savedDuration, savedQuality, savedFatigue] = await Promise.all([
+                    window.apiService.saveMetric(this.currentAstronautId, "SLEEP_DURATION", duration, "h"),
+                    window.apiService.saveMetric(this.currentAstronautId, "SLEEP_QUALITY", quality, "score"),
+                    window.apiService.saveMetric(this.currentAstronautId, "FATIGUE_LEVEL", fatigueValue, "level")
+                ]);
+                const savedAt = savedDuration.measuredAt || savedDuration.createdAt || new Date().toISOString();
+                this.apiSleepLogs = [
+                    {duration: Number(savedDuration.value), quality: Number(savedQuality.value), fatigue: Number(savedFatigue.value), interruptions: 0, date: savedAt},
+                    ...this.apiSleepLogs.filter(log => String(log.date).slice(0, 10) !== String(savedAt).slice(0, 10))
+                ].sort((a, b) => new Date(b.date) - new Date(a.date));
             } catch (error) {
-                console.warn("[ASTRA Sleep] Eroare salvare backend API, utilizăm fallback local:", error);
+                alert(`Salvarea somnului în backend a eșuat: ${error.message}`);
+                return;
+            } finally {
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = originalButtonText;
+                }
             }
         }
 
@@ -173,7 +211,9 @@ class SleepManager {
         }
         this.saveGamificationData(gam);
 
-        alert("✅ Check-in de somn înregistrat cu succes! Ai câștigat +50 XP.");
+        alert(window.apiService?.isApiMode
+            ? "✅ Măsurătorile de somn au fost confirmate de backend. XP-ul și streak-ul sunt salvate local."
+            : "✅ Check-in-ul demo a fost salvat local. Ai câștigat +50 XP.");
         this.renderOverview();
         this.renderRecommendations();
         this.renderGamification();
@@ -181,6 +221,7 @@ class SleepManager {
     }
 
     getLocalLogs() {
+        if (window.apiService?.isApiMode) return this.apiSleepLogs || [];
         try {
             return JSON.parse(localStorage.getItem(`${this.storageKeyLocalLogs}_${this.currentAstronautId}`)) || [];
         } catch (e) {
@@ -190,21 +231,21 @@ class SleepManager {
 
     renderOverview() {
         const logs = this.getLocalLogs();
-        const lastLog = logs[0] || { duration: 7.5, quality: 5, interruptions: 1 };
-        const score = Math.min(100, Math.round((lastLog.duration / 8) * 85 + (lastLog.quality * 3)));
-        const recoveryStatus = score >= 80 ? "Optimală 🟢" : (score >= 60 ? "Moderată 🟡" : "Deficitară 🔴");
-        const cardClass = score >= 80 ? "success" : (score >= 60 ? "" : "warning");
+        const lastLog = logs[0] || (window.apiService?.isApiMode ? null : {duration: 7.5, quality: 5, interruptions: 1});
+        const score = lastLog ? Math.min(100, Math.round((lastLog.duration / 8) * 85 + (Number(lastLog.quality || 0) * 3))) : null;
+        const recoveryStatus = score == null ? "Nedisponibilă" : (score >= 80 ? "Optimală 🟢" : (score >= 60 ? "Moderată 🟡" : "Deficitară 🔴"));
+        const cardClass = score == null ? "" : (score >= 80 ? "success" : (score >= 60 ? "" : "warning"));
 
         const grid = document.getElementById("sleepOverviewGrid");
         grid.innerHTML = `
             <div class="sleep-metric-card ${cardClass}">
                 <div class="metric-icon-title"><span>Sleep Score</span> <span>📊</span></div>
-                <div class="metric-big-val">${score} / 100</div>
+                <div class="metric-big-val">${score == null ? "N/A" : `${score} / 100`}</div>
                 <div style="font-size:0.7rem; color:var(--text-muted);">Calculat din durată & calitate</div>
             </div>
             <div class="sleep-metric-card success">
                 <div class="metric-icon-title"><span>Durată Sesiune</span> <span>🌙</span></div>
-                <div class="metric-big-val">${lastLog.duration} ore</div>
+                <div class="metric-big-val">${lastLog ? `${lastLog.duration} ore` : "Nicio măsurătoare"}</div>
                 <div style="font-size:0.7rem; color:var(--text-muted);">Ultimele 24 de ore</div>
             </div>
             <div class="sleep-metric-card">
@@ -222,8 +263,15 @@ class SleepManager {
 
     renderRecommendations() {
         const logs = this.getLocalLogs();
-        const lastLog = logs[0] || { duration: 7.5, interruptions: 1 };
+        const lastLog = logs[0] || (window.apiService?.isApiMode ? null : {duration: 7.5, interruptions: 1});
         const container = document.getElementById("recommendationsContainer");
+        if (!container) return;
+        if (!lastLog) {
+            container.textContent = this.apiLoadError
+                ? `Datele de somn nu sunt disponibile: ${this.apiLoadError}`
+                : "No data available — nu există măsurători de somn pentru acest cont.";
+            return;
+        }
 
         let recs = [
             {
@@ -274,8 +322,8 @@ class SleepManager {
         if (this.currentFilter === "all") {
             if (logs.length === 0) {
                 labels = ["Nicio înregistrare"];
-                dataDuration = [0];
-                dataQuality = [0];
+                dataDuration = [window.apiService?.isApiMode ? null : 0];
+                dataQuality = [window.apiService?.isApiMode ? null : 0];
             } else {
                 labels = logs.map((_, index) => `Ses. ${index + 1}`);
                 dataDuration = logs.map(l => l.duration);
@@ -287,12 +335,12 @@ class SleepManager {
 
             dataDuration = labels.map((_, i) => {
                 const l = logs[logs.length - (count - i)];
-                return l ? l.duration : (7 + Math.sin(i)*0.8);
+                return l ? l.duration : (window.apiService?.isApiMode ? null : 7 + Math.sin(i) * 0.8);
             });
 
             dataQuality = labels.map((_, i) => {
                 const l = logs[logs.length - (count - i)];
-                return l ? l.quality * 20 : (75 + Math.cos(i)*10);
+                return l?.quality != null ? l.quality * 20 : (window.apiService?.isApiMode ? null : 75 + Math.cos(i) * 10);
             });
         }
 
@@ -301,19 +349,49 @@ class SleepManager {
             data: {
                 labels: labels,
                 datasets: [
-                    { label: "Durată Somn (ore)", data: dataDuration, borderColor: "#00f0ff", backgroundColor: "rgba(0,240,255,0.1)", tension: 0.3, yAxisID: 'y' },
-                    { label: "Calitate Perceptuală (%)", data: dataQuality, borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.1)", tension: 0.3, yAxisID: 'y1' }
+                    {
+                        label: "Durată Somn (ore)",
+                        data: dataDuration,
+                        borderColor: "#00f0ff",
+                        backgroundColor: "rgba(0,240,255,0.1)",
+                        tension: 0.3,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: "Calitate Perceptuală (%)",
+                        data: dataQuality,
+                        borderColor: "#10b981",
+                        backgroundColor: "rgba(16,185,129,0.1)",
+                        tension: 0.3,
+                        yAxisID: 'y1'
+                    }
                 ]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 scales: {
-                    x: { ticks: { color: "#8892b0", font: { size: 10 } }, grid: { color: "#1e293b" } },
-                    y: { type: 'linear', display: true, position: 'left', min: 0, max: 12, ticks: { color: "#8892b0" }, grid: { color: "#1e293b" } },
-                    y1: { type: 'linear', display: true, position: 'right', min: 0, max: 100, ticks: { color: "#10b981" }, grid: { drawOnChartArea: false } }
+                    x: {ticks: {color: "#8892b0", font: {size: 10}}, grid: {color: "#1e293b"}},
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        min: 0,
+                        max: 12,
+                        ticks: {color: "#8892b0"},
+                        grid: {color: "#1e293b"}
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        min: 0,
+                        max: 100,
+                        ticks: {color: "#10b981"},
+                        grid: {drawOnChartArea: false}
+                    }
                 },
-                plugins: { legend: { labels: { color: "#e2e8f0", font: { size: 11 } } } }
+                plugins: {legend: {labels: {color: "#e2e8f0", font: {size: 11}}}}
             }
         });
     }

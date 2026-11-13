@@ -36,10 +36,10 @@ class AssessmentStorage {
             currentList.unshift(payload); // Cele mai noi primele
             localStorage.setItem(`${this.storageKey}_${astronautId}`, JSON.stringify(currentList));
 
-            return { success: true, data: payload };
+            return {success: true, data: payload};
         } catch (error) {
             console.error("[ASTRA Storage] Eroare la scrierea în localStorage:", error);
-            return { success: false, error: error.message };
+            return {success: false, error: error.message};
         }
     }
 

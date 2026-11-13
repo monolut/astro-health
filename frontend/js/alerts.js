@@ -102,15 +102,20 @@ class SmartAlertsManager {
                 const old = priorRules.get(`vital-${key}`);
                 alerts.unshift({
                     id: old?.id || `rule-${this.currentAstronautId}-${key}`,
-                    ruleKey: `vital-${key}`, ruleGenerated: true,
+                    ruleKey: `vital-${key}`,
+                    ruleGenerated: true,
                     title: `Indicator demo: ${key}`,
                     severity: metric.status === "critical" ? "CRITICAL" : "MEDIUM",
                     category: "Telemetry",
                     description: `DEMO DATA: statusul simulat al câmpului ${key} este ${metric.status}. Aceasta nu este o clasificare clinică.`,
-                    triggerParam: key, observedVal: `${metric.value} ${metric.unit}`, baselineVal: "Status demo nominal",
-                    timestamp: now, sourceModule: "Telemetry",
+                    triggerParam: key,
+                    observedVal: `${metric.value} ${metric.unit}`,
+                    baselineVal: "Status demo nominal",
+                    timestamp: now,
+                    sourceModule: "Telemetry",
                     recommendedSteps: "Verifică proveniența măsurătorii și urmează protocolul oficial al misiunii.",
-                    status: old?.status || "NEW", escalationHistory: ["Evaluare demonstrativă a flag-ului static."],
+                    status: old?.status || "NEW",
+                    escalationHistory: ["Evaluare demonstrativă a flag-ului static."],
                     sourceType: "DEMO DATA"
                 });
                 generated++;
@@ -121,13 +126,26 @@ class SmartAlertsManager {
         const symptomList = Array.isArray(latest?.symptoms?.list) ? latest.symptoms.list : [];
         const severeSymptoms = symptomList.filter((symptom) => ["Chest discomfort", "Shortness of breath"].includes(symptom));
         if (severeSymptoms.length || latest?.symptoms?.severity === "Severe") {
-            const key = "self-report-severe"; const old = priorRules.get(key);
-            alerts.unshift({ id: old?.id || `rule-${this.currentAstronautId}-${key}`, ruleKey: key, ruleGenerated: true,
-                title: "Raport de simptom cu prioritate de revizuire", severity: "CRITICAL", category: "Medical Assessment",
+            const key = "self-report-severe";
+            const old = priorRules.get(key);
+            alerts.unshift({
+                id: old?.id || `rule-${this.currentAstronautId}-${key}`,
+                ruleKey: key,
+                ruleGenerated: true,
+                title: "Raport de simptom cu prioritate de revizuire",
+                severity: "CRITICAL",
+                category: "Medical Assessment",
                 description: `MANUAL DATA: autoevaluarea raportează ${severeSymptoms.join(", ") || "severitate declarată severă"}. Nu este diagnostic automat.`,
-                triggerParam: "Autoevaluare simptome", observedVal: latest.symptoms.severity || severeSymptoms.join(", "), baselineVal: "Necesită revizuire conform protocolului",
-                timestamp: now, sourceModule: "Medical Assessment", recommendedSteps: "Contactează echipa medicală și urmează procedura oficială de urgență.",
-                status: old?.status || "NEW", escalationHistory: ["Generat din auto-raport, necesită evaluare umană."], sourceType: "MANUAL DATA" });
+                triggerParam: "Autoevaluare simptome",
+                observedVal: latest.symptoms.severity || severeSymptoms.join(", "),
+                baselineVal: "Necesită revizuire conform protocolului",
+                timestamp: now,
+                sourceModule: "Medical Assessment",
+                recommendedSteps: "Contactează echipa medicală și urmează procedura oficială de urgență.",
+                status: old?.status || "NEW",
+                escalationHistory: ["Generat din auto-raport, necesită evaluare umană."],
+                sourceType: "MANUAL DATA"
+            });
             generated++;
         }
         try {
@@ -143,18 +161,29 @@ class SmartAlertsManager {
                     if (!triggered) return;
                     const old = priorRules.get(key);
                     alerts.unshift({
-                        id: old?.id || `rule-${this.currentAstronautId}-${key}`, ruleKey: key, ruleGenerated: true,
-                        title: `Revizuire necesară: ${title}`, severity: "MEDIUM", category: "Environment",
+                        id: old?.id || `rule-${this.currentAstronautId}-${key}`,
+                        ruleKey: key,
+                        ruleGenerated: true,
+                        title: `Revizuire necesară: ${title}`,
+                        severity: "MEDIUM",
+                        category: "Environment",
                         description: `MANUAL DATA: ${explanation} Pragul este doar pentru demonstrația UI, nu operațional.`,
-                        triggerParam: title, observedVal: observed, baselineVal: baseline,
-                        timestamp: current.timestamp || now, sourceModule: "Environment",
+                        triggerParam: title,
+                        observedVal: observed,
+                        baselineVal: baseline,
+                        timestamp: current.timestamp || now,
+                        sourceModule: "Environment",
                         recommendedSteps: "Verifică măsurătoarea și urmează procedura oficială a misiunii; nu interpreta această alertă ca diagnostic sau control al habitatului.",
-                        status: old?.status || "NEW", escalationHistory: ["Declanșată de o comparație demonstrativă."], sourceType: "MANUAL DATA"
+                        status: old?.status || "NEW",
+                        escalationHistory: ["Declanșată de o comparație demonstrativă."],
+                        sourceType: "MANUAL DATA"
                     });
                     generated++;
                 });
             }
-        } catch (error) { console.warn("[ASTRA Alerts] Environment log unavailable", error); }
+        } catch (error) {
+            console.warn("[ASTRA Alerts] Environment log unavailable", error);
+        }
         this.saveAlerts(alerts);
         this.renderAll();
         return generated;

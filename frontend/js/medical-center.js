@@ -13,14 +13,15 @@ class MedicalOperationsCenter {
 
     checkAccess() {
         const currentUser = window.authService?.getCurrentUser();
-        // Permite accesul dacă utilizatorul este MEDICAL_OFFICER sau ADMINISTRATOR
-        if (!currentUser || (currentUser.role !== "MEDICAL_OFFICER" && currentUser.role !== "ADMINISTRATOR")) {
+        const allowedRoles = window.apiService?.isApiMode ? ["DOCTOR"] : ["MEDICAL_OFFICER", "ADMINISTRATOR"];
+        if (!currentUser || !allowedRoles.includes(currentUser.role)) {
             alert("ACCES RESTRICȚIONAT: Acest modul este destinat exclusiv personalului medical autorizat și administratorilor.");
             window.location.href = "index.html";
             return false;
         }
         return true;
     }
+
     async init() {
         document.getElementById("rosterSearch")?.addEventListener("input", () => this.renderRoster());
         document.getElementById("rosterFilterStatus")?.addEventListener("change", () => this.renderRoster());
@@ -28,24 +29,44 @@ class MedicalOperationsCenter {
         if (window.apiService?.isApiMode) {
             try {
                 this.apiCrew = await window.apiService.getAstronauts();
-                await Promise.all(this.apiCrew.map(async astronaut => { this.apiMetricsByAstronaut[astronaut.id] = await window.apiService.getMetrics(astronaut.id); }));
-            } catch (error) { this.apiError = error.message; this.apiCrew = []; }
+                const results = await Promise.allSettled(this.apiCrew.map(astronaut => window.apiService.getMetrics(astronaut.id)));
+                results.forEach((result, index) => {
+                    if (result.status === "fulfilled") this.apiMetricsByAstronaut[this.apiCrew[index].id] = result.value;
+                    else {
+                        this.apiMetricsByAstronaut[this.apiCrew[index].id] = [];
+                        this.apiError = result.reason?.message || "Nu s-au putut încărca metricile echipajului.";
+                    }
+                });
+            } catch (error) {
+                this.apiError = error.message;
+                this.apiCrew = [];
+            }
         }
         this.renderAll();
     }
 
     getCrewMembers() {
-        if (window.apiService?.isApiMode) return (this.apiCrew || []).map(ast => ({ ...ast, name: ast.fullName, role: "Astronaut", mission: ast.missionName || "Mission" }));
+        if (window.apiService?.isApiMode) return (this.apiCrew || []).map(ast => ({
+            ...ast,
+            name: ast.fullName,
+            role: "Astronaut",
+            mission: ast.missionName || "Mission"
+        }));
         // Returnează lista completă de astronauți din demo-data sau stocare
         return DEMO_DATA.astronauts || [
-            { id: "ast-01", name: "Cmdr. Elena Vance", role: "Commander", mission: "ARTEMIS-IV" },
-            { id: "ast-02", name: "Dr. Marcus Thorne", role: "Medical Specialist", mission: "ARTEMIS-IV" },
-            { id: "ast-03", name: "Eng. Sarah Jenkins", role: "Flight Engineer", mission: "ARTEMIS-IV" }
+            {id: "ast-01", name: "Cmdr. Elena Vance", role: "Commander", mission: "ARTEMIS-IV"},
+            {id: "ast-02", name: "Dr. Marcus Thorne", role: "Medical Specialist", mission: "ARTEMIS-IV"},
+            {id: "ast-03", name: "Eng. Sarah Jenkins", role: "Flight Engineer", mission: "ARTEMIS-IV"}
         ];
     }
 
     evaluateAstronautStatus(astId) {
-        if (window.apiService?.isApiMode) return { status: "GRAY", label: "Statusul clinic nu este calculat de backend", badgeClass: "badge-gray", activeAlerts: [] };
+        if (window.apiService?.isApiMode) return {
+            status: "GRAY",
+            label: "Statusul clinic nu este calculat de backend",
+            badgeClass: "badge-gray",
+            activeAlerts: []
+        };
         // Reguli de Clasificare Medicală: RED, YELLOW, GREEN, GRAY
         const alerts = JSON.parse(localStorage.getItem(`astra_smart_alerts_${astId}`)) || [];
         const activeAlerts = alerts.filter(a => a.status !== "RESOLVED");
@@ -55,18 +76,18 @@ class MedicalOperationsCenter {
 
         const vitals = DEMO_DATA.vitals?.[astId];
         if (!vitals) {
-            return { status: "GRAY", label: "Insufficient Data", badgeClass: "badge-gray", activeAlerts };
+            return {status: "GRAY", label: "Insufficient Data", badgeClass: "badge-gray", activeAlerts};
         }
 
         if (hasCritical || vitals.boneDensity?.status === "critical") {
-            return { status: "RED", label: "Urgent Attention", badgeClass: "badge-red", activeAlerts };
+            return {status: "RED", label: "Urgent Attention", badgeClass: "badge-red", activeAlerts};
         }
 
         if (hasMedium || vitals.heartRate?.status === "warning" || vitals.bloodPressure?.status === "warning") {
-            return { status: "YELLOW", label: "Monitoring Required", badgeClass: "badge-yellow", activeAlerts };
+            return {status: "YELLOW", label: "Monitoring Required", badgeClass: "badge-yellow", activeAlerts};
         }
 
-        return { status: "GREEN", label: "Stable / Nominal", badgeClass: "badge-green", activeAlerts };
+        return {status: "GREEN", label: "Stable / Nominal", badgeClass: "badge-green", activeAlerts};
     }
 
     renderAll() {
@@ -107,12 +128,12 @@ class MedicalOperationsCenter {
 
         let crew = this.getCrewMembers().map(ast => {
             const evalRes = this.evaluateAstronautStatus(ast.id);
-            return { ...ast, classification: evalRes };
+            return {...ast, classification: evalRes};
         });
 
         // Sortează implicit: RED primul
         crew.sort((a, b) => {
-            const priority = { "RED": 1, "YELLOW": 2, "GREEN": 3, "GRAY": 4 };
+            const priority = {"RED": 1, "YELLOW": 2, "GREEN": 3, "GRAY": 4};
             return priority[a.classification.status] - priority[b.classification.status];
         });
 
@@ -151,14 +172,19 @@ class MedicalOperationsCenter {
     renderAlertsFeed() {
         const container = document.getElementById("medicalAlertsFeed");
         if (!container) return;
-        if (window.apiService?.isApiMode) { container.textContent = "Alertele nu sunt disponibile prin API."; return; }
+        if (window.apiService?.isApiMode) {
+            container.textContent = this.apiError
+                ? `Alertele nu sunt disponibile prin API. ${this.apiError}`
+                : "No data available — endpointul de alerte nu este conectat în frontend.";
+            return;
+        }
 
         let allAlerts = [];
         const crew = this.getCrewMembers();
         crew.forEach(ast => {
             const alerts = JSON.parse(localStorage.getItem(`astra_smart_alerts_${ast.id}`)) || [];
             alerts.forEach(alt => {
-                allAlerts.push({ ...alt, astronautName: ast.name, astronautId: ast.id });
+                allAlerts.push({...alt, astronautName: ast.name, astronautId: ast.id});
             });
         });
 
@@ -290,10 +316,20 @@ class MedicalOperationsCenter {
 
     renderAnalyticsCharts() {
         if (typeof Chart === "undefined") {
-            ["classificationChart", "alertsAnalyticsChart"].forEach((id) => { const canvas = document.getElementById(id); if (canvas) canvas.parentElement.textContent = "Grafic indisponibil offline."; });
+            ["classificationChart", "alertsAnalyticsChart"].forEach((id) => {
+                const canvas = document.getElementById(id);
+                if (canvas) canvas.parentElement.textContent = "Grafic indisponibil offline.";
+            });
             return;
         }
         // Grafic Distribuție Clasificare
+        const classificationCanvas = document.getElementById("classificationChart");
+        if (window.apiService?.isApiMode && !this.getCrewMembers().length && classificationCanvas) {
+            const message = document.createElement("p");
+            message.className = "no-data-message";
+            message.textContent = "No data available — rosterul nu a returnat membri.";
+            classificationCanvas.replaceWith(message);
+        }
         const ctx1 = document.getElementById("classificationChart")?.getContext("2d");
         if (ctx1) {
             if (window.myClassChart) window.myClassChart.destroy();
@@ -306,7 +342,11 @@ class MedicalOperationsCenter {
                         backgroundColor: ["#10b981", "#f59e0b", "#ef4444", "#8892b0"]
                     }]
                 },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#e2e8f0', font: { size: 10 } } } } }
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {legend: {position: 'bottom', labels: {color: '#e2e8f0', font: {size: 10}}}}
+                }
             });
         }
 
@@ -314,27 +354,49 @@ class MedicalOperationsCenter {
         const ctx2 = document.getElementById("alertsAnalyticsChart")?.getContext("2d");
         if (ctx2) {
             if (window.myAlertsChart) window.myAlertsChart.destroy();
+            if (window.apiService?.isApiMode) {
+                const canvas = document.getElementById("alertsAnalyticsChart");
+                const message = document.createElement("p");
+                message.className = "no-data-message";
+                message.textContent = "No data available — alertele nu sunt expuse prin API.";
+                canvas.replaceWith(message);
+                return;
+            }
             window.myAlertsChart = new Chart(ctx2, {
                 type: "bar",
                 data: {
                     labels: ["Critical", "High", "Medium", "Low", "Info"],
                     datasets: [{
                         label: "Alerte Misiune",
-                        data: window.apiService?.isApiMode ? [0, 0, 0, 0, 0] : [1, 2, 1, 0, 1],
+                        data: [1, 2, 1, 0, 1],
                         backgroundColor: "#00f0ff"
                     }]
                 },
-                options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: "#8892b0" }, grid: { color: "#233554" } }, y: { ticks: { color: "#8892b0" }, grid: { color: "#233554" } } }, plugins: { legend: { display: false } } }
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {ticks: {color: "#8892b0"}, grid: {color: "#233554"}},
+                        y: {ticks: {color: "#8892b0"}, grid: {color: "#233554"}}
+                    },
+                    plugins: {legend: {display: false}}
+                }
             });
         }
     }
 
     summarizeMetrics(metrics) {
         const latest = {};
-        metrics.forEach(metric => { if (!latest[metric.metricType]) latest[metric.metricType] = metric; });
-        const value = type => latest[type] ? { value: latest[type].value, unit: latest[type].unit } : null;
+        metrics.forEach(metric => {
+            if (!latest[metric.metricType]) latest[metric.metricType] = metric;
+        });
+        const value = type => latest[type] ? {value: latest[type].value, unit: latest[type].unit} : null;
         const systolic = latest.BLOOD_PRESSURE_SYSTOLIC?.value, diastolic = latest.BLOOD_PRESSURE_DIASTOLIC?.value;
-        return { heartRate: value("HEART_RATE"), spo2: value("SPO2"), bloodPressure: systolic != null && diastolic != null ? { value: `${systolic}/${diastolic}` } : null };
+        return {
+            heartRate: value("HEART_RATE"),
+            spo2: value("SPO2"),
+            bloodPressure: systolic != null && diastolic != null ? {value: `${systolic}/${diastolic}`} : null
+        };
     }
 }
 

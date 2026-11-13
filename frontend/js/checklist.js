@@ -46,16 +46,67 @@ class ChecklistManager {
         const todayStr = new Date().toISOString().substring(0, 10);
         const stored = localStorage.getItem(`${this.storageKey}_${this.currentAstronautId}_${todayStr}`);
         if (stored) {
-            try { return JSON.parse(stored); } catch (e) { /* fallback */ }
+            try {
+                return JSON.parse(stored);
+            } catch (e) { /* fallback */
+            }
         }
 
         const defaultTasks = [
-            { id: "t-1", title: "Măsurare Tensiune & Puls (Medical Measurements)", category: "Medical", status: false, completedAt: null, source: "Guided Procedures", isCustom: false },
-            { id: "t-2", title: "Check-in Emoțional & Stare Mentală", category: "Mental Wellbeing", status: false, completedAt: null, source: "Self-Assessment", isCustom: false },
-            { id: "t-3", title: "Hidratare & Verificare Obiectiv Apă (2.5L)", category: "Nutrition", status: false, completedAt: null, source: "Nutrition Log", isCustom: false },
-            { id: "t-4", title: "Antrenament Fizic Rezistență (ARED)", category: "Physical Activity", status: false, completedAt: null, source: "Exercise Module", isCustom: false },
-            { id: "t-5", title: "Verificare Durată & Calitate Somn Anterior", category: "Sleep & Recovery", status: true, completedAt: "06:30 UTC", source: "Sleep Module", isCustom: false },
-            { id: "t-6", title: "Verificare Alerte Active de Mediu / Sistem", category: "Active Alerts", status: false, completedAt: null, source: "Environment Monitor", isCustom: false }
+            {
+                id: "t-1",
+                title: "Măsurare Tensiune & Puls (Medical Measurements)",
+                category: "Medical",
+                status: false,
+                completedAt: null,
+                source: "Guided Procedures",
+                isCustom: false
+            },
+            {
+                id: "t-2",
+                title: "Check-in Emoțional & Stare Mentală",
+                category: "Mental Wellbeing",
+                status: false,
+                completedAt: null,
+                source: "Self-Assessment",
+                isCustom: false
+            },
+            {
+                id: "t-3",
+                title: "Hidratare & Verificare Obiectiv Apă (2.5L)",
+                category: "Nutrition",
+                status: false,
+                completedAt: null,
+                source: "Nutrition Log",
+                isCustom: false
+            },
+            {
+                id: "t-4",
+                title: "Antrenament Fizic Rezistență (ARED)",
+                category: "Physical Activity",
+                status: false,
+                completedAt: null,
+                source: "Exercise Module",
+                isCustom: false
+            },
+            {
+                id: "t-5",
+                title: "Verificare Durată & Calitate Somn Anterior",
+                category: "Sleep & Recovery",
+                status: true,
+                completedAt: "06:30 UTC",
+                source: "Sleep Module",
+                isCustom: false
+            },
+            {
+                id: "t-6",
+                title: "Verificare Alerte Active de Mediu / Sistem",
+                category: "Active Alerts",
+                status: false,
+                completedAt: null,
+                source: "Environment Monitor",
+                isCustom: false
+            }
         ];
 
         localStorage.setItem(`${this.storageKey}_${this.currentAstronautId}_${todayStr}`, JSON.stringify(defaultTasks));

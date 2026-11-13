@@ -41,7 +41,10 @@ class HealthInsightsManager {
         const summary = document.getElementById("trendSummaryText");
         if (summary) summary.textContent = "Seria afișată este demonstrativă; nu există istoric de măsurători conectat.";
         const path = document.getElementById("scoreCirclePath");
-        if (path) { path.setAttribute("stroke-dasharray", "0, 100"); path.setAttribute("stroke", "#8892b0"); }
+        if (path) {
+            path.setAttribute("stroke-dasharray", "0, 100");
+            path.setAttribute("stroke", "#8892b0");
+        }
 
         const risksContainer = document.getElementById("riskCardsGrid");
         if (risksContainer) risksContainer.textContent = "Nu se generează clasificări clinice: sursele și modelul nu sunt validate.";
@@ -65,14 +68,28 @@ class HealthInsightsManager {
         const labels = this.selectedTimeRange === 90 ? ["Lună 1", "Lună 2", "Lună 3"] : this.selectedTimeRange === 30 ? ["Săpt. 1", "Săpt. 2", "Săpt. 3", "Săpt. 4"] : ["Z-6", "Z-5", "Z-4", "Z-3", "Z-2", "Z-1", "Azi"];
         this.trendsChartInstance = new Chart(canvas, {
             type: "line",
-            data: { labels, datasets: [
-                { label: "Masă osoasă (%) · demo", data: indices.map((i) => this.demoSeries[0][i]), borderColor: "#f59e0b", tension: .3 },
-                { label: "Ritm cardiac (bpm) · demo", data: indices.map((i) => this.demoSeries[1][i]), borderColor: "#00f0ff", tension: .3 }
-            ] },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: "#e2e8f0" } } }, scales: {
-                x: { ticks: { color: "#8892b0" }, grid: { color: "#233554" } },
-                y: { ticks: { color: "#8892b0" }, grid: { color: "#233554" } }
-            } }
+            data: {
+                labels, datasets: [
+                    {
+                        label: "Masă osoasă (%) · demo",
+                        data: indices.map((i) => this.demoSeries[0][i]),
+                        borderColor: "#f59e0b",
+                        tension: .3
+                    },
+                    {
+                        label: "Ritm cardiac (bpm) · demo",
+                        data: indices.map((i) => this.demoSeries[1][i]),
+                        borderColor: "#00f0ff",
+                        tension: .3
+                    }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false, plugins: {legend: {labels: {color: "#e2e8f0"}}}, scales: {
+                    x: {ticks: {color: "#8892b0"}, grid: {color: "#233554"}},
+                    y: {ticks: {color: "#8892b0"}, grid: {color: "#233554"}}
+                }
+            }
         });
         const summary = document.getElementById("trendSummaryText");
         if (summary) summary.textContent = "Valorile sunt eșantioane demonstrative, nu măsurători sau tendințe clinice.";
@@ -84,4 +101,6 @@ class HealthInsightsManager {
     }
 }
 
-document.addEventListener("DOMContentLoaded", () => { window.healthInsightsManager = new HealthInsightsManager(); });
+document.addEventListener("DOMContentLoaded", () => {
+    window.healthInsightsManager = new HealthInsightsManager();
+});

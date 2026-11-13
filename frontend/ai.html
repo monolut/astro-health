@@ -18,7 +18,7 @@
         <li><a href="assessment.html">📝 Self-Assessment</a></li>
         <li><a href="sleep.html">🌙 Sleep & Recovery</a></li>
         <li><a href="exercise.html">💪 Exercise & Countermeasures</a></li>
-        <li><a href="environment.html">🌍 Environment Monitoring</a></li>
+
         <li><a href="procedures.html">🩺 Guided Procedures</a></li>
         <li><a href="checklist.html">✅ Daily Checklist</a></li>
         <li><a href="records.html">📋 Medical Records</a></li>
@@ -39,20 +39,29 @@
     </header>
 
     <div class="dashboard-container">
-        <div class="disclaimer-banner">⚠️ MAITRI este un demo cu răspunsuri prestabilite; nu analizează date clinice și nu oferă diagnostic sau recomandări medicale.</div>
+        <div class="disclaimer-banner">⚠️ MAITRI este un demo cu răspunsuri prestabilite; nu analizează date clinice și
+            nu oferă diagnostic sau recomandări medicale.
+        </div>
 
         <div class="panel-box" style="flex-grow: 1; min-height: 450px; display: flex; flex-direction: column;">
             <div class="panel-title">Sesiune de Chat MAITRI (Asistent de Bord)</div>
 
-            <div id="chatContainer" style="flex-grow: 1; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 6px; padding: 15px; overflow-y: auto; max-height: 380px; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; margin-bottom: 15px;">
+            <div id="chatContainer"
+                 style="flex-grow: 1; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 6px; padding: 15px; overflow-y: auto; max-height: 380px; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; margin-bottom: 15px;">
                 <div style="color: var(--accent-cyan); background: rgba(0,240,255,0.05); padding: 10px; border-radius: 6px; border: 1px solid var(--border-color);">
-                    MAITRI: Salut! Sunt asistentul tău virtual de misiune. Întreabă-mă despre starea ta, telemetrie sau alertele active din sistem.
+                    MAITRI: Salut! Sunt asistentul tău virtual de misiune. Întreabă-mă despre starea ta, telemetrie sau
+                    alertele active din sistem.
                 </div>
             </div>
 
             <div style="display: flex; gap: 10px;">
-                <input type="text" id="chatInput" placeholder="Scrie un mesaj către MAITRI (ex: 'Care sunt alertele mele active?')..." style="flex-grow: 1; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); padding: 10px; border-radius: 6px; outline: none;">
-                <button id="sendChatBtn" style="background: var(--accent-cyan); color: var(--bg-primary); border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer;">Trimite</button>
+                <input type="text" id="chatInput"
+                       placeholder="Scrie un mesaj către MAITRI (ex: 'Care sunt alertele mele active?')..."
+                       style="flex-grow: 1; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); padding: 10px; border-radius: 6px; outline: none;">
+                <button id="sendChatBtn"
+                        style="background: var(--accent-cyan); color: var(--bg-primary); border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer;">
+                    Trimite
+                </button>
             </div>
         </div>
     </div>
@@ -77,7 +86,8 @@
             if (stored) {
                 try {
                     activeAlerts = JSON.parse(stored).filter(a => a.status !== "RESOLVED");
-                } catch(e) {}
+                } catch (e) {
+                }
             }
 
             const query = userQuery.toLowerCase();

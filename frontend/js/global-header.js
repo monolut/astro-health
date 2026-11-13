@@ -9,20 +9,48 @@ class GlobalHeader {
     }
 
     ensureDemoUsers() {
-        if (!localStorage.getItem('astra_demo_users') && typeof DEMO_DATA !== 'undefined' && DEMO_DATA.astronauts) {
-            const defaultUsers = DEMO_DATA.astronauts.map((ast, idx) => ({
-                id: ast.id,
+        let users = [];
+        try {
+            users = JSON.parse(localStorage.getItem('astra_demo_users') || '[]');
+        } catch (e) {
+        }
+
+        if (users.length === 0) {
+            const astronauts = (typeof DEMO_DATA !== 'undefined' && DEMO_DATA.astronauts) ? DEMO_DATA.astronauts : [
+                {id: 'ast-01', name: 'Stive', role: 'Astronaut', email: 'stive@astra.space', avatar: '👨‍🚀'},
+                {
+                    id: 'ast-02',
+                    name: 'Dr. Elena Vancea',
+                    role: 'MEDICAL_OFFICER',
+                    email: 'elena@astra.space',
+                    avatar: '👩‍⚕️'
+                },
+                {
+                    id: 'ast-03',
+                    name: 'Commander Alex',
+                    role: 'MISSION_COMMANDER',
+                    email: 'alex@astra.space',
+                    avatar: '👨‍✈️'
+                }
+            ];
+
+            users = astronauts.map((ast, idx) => ({
+                id: ast.id || `ast-0${idx + 1}`,
                 email: ast.email || `${ast.name.toLowerCase().replace(/\s+/g, '')}@astra.space`,
-                fullName: ast.name,
-                role: idx === 0 ? 'MEDICAL_OFFICER' : 'Astronaut',
+                fullName: ast.name || ast.fullName,
+                role: ast.role || (idx === 0 ? 'MEDICAL_OFFICER' : (idx === 1 ? 'MEDICAL_OFFICER' : 'Astronaut')),
                 avatar: ast.avatar || '👨‍🚀'
             }));
-            localStorage.setItem('astra_demo_users', JSON.stringify(defaultUsers));
+            localStorage.setItem('astra_demo_users', JSON.stringify(users));
+        }
+
+        if (!window.apiService?.isApiMode && !localStorage.getItem('astra_current_user') && users.length > 0) {
+            localStorage.setItem('astra_current_user', JSON.stringify(users[0]));
         }
     }
 
     render() {
-        const currentUser = window.authService ? window.authService.getCurrentUser() : null;
+        const currentUser = window.authService ? window.authService.getCurrentUser() : JSON.parse(localStorage.getItem('astra_current_user') || 'null');
 
         return `
             <header class="astra-global-header">
@@ -42,15 +70,17 @@ class GlobalHeader {
                     ${currentUser ? this.renderUserPill(currentUser) : this.renderAuthButtons()}
                 </div>
             </header>
-            ${this.renderSwitchModal()}
         `;
     }
 
     renderUserPill(currentUser) {
         let roleDisplay = currentUser.role || 'Astronaut';
-        if (roleDisplay === 'MEDICAL_OFFICER') roleDisplay = 'Medical Staff';
+        if (roleDisplay === 'DOCTOR' || roleDisplay === 'MEDICAL_OFFICER') roleDisplay = 'Medical Staff';
         else if (roleDisplay === 'MISSION_COMMANDER') roleDisplay = 'Commander';
         else if (roleDisplay === 'ADMINISTRATOR') roleDisplay = 'Administrator';
+        const demoControls = window.apiService?.isApiMode ? '' : `
+                <button class="dropdown-item" id="openSwitchModalBtn" style="color: var(--accent-cyan); width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 8px 12px;">🔄 Switch Account</button>
+                <div class="dropdown-divider" style="height: 1px; background: var(--border-color); margin: 4px 0;"></div>`;
 
         return `
             <div class="user-profile-pill" id="profilePillToggle">
@@ -64,12 +94,9 @@ class GlobalHeader {
                 <span class="dropdown-arrow">▼</span>
             </div>
             <div class="profile-dropdown-menu" id="profileDropdownMenu">
-                <button class="dropdown-item" id="openSwitchModalBtn" style="color: var(--accent-cyan);">
-                    🔄 Switch Account
-                </button>
-                <div class="dropdown-divider"></div>
-                <a href="settings.html" class="dropdown-item">⚙️ Settings</a>
-                <button class="dropdown-item logout-item" id="headerLogoutBtn">🚪 Log out</button>
+                ${demoControls}
+                <a href="settings.html" class="dropdown-item" style="display: block; padding: 8px 12px; color: var(--text-main); text-decoration: none;">⚙️ Settings</a>
+                <button class="dropdown-item logout-item" id="headerLogoutBtn" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 8px 12px; color: #ef4444;">🚪 Log out</button>
             </div>
         `;
     }
@@ -82,38 +109,40 @@ class GlobalHeader {
     }
 
     renderSwitchModal() {
+        if (window.apiService?.isApiMode) return "";
         let users = [];
         try {
             users = JSON.parse(localStorage.getItem('astra_demo_users') || '[]');
-        } catch(e) {}
+        } catch (e) {
+        }
 
-        const currentUser = window.authService ? window.authService.getCurrentUser() : null;
+        const currentUser = window.authService ? window.authService.getCurrentUser() : JSON.parse(localStorage.getItem('astra_current_user') || 'null');
 
         let userCardsHTML = users.map(u => {
             const isCurrent = currentUser && (currentUser.email === u.email || currentUser.id === u.id);
             return `
-                <div class="switch-account-card ${isCurrent ? 'current-active-card' : ''}">
+                <div class="switch-account-card ${isCurrent ? 'current-active-card' : ''}" style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-primary); border: 1px solid ${isCurrent ? 'var(--accent-cyan)' : 'var(--border-color)'}; padding: 10px 14px; border-radius: 8px; margin-bottom: 8px;">
                     <div style="display: flex; align-items: center; gap: 12px; cursor: pointer; flex-grow: 1;" class="select-account-trigger" data-email="${u.email || u.id}">
-                        <div style="font-size: 1.5rem; background: rgba(0,240,255,0.1); padding: 8px; border-radius: 50%;">${u.avatar || '👨‍🚀'}</div>
+                        <div style="font-size: 1.5rem; background: rgba(0,240,255,0.1); padding: 6px; border-radius: 50%;">${u.avatar || '👨‍🚀'}</div>
                         <div>
                             <div style="font-weight: 600; color: var(--text-main);">${u.fullName || u.name}</div>
                             <div style="font-size: 0.75rem; color: var(--text-muted); font-family: monospace;">${u.email} (${u.role || 'Astronaut'})</div>
                         </div>
                     </div>
-                    ${!isCurrent ? `<button class="btn-delete-account" data-email="${u.email || u.id}" title="Șterge contul">🗑️</button>` : `<span style="font-size: 0.7rem; color: var(--accent-cyan); font-family: monospace; background: rgba(0,240,255,0.1); padding: 4px 8px; border-radius: 4px;">ACTIV</span>`}
+                    ${!isCurrent ? `<button class="btn-delete-account" data-email="${u.email || u.id}" title="Șterge contul" style="background: none; border: none; cursor: pointer; font-size: 1rem;">🗑️</button>` : `<span style="font-size: 0.7rem; color: var(--accent-cyan); font-family: monospace; background: rgba(0,240,255,0.1); padding: 4px 8px; border-radius: 4px;">ACTIV</span>`}
                 </div>
             `;
         }).join('');
 
         return `
-            <div id="switchAccountModal" class="astra-modal-overlay" style="display: none;">
-                <div class="astra-modal-content">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                        <h3 style="margin: 0; color: var(--text-main); font-size: 1.2rem;">🔄 Comută sau Gestionează Conturile</h3>
+            <div id="switchAccountModal" class="astra-modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.7); z-index: 9999; align-items: center; justify-content: center;">
+                <div class="astra-modal-content" style="background: var(--bg-card, #111a2e); border: 1px solid var(--border-color, #233554); border-radius: 12px; padding: 24px; width: 420px; max-width: 90%; box-shadow: 0 20px 40px rgba(0,0,0,0.6);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <h3 style="margin: 0; color: var(--text-main); font-size: 1.1rem;">🔄 Comută sau Gestionează Conturile</h3>
                         <button id="closeSwitchModalBtn" style="background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer;">✕</button>
                     </div>
                     
-                    <div style="max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+                    <div style="max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin-bottom: 20px;">
                         ${userCardsHTML}
                     </div>
 
@@ -140,15 +169,21 @@ class GlobalHeader {
         let existingModal = document.getElementById('switchAccountModal');
         if (existingModal) existingModal.remove();
 
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = this.render() + this.renderSwitchModal();
+
+        const newHeader = tempDiv.querySelector('.astra-global-header');
+        const newModal = tempDiv.querySelector('#switchAccountModal');
+
         if (existingHeader) {
-            existingHeader.outerHTML = this.render();
+            existingHeader.replaceWith(newHeader);
         } else {
             const mainEl = document.querySelector('main') || document.body;
-            const tempDiv = document.createElement('div');
-            tempDiv.innerHTML = this.render();
-            mainEl.insertBefore(tempDiv.firstElementChild, mainEl.firstChild);
-            // Inserează și modalul la sfârșitul body-ului
-            document.body.insertAdjacentHTML('beforeend', this.renderSwitchModal().match(/<div id="switchAccountModal"[^>]*>[\s\S]*<\/div>\s*<\/div>/)[0]);
+            mainEl.insertBefore(newHeader, mainEl.firstChild);
+        }
+
+        if (newModal) {
+            document.body.appendChild(newModal);
         }
     }
 
@@ -168,16 +203,19 @@ class GlobalHeader {
             }
         });
 
-        // Deschidere / Închidere Modal Switch
+        // Deschidere / Închidere Modal Switch folosind .closest() pentru a prinde și click-urile pe text/iconițe
         document.addEventListener('click', (e) => {
             const modal = document.getElementById('switchAccountModal');
             if (!modal) return;
 
-            if (e.target && e.target.id === 'openSwitchModalBtn') {
+            const openBtn = e.target.closest('#openSwitchModalBtn');
+            const closeBtn = e.target.closest('#closeSwitchModalBtn');
+
+            if (openBtn) {
                 document.getElementById('profileDropdownMenu')?.classList.remove('show');
                 modal.style.display = 'flex';
             }
-            if (e.target && (e.target.id === 'closeSwitchModalBtn' || e.target === modal)) {
+            if (closeBtn || e.target === modal) {
                 modal.style.display = 'none';
             }
         });
@@ -185,16 +223,18 @@ class GlobalHeader {
         // Selectare cont existent din modal
         document.addEventListener('click', (e) => {
             const trigger = e.target.closest('.select-account-trigger');
-            if (trigger) {
+            if (trigger && !window.apiService?.isApiMode) {
                 const targetEmail = trigger.getAttribute('data-email');
                 let users = [];
                 try {
                     users = JSON.parse(localStorage.getItem('astra_demo_users') || '[]');
-                } catch(err) {}
+                } catch (err) {
+                }
 
                 const selectedUser = users.find(u => u.email === targetEmail || u.id === targetEmail);
                 if (selectedUser) {
-                    localStorage.setItem('astra_current_user', JSON.stringify(selectedUser));
+                    if (window.authService?.switchUser) window.authService.switchUser(selectedUser.id);
+                    else localStorage.setItem('astra_current_user', JSON.stringify(selectedUser));
                     window.dispatchEvent(new Event('storage'));
                     window.location.reload();
                 }
@@ -204,22 +244,24 @@ class GlobalHeader {
         // Ștergere cont din listă
         document.addEventListener('click', (e) => {
             const deleteBtn = e.target.closest('.btn-delete-account');
-            if (deleteBtn) {
+            if (deleteBtn && !window.apiService?.isApiMode) {
                 const targetEmail = deleteBtn.getAttribute('data-email');
                 let users = [];
                 try {
                     users = JSON.parse(localStorage.getItem('astra_demo_users') || '[]');
-                } catch(err) {}
+                } catch (err) {
+                }
 
                 users = users.filter(u => u.email !== targetEmail && u.id !== targetEmail);
                 localStorage.setItem('astra_demo_users', JSON.stringify(users));
-                this.mount(); // Reîmprospătează interfața modalului
+                this.mount();
             }
         });
 
         // Adăugare cont nou / Conectare rapidă
         document.addEventListener('click', (e) => {
-            if (e.target && e.target.id === 'quickAddAccountBtn') {
+            const addBtn = e.target.closest('#quickAddAccountBtn');
+            if (addBtn && !window.apiService?.isApiMode) {
                 const emailInput = document.getElementById('quickAddEmail');
                 const email = emailInput ? emailInput.value.trim() : '';
                 if (!email) return;
@@ -227,7 +269,8 @@ class GlobalHeader {
                 let users = [];
                 try {
                     users = JSON.parse(localStorage.getItem('astra_demo_users') || '[]');
-                } catch(err) {}
+                } catch (err) {
+                }
 
                 let existing = users.find(u => u.email === email);
                 if (!existing) {
@@ -242,7 +285,8 @@ class GlobalHeader {
                     localStorage.setItem('astra_demo_users', JSON.stringify(users));
                 }
 
-                localStorage.setItem('astra_current_user', JSON.stringify(existing));
+                if (window.authService?.switchUser) window.authService.switchUser(existing.id);
+                else localStorage.setItem('astra_current_user', JSON.stringify(existing));
                 window.dispatchEvent(new Event('storage'));
                 window.location.reload();
             }
@@ -250,9 +294,10 @@ class GlobalHeader {
 
         // Logout
         document.addEventListener('click', (e) => {
-            if (e.target && e.target.id === 'headerLogoutBtn') {
+            const logoutBtn = e.target.closest('#headerLogoutBtn');
+            if (logoutBtn) {
                 e.preventDefault();
-                if (window.authService) {
+                if (window.authService && typeof window.authService.logout === 'function') {
                     window.authService.logout();
                 } else {
                     localStorage.removeItem('astra_current_user');
