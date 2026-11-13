@@ -9,7 +9,7 @@ const ANATOMY_CONFIG = {
         title: 'HEAD & BRAIN – NEUROLOGICAL AND MENTAL HEALTH',
         shortTitle: 'Head & Brain',
         description: 'Monitorizarea funcției cognitive, a calității somnului, nivelului de stres și echilibrului neuro-psihologic.',
-        color: 0x8b68a8,      // Mov discret pentru craniu/creier
+        color: 0x8b68a8,
         emissive: 0x2a183b,
         interactive: true
     },
@@ -19,7 +19,7 @@ const ANATOMY_CONFIG = {
         title: 'HEART – CARDIOVASCULAR SYSTEM',
         shortTitle: 'Heart',
         description: 'Evaluarea activității cardiace, a presiunii arteriale și a adaptării hemodinamice.',
-        color: 0xc92a3e,      // Roșu anatomic
+        color: 0xc92a3e,
         emissive: 0x450912,
         interactive: true
     },
@@ -29,7 +29,7 @@ const ANATOMY_CONFIG = {
         title: 'LUNGS – RESPIRATORY SYSTEM',
         shortTitle: 'Lungs',
         description: 'Supravegherea schimbului gazos pulmonar și a saturației oxigenului în sânge (SpO2).',
-        color: 0xe37b8c,      // Roz-coral anatomic
+        color: 0xe37b8c,
         emissive: 0x471d24,
         interactive: true
     },
@@ -39,14 +39,14 @@ const ANATOMY_CONFIG = {
         title: 'SKELETAL SYSTEM – BONE HEALTH',
         shortTitle: 'Skeletal System',
         description: 'Monitorizarea densității minerale osoase (BMD) și a sistemului osos de la gât în jos.',
-        color: 0xebe6d8,      // Ivory / alb osos pentru restul corpului
+        color: 0xebe6d8,
         emissive: 0x1e293b,
         interactive: true
     },
     OTHER: {
         id: 'OTHER',
         shortTitle: 'Non-Interactive Structure',
-        color: 0x8a7e72,      // Gri/Bej pentru organele abdominale
+        color: 0x8a7e72,
         emissive: 0x1a1715,
         interactive: false
     }
@@ -136,6 +136,40 @@ class DigitalTwinManager {
             container.addEventListener('pointerdown', this.onPointerDown.bind(this));
         }
 
+        // --- Legarea butoanelor de cameră mutate sus ---
+        document.getElementById('cam-front')?.addEventListener('click', () => {
+            if (this.camera && this.controls) {
+                this.camera.position.set(0, 0, 4.8);
+                this.controls.target.set(0, 0, 0);
+                this.controls.update();
+            }
+        });
+
+        document.getElementById('cam-side')?.addEventListener('click', () => {
+            if (this.camera && this.controls) {
+                this.camera.position.set(4.8, 0, 0);
+                this.controls.target.set(0, 0, 0);
+                this.controls.update();
+            }
+        });
+
+        document.getElementById('cam-back')?.addEventListener('click', () => {
+            if (this.camera && this.controls) {
+                this.camera.position.set(0, 0, -4.8);
+                this.controls.target.set(0, 0, 0);
+                this.controls.update();
+            }
+        });
+
+        document.getElementById('cam-reset')?.addEventListener('click', () => {
+            if (this.camera && this.controls) {
+                this.camera.position.set(0, 0, 4.8);
+                this.controls.target.set(0, 0, 0);
+                this.controls.update();
+            }
+        });
+        // ---------------------------------------------
+
         window.addEventListener('keydown', (e) => {
             if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
             if (e.key === '1') this.selectSystem('HEAD_BRAIN');
@@ -185,7 +219,9 @@ class DigitalTwinManager {
                     this.modelBoundingBox.setFromObject(this.model);
                     const center = this.modelBoundingBox.getCenter(new THREE.Vector3());
                     const size = this.modelBoundingBox.getSize(new THREE.Vector3());
-                    const scale = 3.5 / Math.max(size.x, size.y, size.z);
+
+                    // Modifică aici de la 3.5 la 2.6 (sau 2.7) ca să fie mai mic și aerisit
+                    const scale = 2.6 / Math.max(size.x, size.y, size.z);
 
                     this.model.scale.setScalar(scale);
                     this.model.position.sub(center.multiplyScalar(scale));
@@ -193,7 +229,6 @@ class DigitalTwinManager {
 
                     this.modelBoundingBox.setFromObject(this.model);
 
-                    // Scanare a mesh-urilor pentru a le separa perfect
                     this.model.traverse((child) => {
                         if (child.isMesh) {
                             const category = this.classifyMeshByCoordinates(child, this.modelBoundingBox);
@@ -227,17 +262,14 @@ class DigitalTwinManager {
         this.animate();
     }
 
-    // Funcția care separă corect CAPUL de RESTUL SCHELETULUI
     classifyMeshByCoordinates(mesh, modelBox) {
         let name = (mesh.name || '').toLowerCase();
 
-        // 1. Recunoaștere sigură după nume (Dacă au)
         if (name.includes('brain') || name.includes('skull') || name.includes('head') || name.includes('cranium')) return 'HEAD_BRAIN';
         if (name.includes('heart') || name.includes('cardio') || name.includes('cor')) return 'HEART';
         if (name.includes('lung') || name.includes('pulmo')) return 'LUNGS';
         if (name.includes('liver') || name.includes('intestin') || name.includes('stomach') || name.includes('gut')) return 'OTHER';
 
-        // 2. Scanare Spațială pentru ce rămâne
         const box = new THREE.Box3().setFromObject(mesh);
         const center = box.getCenter(new THREE.Vector3());
         const size = box.getSize(new THREE.Vector3());
@@ -251,22 +283,18 @@ class DigitalTwinManager {
         const relSizeY = size.y / height;
         const relSizeZ = size.z / depth;
 
-        // A. Scheletul uriaș unit (dacă modelul tău are membrele și coloana într-o singură bucată)
         if (relSizeY > 0.60) return 'SKELETAL';
 
-        // B. Capul și Craniul -> AICI ESTE SECRETUL! Am redus limita la 70% ca să cuprindă tot capul.
         if (relY > 0.70) {
             return 'HEAD_BRAIN';
         }
 
-        // C. Zona Toracelui (58% - 70%) - Inimă și Plămâni
         if (relY > 0.58 && relY <= 0.70) {
             if (relSizeX < 0.22 && relSizeY < 0.18) return 'HEART';
             if (relSizeX < 0.45 && relSizeY < 0.35 && relSizeZ > 0.08) return 'LUNGS';
-            return 'SKELETAL'; // Restul sunt coastele/pieptul
+            return 'SKELETAL';
         }
 
-        // D. Zona Abdominală - Separă intestinele de oase
         if (relY > 0.25 && relY <= 0.58) {
             const aspectXY = size.y / size.x;
             const aspectXZ = size.z / size.x;
@@ -274,13 +302,12 @@ class DigitalTwinManager {
             if (aspectXY > 0.4 && aspectXY < 2.2 && aspectXZ > 0.4) {
                 const relCenterX = (center.x - modelBox.getCenter(new THREE.Vector3()).x) / width;
                 if (Math.abs(relCenterX) < 0.15) {
-                    return 'OTHER'; // Masa abdominală inactivă
+                    return 'OTHER';
                 }
             }
-            return 'SKELETAL'; // Bazin, coloană, etc.
+            return 'SKELETAL';
         }
 
-        // E. Membre inferioare / Mâini
         return 'SKELETAL';
     }
 
@@ -341,18 +368,14 @@ class DigitalTwinManager {
         const intersects = this.raycaster.intersectObject(this.model, true);
         if (intersects.length === 0) return null;
 
-        // Capul, inima și plămânii au prioritate totală!
         const organPriority = ['HEAD_BRAIN', 'HEART', 'LUNGS'];
         for (let i = 0; i < Math.min(intersects.length, 3); i++) {
             const sys = intersects[i].object.userData?.systemId;
             if (organPriority.includes(sys)) return sys;
         }
 
-        // Blochează complet click-ul pe organele abdominale
         const firstHit = intersects[0].object.userData?.systemId;
         if (firstHit === 'OTHER') return null;
-
-        // Selectează scheletul doar dacă atingi clar un os de jos
         if (firstHit === 'SKELETAL') return 'SKELETAL';
 
         return null;
@@ -418,18 +441,16 @@ class DigitalTwinManager {
         this.renderer.setSize(container.clientWidth, container.clientHeight);
     }
 
-    /* ================= INTEGRARE DATE MEDICALE ================= */
     getMedicalDatasets() {
         const ast = (typeof DEMO_DATA !== 'undefined' && DEMO_DATA.astronauts?.find(a => a.id === this.currentAstronautId)) || {};
         return {
             ast,
             lastUpdated: new Date().toLocaleString('ro-RO', { dateStyle: 'short', timeStyle: 'short' }),
-            activeAlerts: [],
             overallScore: 94,
-            head: { status: 'NORMAL', sleepDuration: 7.2, sleepQuality: 'Good', sleepDisruptions: 1, stressLevel: 'Moderate', emotionalState: 'Stable', mood: 'Calm', fatigueLevel: 'Low', recoveryScore: 92 },
+            head: { status: 'NORMAL', sleepDuration: 7.2, sleepQuality: 'Good', recoveryScore: 92, stressLevel: 'Moderate' },
             heart: { status: 'NORMAL', hr: 72, restingHr: 61, bp: '118/76', hrv: '45 ms' },
-            lungs: { status: 'NORMAL', spo2: 98, respRate: 15, habitatO2: '20.9%', co2Exposure: '0.38%', airQuality: 'Optimal' },
-            skeletal: { status: 'NORMAL', bmd: 94.2, bmdDate: '2026-11-05', boneMass: '3.12 kg', boneLoss: '-1.4%', calciumVitD: 'Optime', exerciseProgress: '85%' }
+            lungs: { status: 'NORMAL', spo2: 98, respRate: 15, co2Exposure: '0.38%', airQuality: 'Optimal' },
+            skeletal: { status: 'NORMAL', bmd: 94.2, boneLoss: '-1.4%', boneMass: '3.12 kg', exerciseProgress: '85%' }
         };
     }
 
@@ -443,47 +464,46 @@ class DigitalTwinManager {
 
         const d = this.getMedicalDatasets();
 
-        // Când nu e nimic selectat, afișăm rezumatul!
         if (!this.selectedSystem) {
             panel.innerHTML = `
-                <div class="dt-panel-header">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color);">
                     <div>
-                        <div class="dt-eyebrow">BODY SYSTEMS OVERVIEW</div>
-                        <h2 class="dt-panel-title">Stare Generală Astronaut</h2>
+                        <div style="font-size: 0.7rem; color: var(--accent-cyan); font-family: monospace; letter-spacing: 1px;">BODY SYSTEMS OVERVIEW</div>
+                        <h2 style="font-size: 1.1rem; color: var(--text-main); margin-top: 3px;">Stare Generală Astronaut</h2>
                     </div>
                     <span class="sim-tag">SIMULATED DATA</span>
                 </div>
 
-                <div class="overview-score-box">
+                <div style="display: flex; background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                     <div>
-                        <div style="font-size:0.75rem; color:var(--text-muted);">OVERALL HEALTH SCORE</div>
-                        <div style="font-size:2rem; font-weight:700; color:var(--accent-cyan); font-family:monospace;">${d.overallScore} / 100</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">OVERALL HEALTH SCORE</div>
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--accent-cyan); font-family: monospace;">${d.overallScore} / 100</div>
                     </div>
-                    <div style="text-align:right;">
-                        <div style="font-size:0.75rem; color:var(--text-muted);">ALERTE ACTIVE</div>
-                        <div style="font-size:1.3rem; font-weight:700; color:#10b981;">0</div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">ALERTE ACTIVE</div>
+                        <div style="font-size: 1.3rem; font-weight: 700; color: #10b981;">0</div>
                     </div>
                 </div>
 
-                <p style="font-size:0.8rem; color:var(--text-muted); margin: 10px 0;">
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 15px;">
                     Selectează o regiune interactivă pe modelul 3D (sau tastele <strong>1–4</strong>) pentru analiză detaliată:
                 </p>
 
-                <div class="system-selector-list">
-                    <button class="sys-quick-card" data-select-sys="HEAD_BRAIN">
-                        <div><strong>1. Head & Brain</strong><span>Somn: ${d.head.sleepDuration}h • Recuperare: ${d.head.recoveryScore}%</span></div>
+                <div class="system-selector-list" style="display: flex; flex-direction: column; gap: 10px;">
+                    <button class="sys-quick-card" data-select-sys="HEAD_BRAIN" style="display: flex; justify-content: space-between; align-items: center; background: #131d36; border: 1px solid #233554; border-radius: 8px; padding: 12px 14px; color: #e2e8f0; cursor: pointer; text-align: left;">
+                        <div><strong style="display: block; font-size: 0.9rem; color: #f8fafc;">1. Head & Brain</strong><span style="font-size: 0.75rem; color: #94a3b8;">Somn: ${d.head.sleepDuration}h • Recuperare: ${d.head.recoveryScore}%</span></div>
                         ${this.renderStatusBadge(d.head.status)}
                     </button>
-                    <button class="sys-quick-card" data-select-sys="HEART">
-                        <div><strong>2. Heart</strong><span>Puls: ${d.heart.hr} bpm • TA: ${d.heart.bp} mmHg</span></div>
+                    <button class="sys-quick-card" data-select-sys="HEART" style="display: flex; justify-content: space-between; align-items: center; background: #131d36; border: 1px solid #233554; border-radius: 8px; padding: 12px 14px; color: #e2e8f0; cursor: pointer; text-align: left;">
+                        <div><strong style="display: block; font-size: 0.9rem; color: #f8fafc;">2. Heart</strong><span style="font-size: 0.75rem; color: #94a3b8;">Puls: ${d.heart.hr} bpm • TA: ${d.heart.bp} mmHg</span></div>
                         ${this.renderStatusBadge(d.heart.status)}
                     </button>
-                    <button class="sys-quick-card" data-select-sys="LUNGS">
-                        <div><strong>3. Lungs</strong><span>SpO2: ${d.lungs.spo2}% • Resp: ${d.lungs.respRate} rpm</span></div>
+                    <button class="sys-quick-card" data-select-sys="LUNGS" style="display: flex; justify-content: space-between; align-items: center; background: #131d36; border: 1px solid #233554; border-radius: 8px; padding: 12px 14px; color: #e2e8f0; cursor: pointer; text-align: left;">
+                        <div><strong style="display: block; font-size: 0.9rem; color: #f8fafc;">3. Lungs</strong><span style="font-size: 0.75rem; color: #94a3b8;">SpO2: ${d.lungs.spo2}% • Resp: ${d.lungs.respRate} rpm</span></div>
                         ${this.renderStatusBadge(d.lungs.status)}
                     </button>
-                    <button class="sys-quick-card" data-select-sys="SKELETAL">
-                        <div><strong>4. Skeletal System</strong><span>BMD: ${d.skeletal.bmd}% • ${d.skeletal.boneLoss}</span></div>
+                    <button class="sys-quick-card" data-select-sys="SKELETAL" style="display: flex; justify-content: space-between; align-items: center; background: #131d36; border: 1px solid #233554; border-radius: 8px; padding: 12px 14px; color: #e2e8f0; cursor: pointer; text-align: left;">
+                        <div><strong style="display: block; font-size: 0.9rem; color: #f8fafc;">4. Skeletal System</strong><span style="font-size: 0.75rem; color: #94a3b8;">BMD: ${d.skeletal.bmd}% • ${d.skeletal.boneLoss}</span></div>
                         ${this.renderStatusBadge(d.skeletal.status)}
                     </button>
                 </div>
@@ -497,18 +517,17 @@ class DigitalTwinManager {
         const cfg = ANATOMY_CONFIG[this.selectedSystem];
         let bodyHTML = '';
 
-        // Panouri detaliate cu informații pentru fiecare selecție
         if (this.selectedSystem === 'HEAD_BRAIN') {
             bodyHTML = `
-                <div class="med-cards-grid">
-                    <div class="med-card"><span>Sleep Duration</span><strong>${d.head.sleepDuration} ore</strong></div>
-                    <div class="med-card"><span>Sleep Quality</span><strong>${d.head.sleepQuality}</strong></div>
-                    <div class="med-card"><span>Recovery Score</span><strong style="color:var(--accent-cyan);">${d.head.recoveryScore} / 100</strong></div>
-                    <div class="med-card"><span>Stress Level</span><strong>${d.head.stressLevel}</strong></div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                    <div style="background: #131d36; border: 1px solid #233554; padding: 10px; border-radius: 6px;"><span>Sleep Duration</span><strong style="display:block; font-family:monospace; font-size:1rem; margin-top:3px;">${d.head.sleepDuration} ore</strong></div>
+                    <div style="background: #131d36; border: 1px solid #233554; padding: 10px; border-radius: 6px;"><span>Sleep Quality</span><strong style="display:block; font-family:monospace; font-size:1rem; margin-top:3px;">${d.head.sleepQuality}</strong></div>
+                    <div style="background: #131d36; border: 1px solid #233554; padding: 10px; border-radius: 6px;"><span>Recovery Score</span><strong style="display:block; font-family:monospace; font-size:1rem; color:var(--accent-cyan); margin-top:3px;">${d.head.recoveryScore} / 100</strong></div>
+                    <div style="background: #131d36; border: 1px solid #233554; padding: 10px; border-radius: 6px;"><span>Stress Level</span><strong style="display:block; font-family:monospace; font-size:1rem; margin-top:3px;">${d.head.stressLevel}</strong></div>
                 </div>
-                <div class="rec-box">
-                    <div class="rec-title">Recomandări Neuro-Psihologice</div>
-                    <ul>
+                <div style="background: rgba(0,240,255,0.04); border: 1px solid #233554; padding: 12px; border-radius: 8px; font-size: 0.85rem;">
+                    <div style="font-weight:700; color:var(--accent-cyan); margin-bottom:6px;">Recomandări Neuro-Psihologice</div>
+                    <ul style="padding-left: 18px; color: #cbd5e1; line-height: 1.5;">
                         <li>Menținerea ferestrei fixe de somn (min. 7.5h).</li>
                         <li>Sesiune zilnică de relaxare ghidată de AI Companion.</li>
                     </ul>
@@ -516,60 +535,95 @@ class DigitalTwinManager {
             `;
         } else if (this.selectedSystem === 'HEART') {
             bodyHTML = `
-                <div class="med-cards-grid">
-                    <div class="med-card"><span>Heart Rate (BPM)</span><strong style="color:var(--accent-cyan);">${d.heart.hr} bpm</strong></div>
-                    <div class="med-card"><span>Resting Heart Rate</span><strong>${d.heart.restingHr} bpm</strong></div>
-                    <div class="med-card"><span>Blood Pressure</span><strong>${d.heart.bp} mmHg</strong></div>
-                    <div class="med-card"><span>HRV</span><strong>${d.heart.hrv}</strong></div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                    <div style="background: #131d36; border: 1px solid #233554; padding: 10px; border-radius: 6px;"><span>Heart Rate (BPM)</span><strong style="display:block; font-family:monospace; font-size:1rem; color:var(--accent-cyan); margin-top:3px;">${d.heart.hr} bpm</strong></div>
+                    <div style="background: #131d36; border: 1px solid #233554; padding: 10px; border-radius: 6px;"><span>Resting Heart Rate</span><strong style="display:block; font-family:monospace; font-size:1rem; margin-top:3px;">${d.heart.restingHr} bpm</strong></div>
+                    <div style="background: #131d36; border: 1px solid #233554; padding: 10px; border-radius: 6px;"><span>Blood Pressure</span><strong style="display:block; font-family:monospace; font-size:1rem; margin-top:3px;">${d.heart.bp} mmHg</strong></div>
+                    <div style="background: #131d36; border: 1px solid #233554; padding: 10px; border-radius: 6px;"><span>HRV</span><strong style="display:block; font-family:monospace; font-size:1rem; margin-top:3px;">${d.heart.hrv}</strong></div>
                 </div>
-                <div class="rec-box">
-                    <div class="rec-title">Recomandări Cardiovasculare</div>
-                    <ul><li>Monitorizarea ritmului cardiac înainte de antrenament.</li></ul>
+                <div style="background: rgba(0,240,255,0.04); border: 1px solid #233554; padding: 12px; border-radius: 8px; font-size: 0.85rem;">
+                    <div style="font-weight:700; color:var(--accent-cyan); margin-bottom:6px;">Recomandări Cardiovasculare</div>
+                    <ul style="padding-left: 18px; color: #cbd5e1; line-height: 1.5;">
+                        <li>Monitorizarea ritmului cardiac înainte de antrenament.</li>
+                    </ul>
                 </div>
             `;
         } else if (this.selectedSystem === 'LUNGS') {
             bodyHTML = `
-                <div class="med-cards-grid">
-                    <div class="med-card"><span>Blood Oxygen (SpO2)</span><strong style="color:#10b981;">${d.lungs.spo2} %</strong></div>
-                    <div class="med-card"><span>Respiratory Rate</span><strong>${d.lungs.respRate} rpm</strong></div>
-                    <div class="med-card"><span>CO2 Exposure</span><strong>${d.lungs.co2Exposure}</strong></div>
-                    <div class="med-card"><span>Habitat Air Quality</span><strong>${d.lungs.airQuality}</strong></div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                    <div style="background: #131d36; border: 1px solid #233554; padding: 10px; border-radius: 6px;"><span>Blood Oxygen (SpO2)</span><strong style="display:block; font-family:monospace; font-size:1rem; color:#10b981; margin-top:3px;">${d.lungs.spo2} %</strong></div>
+                    <div style="background: #131d36; border: 1px solid #233554; padding: 10px; border-radius: 6px;"><span>Respiratory Rate</span><strong style="display:block; font-family:monospace; font-size:1rem; margin-top:3px;">${d.lungs.respRate} rpm</strong></div>
+                    <div style="background: #131d36; border: 1px solid #233554; padding: 10px; border-radius: 6px;"><span>CO2 Exposure</span><strong style="display:block; font-family:monospace; font-size:1rem; margin-top:3px;">${d.lungs.co2Exposure}</strong></div>
+                    <div style="background: #131d36; border: 1px solid #233554; padding: 10px; border-radius: 6px;"><span>Habitat Air Quality</span><strong style="display:block; font-family:monospace; font-size:1rem; margin-top:3px;">${d.lungs.airQuality}</strong></div>
                 </div>
-                <div class="rec-box">
-                    <div class="rec-title">Recomandări Respiratorii</div>
-                    <ul><li>Filtrele de aer funcționează optim. Fără acțiune necesară.</li></ul>
+                <div style="background: rgba(0,240,255,0.04); border: 1px solid #233554; padding: 12px; border-radius: 8px; font-size: 0.85rem;">
+                    <div style="font-weight:700; color:var(--accent-cyan); margin-bottom:6px;">Recomandări Respiratorii</div>
+                    <ul style="padding-left: 18px; color: #cbd5e1; line-height: 1.5;">
+                        <li>Filtrele de aer funcționează optim. Fără acțiune necesară.</li>
+                    </ul>
                 </div>
             `;
         } else if (this.selectedSystem === 'SKELETAL') {
             bodyHTML = `
-                <div class="med-cards-grid">
-                    <div class="med-card"><span>Bone Mineral Density</span><strong style="color:var(--accent-yellow);">${d.skeletal.bmd} %</strong></div>
-                    <div class="med-card"><span>Bone Loss</span><strong>${d.skeletal.boneLoss}</strong></div>
-                    <div class="med-card"><span>Estimated Mass</span><strong>${d.skeletal.boneMass}</strong></div>
-                    <div class="med-card"><span>Exercise</span><strong>${d.skeletal.exerciseProgress}</strong></div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                    <div style="background: #131d36; border: 1px solid #233554; padding: 10px; border-radius: 6px;"><span>Bone Mineral Density</span><strong style="display:block; font-family:monospace; font-size:1rem; color:var(--accent-yellow); margin-top:3px;">${d.skeletal.bmd} %</strong></div>
+                    <div style="background: #131d36; border: 1px solid #233554; padding: 10px; border-radius: 6px;"><span>Bone Loss</span><strong style="display:block; font-family:monospace; font-size:1rem; margin-top:3px;">${d.skeletal.boneLoss}</strong></div>
+                    <div style="background: #131d36; border: 1px solid #233554; padding: 10px; border-radius: 6px;"><span>Estimated Mass</span><strong style="display:block; font-family:monospace; font-size:1rem; margin-top:3px;">${d.skeletal.boneMass}</strong></div>
+                    <div style="background: #131d36; border: 1px solid #233554; padding: 10px; border-radius: 6px;"><span>Exercise Progress</span><strong style="display:block; font-family:monospace; font-size:1rem; margin-top:3px;">${d.skeletal.exerciseProgress}</strong></div>
                 </div>
-                <div class="rec-box">
-                    <div class="rec-title">Recomandări Sistem Osos</div>
-                    <ul><li>Continuarea exercițiilor de rezistență ARED pe orbită.</li></ul>
+                <div style="background: rgba(0,240,255,0.04); border: 1px solid #233554; padding: 12px; border-radius: 8px; font-size: 0.85rem;">
+                    <div style="font-weight:700; color:var(--accent-cyan); margin-bottom:6px;">Recomandări Sistem Osos</div>
+                    <ul style="padding-left: 18px; color: #cbd5e1; line-height: 1.5;">
+                        <li>Continuarea exercițiilor de rezistență ARED pe orbită.</li>
+                    </ul>
                 </div>
             `;
         }
 
         panel.innerHTML = `
-            <button class="btn-back-overview" id="btnBackToOverview">← Înapoi la Vizualizarea Generală</button>
-            <div class="dt-panel-header" style="margin-top:10px;">
-                <h2 class="dt-panel-title" style="font-size:0.95rem;">${cfg.title}</h2>
-                <div style="display:flex; gap:6px; align-items:center; margin-top:6px;">
+            <button class="btn-back-overview" id="btnBackToOverview" style="background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.35); color: var(--accent-cyan); padding: 7px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; width: 100%; text-align: left; margin-bottom: 15px;">← Înapoi la Vizualizarea Generală</button>
+            <div style="margin-bottom: 15px;">
+                <h2 style="font-size: 1.1rem; color: var(--text-main); margin-bottom: 6px;">${cfg.title}</h2>
+                <div style="display:flex; gap:8px; align-items:center;">
                     ${this.renderStatusBadge(this.getSystemMedicalStatus(this.selectedSystem))}
                     <span class="sim-tag">SIMULATED DATA</span>
                 </div>
             </div>
-            <p style="font-size:0.78rem; color:var(--text-muted); line-height:1.4; margin: 8px 0 12px;">${cfg.description}</p>
+            <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 20px;">${cfg.description}</p>
             ${bodyHTML}
         `;
         document.getElementById('btnBackToOverview')?.addEventListener('click', () => this.selectSystem(null));
     }
-}
+}// Legare butoane cameră mutate sus
+document.getElementById('cam-front')?.addEventListener('click', () => {
+    if (this.camera && this.controls) {
+        this.camera.position.set(0, 0, 4.8);
+        this.controls.target.set(0, 0, 0);
+        this.controls.update();
+    }
+});
+document.getElementById('cam-side')?.addEventListener('click', () => {
+    if (this.camera && this.controls) {
+        this.camera.position.set(4.8, 0, 0);
+        this.controls.target.set(0, 0, 0);
+        this.controls.update();
+    }
+});
+document.getElementById('cam-back')?.addEventListener('click', () => {
+    if (this.camera && this.controls) {
+        this.camera.position.set(0, 0, -4.8);
+        this.controls.target.set(0, 0, 0);
+        this.controls.update();
+    }
+});
+document.getElementById('cam-reset')?.addEventListener('click', () => {
+    if (this.camera && this.controls) {
+        this.camera.position.set(0, 0, 4.8);
+        this.controls.target.set(0, 0, 0);
+        this.controls.update();
+    }
+});
+
 
 document.addEventListener('DOMContentLoaded', () => {
     window.twinManager = new DigitalTwinManager();

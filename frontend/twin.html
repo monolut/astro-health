@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ro">
 <head>
@@ -18,56 +17,79 @@
     </script>
 
     <style>
-        .twin-layout { display: flex; gap: 20px; height: calc(100vh - 110px); overflow: hidden; width: 100%; }
-        .panel-left, .panel-right { flex: 0 0 320px; display: flex; flex-direction: column; overflow-y: auto; height: 100%; }
+        /* Asigură pagină statică absolută, fără scroll */
+        html, body {
+            height: 100vh;
+            margin: 0;
+            overflow: hidden !important;
+        }
+
+        /* Layout fix pe 2 coloane, fără depășiri */
+        .twin-layout {
+            display: flex;
+            gap: 20px;
+            height: calc(100vh - 100px);
+            overflow: hidden !important;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .panel-right {
+            flex: 0 0 450px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            height: 100%;
+            box-sizing: border-box;
+        }
 
         .panel-center {
             flex: 1; display: flex; flex-direction: column; height: 100%; position: relative;
             background: radial-gradient(ellipse at center, rgba(0, 20, 40, 0.8) 0%, var(--bg-primary) 80%);
             border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden;
+            box-sizing: border-box;
         }
 
         @media(max-width: 1200px) {
             .twin-layout { flex-direction: column; height: auto; overflow: visible; }
-            .panel-left, .panel-right { flex: none; width: 100%; height: auto; }
+            .panel-right { flex: none; width: 100%; height: auto; }
             .panel-center { height: 600px; }
         }
-
-        /* Scor Sănătate */
-        .health-score-container { display: flex; flex-direction: column; align-items: center; margin: 20px 0; }
-        .health-score-ring {
-            position: relative; width: 130px; height: 130px; border-radius: 50%;
-            background: conic-gradient(var(--accent-color, #10b981) var(--score-deg, 0%), rgba(255,255,255,0.05) 0);
-            display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
-            transition: background 0.5s ease;
-        }
-        .health-score-inner {
-            width: 110px; height: 110px; background: var(--bg-card); border-radius: 50%;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-        }
-        .score-val { font-size: 2.2rem; font-weight: bold; font-family: var(--font-tech, monospace); }
-        .score-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; }
-
-        .quick-stat-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-color); font-size: 0.85rem; }
 
         /* 3D Container & Overlays */
         #twin-3d-container { width: 100%; height: 100%; position: absolute; top: 0; left: 0; cursor: crosshair; }
         .loading-overlay { position: absolute; top:0; left:0; width:100%; height:100%; background:var(--bg-primary); display:flex; flex-direction:column; justify-content:center; align-items:center; z-index: 20; color:var(--accent-cyan); font-family:var(--font-tech, monospace); transition: opacity 0.5s; }
         .placeholder-overlay { position: absolute; top:0; left:0; width:100%; height:100%; background:rgba(10,15,29,0.9); display:none; flex-direction:column; justify-content:center; align-items:center; z-index: 15; color:var(--text-muted); text-align:center; padding:20px; }
 
-        .top-mode-selector {
-            position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
-            display: flex; gap: 5px; background: rgba(10, 15, 29, 0.85); padding: 5px;
-            border-radius: 8px; border: 1px solid var(--border-color); z-index: 10; backdrop-filter: blur(4px);
+        /* Linia de scanare holografică animată */
+        .scan-line {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+            box-shadow: 0 0 10px var(--accent-cyan), 0 0 20px var(--accent-cyan);
+            z-index: 5;
+            pointer-events: none;
+            animation: scanAnimation 4s ease-in-out infinite alternate;
         }
-        .bottom-cam-controls {
-            position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%);
-            display: flex; gap: 10px; background: rgba(10, 15, 29, 0.85); padding: 10px;
+
+        @keyframes scanAnimation {
+            0% { top: 5%; opacity: 0.3; }
+            50% { opacity: 0.9; }
+            100% { top: 95%; opacity: 0.3; }
+        }
+
+        /* Controale de cameră mutate sus în loc de butoanele vechi */
+        .top-cam-controls {
+            position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 8px; background: rgba(10, 15, 29, 0.85); padding: 6px 12px;
             border-radius: 8px; border: 1px solid var(--border-color); z-index: 10; backdrop-filter: blur(4px);
         }
         .btn-view {
             background: transparent; color: var(--text-muted); border: 1px solid transparent;
             padding: 6px 12px; border-radius: 4px; font-size: 0.8rem; cursor: pointer; transition: 0.2s;
+            font-family: var(--font-tech, monospace);
         }
         .btn-view.active, .btn-view:hover { background: rgba(0, 240, 255, 0.1); color: var(--accent-cyan); border-color: var(--accent-cyan); }
 
@@ -82,7 +104,6 @@
 </head>
 <body>
 <aside>
-
     <ul class="nav-links">
         <li><a href="index.html">📊 Dashboard</a></li>
         <li class="active"><a href="twin.html">🧬 Digital Twin</a></li>
@@ -95,57 +116,35 @@
         <li><a href="environment.html">🌍 Environment Monitoring</a></li>
         <li><a href="procedures.html">🩺 Guided Procedures</a></li>
         <li><a href="checklist.html">✅ Daily Checklist</a></li>
-        <li class="active"><a href="records.html">📋 Medical Records</a></li>
+        <li><a href="records.html">📋 Medical Records</a></li>
         <li><a href="offline.html">🛰️ Mission Autonomy</a></li>
         <li><a href="emergency.html">🚨 Emergency Center</a></li>
         <li><a href="alerts.html">🔔 Smart Alerts</a></li>
         <li><a href="medical-center.html">🩺 Medical Operations</a></li>
-        <li><a href="records.html">📋 Medical Records</a></li>
     </ul>
 </aside>
 
-<main style="display: flex; flex-direction: column; height: 100vh;">
+<main style="display: flex; flex-direction: column; height: 100vh; overflow: hidden;">
     <header style="flex-shrink: 0;">
         <div class="mission-info">Misiune: <span>ARTEMIS-IV</span> | Interactive 3D Medical Twin</div>
         <div class="astronaut-selector"><select id="astronautSelect"></select></div>
     </header>
 
-    <div class="dashboard-container" style="padding: 20px; flex-grow: 1; overflow: hidden;">
+    <div class="dashboard-container" style="padding: 15px 20px; flex-grow: 1; overflow: hidden; box-sizing: border-box;">
         <div class="twin-layout">
 
-            <!-- LEFT PANEL -->
-            <div class="panel-box panel-left">
-                <div class="panel-title">Astronaut Overview</div>
-                <div style="text-align: center; margin-top: 10px;">
-                    <h3 id="dt-astro-name" style="color: var(--text-main); margin-bottom: 2px;">-</h3>
-                    <div id="dt-astro-role" style="font-size: 0.8rem; color: var(--text-muted);">-</div>
-                </div>
-
-                <div class="health-score-container">
-                    <div class="health-score-ring" id="dt-score-ring">
-                        <div class="health-score-inner">
-                            <span class="score-val" id="dt-score-val">--</span>
-                            <span class="score-label">Health Score</span>
-                        </div>
-                    </div>
-                    <span id="dt-global-status" class="badge" style="margin-top: 15px; padding: 6px 15px;">STATUS: CALCULATING</span>
-                </div>
-
-                <div class="panel-title" style="font-size: 0.85rem; border-top: 1px solid var(--border-color); padding-top: 15px;">Quick Indicators</div>
-                <div id="dt-quick-stats" style="flex-grow: 1;"></div>
-                <div style="font-size: 0.7rem; color: var(--text-muted); text-align: center; padding-top: 15px; border-top: 1px solid var(--border-color);">
-                    Legend: <span style="color:var(--accent-red)">RED (Urgent)</span> | <span style="color:var(--accent-yellow)">YEL (Monitor)</span><br>
-                    Last Update: <span id="dt-last-update">LIVE (Simulated Data)</span>
-                </div>
-            </div>
-
-            <!-- CENTER PANEL: 3D HOLOGRAPHIC SCANNER (HUD Style) -->
+            <!-- CENTER PANEL: 3D HOLOGRAPHIC SCANNER (Cu controale sus și scan line) -->
             <div class="panel-center">
-                <!-- Moduri Vizualizare -->
-                <div class="top-mode-selector">
-                    <button class="btn-view" data-mode="anatomical">Anatomical</button>
-                    <button class="btn-view active" data-mode="skeletal">Skeletal 3D</button>
-                    <button class="btn-view" data-mode="muscular">Muscular</button>
+                <!-- Linia de scanare holografică -->
+                <div class="scan-line"></div>
+
+                <!-- Controale Cameră mutate sus -->
+                <div class="top-cam-controls">
+                    <button class="btn-view" id="cam-front">Front</button>
+                    <button class="btn-view" id="cam-side">Side</button>
+                    <button class="btn-view" id="cam-back">Back</button>
+                    <div style="width:1px; background:var(--border-color); margin: 0 3px;"></div>
+                    <button class="btn-view" id="cam-reset">Reset View</button>
                 </div>
 
                 <!-- Elemente Vizuale Sci-Fi HUD -->
@@ -169,48 +168,41 @@
                 <div id="placeholderOverlay" class="placeholder-overlay">
                     <div style="font-size: 2rem; margin-bottom: 10px;">⚠️</div>
                     <h3>Model Indisponibil</h3>
-                    <p style="font-size: 0.85rem;">Acest modul anatomic este în curs de dezvoltare.<br>Vă rugăm selectați "Skeletal 3D" pentru a vizualiza modelul activ.</p>
+                    <p style="font-size: 0.85rem;">Acest modul anatomic este în curs de dezvoltare.</p>
                 </div>
 
                 <!-- Three.js Container -->
                 <div id="twin-3d-container"></div>
-
-                <!-- Controale Cameră -->
-                <div class="bottom-cam-controls">
-                    <button class="btn-view" id="cam-front">Front</button>
-                    <button class="btn-view" id="cam-side">Side</button>
-                    <button class="btn-view" id="cam-back">Back</button>
-                    <div style="width:1px; background:var(--border-color); margin: 0 5px;"></div>
-                    <button class="btn-view" id="cam-reset">Reset View</button>
-                </div>
             </div>
 
-            <!-- RIGHT PANEL -->
+            <!-- RIGHT PANEL (Optimizat static, fără scroll pe pagină) -->
             <div class="panel-box panel-right">
-                <div style="display: flex; gap: 15px; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color);">
-                    <div id="dt-sys-icon" style="font-size: 2.2rem; line-height: 1;">🦴</div>
+                <div style="display: flex; gap: 15px; align-items: center; margin-bottom: 15px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color); flex-shrink: 0;">
+                    <div id="dt-sys-icon" style="font-size: 2rem; line-height: 1;">🦴</div>
                     <div>
-                        <h2 id="dt-sys-title" style="margin-bottom: 5px; font-size: 1.1rem; color: var(--text-main);">Osteo-Skeletal System</h2>
-                        <div id="dt-sys-status" style="font-size: 0.8rem; color: var(--text-muted);">Select a bone / region.</div>
+                        <h2 id="dt-sys-title" style="margin-bottom: 3px; font-size: 1.05rem; color: var(--text-main);">Osteo-Skeletal System</h2>
+                        <div id="dt-sys-status" style="font-size: 0.75rem; color: var(--text-muted);">Select a bone / region.</div>
                     </div>
                 </div>
 
-                <div class="twin-tabs">
+                <div class="twin-tabs" style="flex-shrink: 0;">
                     <div class="twin-tab active" data-tab="overview">Overview</div>
                     <div class="twin-tab" data-tab="trends">Trends</div>
                     <div class="twin-tab" data-tab="risks">Risks</div>
                     <div class="twin-tab" data-tab="recs">Recommendations</div>
                 </div>
 
-                <div class="tab-content active" id="tab-overview"><div id="dt-content-overview"></div></div>
-                <div class="tab-content" id="tab-trends">
-                    <div style="position: relative; height: 200px; width: 100%;"><canvas id="twinTrendChart"></canvas></div>
-                    <div id="dt-content-trend-dir" style="margin-top: 15px; font-size: 0.8rem; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 4px;">-</div>
-                </div>
-                <div class="tab-content" id="tab-risks"><div id="dt-content-risks"></div></div>
-                <div class="tab-content" id="tab-recs">
-                    <div id="dt-content-recs"></div>
-                    <div id="dt-module-links" style="margin-top: 20px;"></div>
+                <div style="flex-grow: 1; overflow-y: auto;">
+                    <div class="tab-content active" id="tab-overview"><div id="dt-content-overview"></div></div>
+                    <div class="tab-content" id="tab-trends">
+                        <div style="position: relative; height: 180px; width: 100%;"><canvas id="twinTrendChart"></canvas></div>
+                        <div id="dt-content-trend-dir" style="margin-top: 10px; font-size: 0.8rem; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 4px;">-</div>
+                    </div>
+                    <div class="tab-content" id="tab-risks"><div id="dt-content-risks"></div></div>
+                    <div class="tab-content" id="tab-recs">
+                        <div id="dt-content-recs"></div>
+                        <div id="dt-module-links" style="margin-top: 15px;"></div>
+                    </div>
                 </div>
             </div>
         </div>
