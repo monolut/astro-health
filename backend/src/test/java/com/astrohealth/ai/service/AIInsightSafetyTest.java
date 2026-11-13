@@ -28,7 +28,7 @@ class AIInsightSafetyTest {
         Astronaut astronaut = Astronaut.builder().id(7L).build();
         when(metricService.getCurrentAstronaut()).thenReturn(astronaut);
         when(metrics.findByIdAndAstronautId(31L, 7L)).thenReturn(Optional.of(HealthMetric.builder().id(31L).build()));
-        when(alerts.existsByHealthMetric_IdAndSeverityAndStatusIn(31L, AlertSeverity.CRITICAL,
+        when(alerts.existsByHealthMetric_IdAndStatusIn(31L,
                 List.of(AlertStatus.ACTIVE, AlertStatus.ACKNOWLEDGED))).thenReturn(true);
         AIInsightService service = new AIInsightService(metrics, metricService, router, JsonMapper.builder().build(), alerts);
 
@@ -45,7 +45,7 @@ class AIInsightSafetyTest {
         AIModelRouter router = mock(AIModelRouter.class);
         when(metricService.getCurrentAstronaut()).thenReturn(Astronaut.builder().id(7L).build());
         when(metrics.findByIdAndAstronautId(31L, 7L)).thenReturn(Optional.of(HealthMetric.builder().id(31L).build()));
-        when(alerts.existsByHealthMetric_IdAndSeverityAndStatusIn(anyLong(), any(), anyList()))
+        when(alerts.existsByHealthMetric_IdAndStatusIn(anyLong(), anyList()))
                 .thenThrow(new IllegalStateException("database unavailable"));
         AIInsightService service = new AIInsightService(metrics, metricService, router, JsonMapper.builder().build(), alerts);
 

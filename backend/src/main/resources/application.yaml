@@ -37,6 +37,9 @@ app:
   mission:
     time-zone: ${MISSION_TIME_ZONE:UTC}
 
+  analytics:
+    minimum-samples: ${ANALYTICS_MINIMUM_SAMPLES:5}
+
   ai:
     gemini:
       api-key: ${GEMINI_API_KEY:}
