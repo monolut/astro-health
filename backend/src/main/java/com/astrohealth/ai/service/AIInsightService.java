@@ -4,7 +4,6 @@ package com.astrohealth.ai.service;
 import com.astrohealth.ai.dto.AIInsightContent;
 import com.astrohealth.ai.dto.AIInsightResponse;
 import com.astrohealth.astronaut.entity.Astronaut;
-import com.astrohealth.alerts.enums.AlertSeverity;
 import com.astrohealth.alerts.enums.AlertStatus;
 import com.astrohealth.alerts.repository.MedicalAlertRepository;
 import com.astrohealth.metrics.entity.HealthMetric;
@@ -50,16 +49,30 @@ public class AIInsightService {
                         "Health metric not found"
                 ));
 
+        // Block AI Insight if an unresolved medical alert exists.
+        // Severity does not matter: HIGH and CRITICAL alerts are both blocking.
         try {
-            if (medicalAlertRepository.existsByHealthMetric_IdAndSeverityAndStatusIn(
-                    metric.getId(), AlertSeverity.CRITICAL,
-                    List.of(AlertStatus.ACTIVE, AlertStatus.ACKNOWLEDGED))) {
+            boolean hasUnresolvedAlert =
+                    medicalAlertRepository.existsByHealthMetric_IdAndStatusIn(
+                            metric.getId(),
+                            List.of(
+                                    AlertStatus.ACTIVE,
+                                    AlertStatus.ACKNOWLEDGED
+                            )
+                    );
+
+            if (hasUnresolvedAlert) {
                 throw new AIInsightBlockedException();
             }
+
+        } catch (AIInsightBlockedException exception) {
+            throw exception;
+
         } catch (RuntimeException exception) {
-            if (exception instanceof AIInsightBlockedException blocked) throw blocked;
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
-                    "Unable to determine medical alert status; AI interpretation was not generated");
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Unable to determine medical alert status; AI interpretation was not generated"
+            );
         }
 
         String prompt = buildPrompt(metric);

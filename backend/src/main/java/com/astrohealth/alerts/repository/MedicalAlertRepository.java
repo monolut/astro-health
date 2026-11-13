@@ -22,6 +22,11 @@ public interface MedicalAlertRepository
             List<AlertStatus> statuses
     );
 
+    boolean existsByHealthMetric_IdAndStatusIn(
+            Long healthMetricId,
+            List<AlertStatus> statuses
+    );
+
     @Query("""
             SELECT alert
             FROM MedicalAlert alert
