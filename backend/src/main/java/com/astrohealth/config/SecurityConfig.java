@@ -1,6 +1,10 @@
+
 package com.astrohealth.config;
 
 import com.astrohealth.auth.security.JwtAuthenticationFilter;
+import jakarta.servlet.DispatcherType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,6 +15,9 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 public class SecurityConfig {
+
+    private static final Logger log =
+            LoggerFactory.getLogger(SecurityConfig.class);
 
     @Bean
     public SecurityFilterChain securityFilterChain(
@@ -29,20 +36,39 @@ public class SecurityConfig {
                 )
 
                 .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+
                         .requestMatchers(
                                 "/api/v1/auth/**",
                                 "/actuator/health"
                         ).permitAll()
+
+                        .requestMatchers("/api/v1/doctor/alerts/**")
+                        .hasRole("DOCTOR")
+
                         .anyRequest().authenticated()
                 )
 
                 .exceptionHandling(exceptions -> exceptions
-                        .authenticationEntryPoint((request, response, exception) ->
-                                response.sendError(401, "Unauthorized")
-                        )
-                        .accessDeniedHandler((request, response, exception) ->
-                                response.sendError(403, "Forbidden")
-                        )
+                        .authenticationEntryPoint((request, response, exception) -> {
+                            log.error(
+                                    "Security authentication entry point: uri={}, exception={}",
+                                    request.getRequestURI(),
+                                    exception.getClass().getName(),
+                                    exception
+                            );
+                            response.sendError(401, "Unauthorized");
+                        })
+
+                        .accessDeniedHandler((request, response, exception) -> {
+                            log.error(
+                                    "Security access denied handler: uri={}, exception={}",
+                                    request.getRequestURI(),
+                                    exception.getClass().getName(),
+                                    exception
+                            );
+                            response.sendError(403, "Forbidden");
+                        })
                 )
 
                 .addFilterBefore(

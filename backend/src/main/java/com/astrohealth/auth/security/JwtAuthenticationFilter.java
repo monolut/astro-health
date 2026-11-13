@@ -14,6 +14,8 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.List;
@@ -21,6 +23,8 @@ import java.util.UUID;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     private final JwtService jwtService;
     private final UserRepository userRepository;
@@ -55,6 +59,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String subject = claims.getSubject();
 
             if (subject == null) {
+                log.warn("JWT rejected: subject claim is missing");
                 filterChain.doFilter(request, response);
                 return;
             }
@@ -64,7 +69,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             User user = userRepository.findWithAstronautById(userId)
                     .orElse(null);
 
-            if (user == null || !isTokenConsistent(claims, user)) {
+            if (user == null) {
+                log.warn("JWT rejected: subject does not match an existing user");
+                filterChain.doFilter(request, response);
+                return;
+            }
+
+            String mismatch = tokenMismatchReason(claims, user);
+            if (mismatch != null) {
+                log.warn("JWT rejected: token claim does not match current user data ({})", mismatch);
                 filterChain.doFilter(request, response);
                 return;
             }
@@ -83,27 +96,31 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             SecurityContextHolder.getContext()
                     .setAuthentication(authentication);
 
-        } catch (JwtException | IllegalArgumentException exception) {
+        } catch (JwtException exception) {
+            log.warn("JWT rejected: token signature, format, or validity check failed");
+            SecurityContextHolder.clearContext();
+        } catch (IllegalArgumentException exception) {
+            log.warn("JWT rejected: subject is not a valid user identifier");
             SecurityContextHolder.clearContext();
         }
 
         filterChain.doFilter(request, response);
     }
 
-    private boolean isTokenConsistent(Claims claims, User user) {
+    private String tokenMismatchReason(Claims claims, User user) {
 
         String tokenRole = claims.get("role", String.class);
 
         if (tokenRole == null ||
                 !tokenRole.equals(user.getRole().name())) {
-            return false;
+            return "role";
         }
 
         String tokenEmail = claims.get("email", String.class);
 
         if (tokenEmail == null ||
                 !tokenEmail.equals(user.getEmail())) {
-            return false;
+            return "email";
         }
 
         if (user.getAstronaut() != null) {
@@ -112,18 +129,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (tokenAstronautId == null ||
                     !tokenAstronautId.toString()
                             .equals(user.getAstronaut().getId().toString())) {
-                return false;
+                return "astronautId";
             }
         } else if (claims.get("astronautId") != null) {
-            return false;
+            return "astronautId";
         }
 
         String tokenCrewId = claims.get("crewId", String.class);
 
         if (user.getCrewId() == null) {
-            return tokenCrewId == null;
+            return tokenCrewId == null ? null : "crewId";
         }
 
-        return user.getCrewId().equals(tokenCrewId);
+        return user.getCrewId().equals(tokenCrewId) ? null : "crewId";
     }
 }

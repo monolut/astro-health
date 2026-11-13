@@ -28,6 +28,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
             String crewId
     );
 
+    Optional<User> findByAstronaut_IdAndRole(Long astronautId, UserRole role);
+
     @EntityGraph(attributePaths = "astronaut")
     List<User> findAllByCrewIdAndRoleAndAstronautIsNotNull(
             String crewId,

@@ -1,6 +1,7 @@
 
 package com.astrohealth.metrics.service;
 
+import com.astrohealth.alerts.service.HealthAlertEngine;
 import com.astrohealth.astronaut.entity.Astronaut;
 import com.astrohealth.astronaut.repository.AstronautRepository;
 import com.astrohealth.auth.entity.User;
@@ -36,6 +37,7 @@ public class HealthMetricService {
 
     private final HealthMetricRepository healthMetricRepository;
     private final AstronautRepository astronautRepository;
+    private final HealthAlertEngine healthAlertEngine;
 
     @Transactional
     public HealthMetricResponse createQuickUpdate(
@@ -54,7 +56,11 @@ public class HealthMetricService {
                 .externalReference(request.externalReference())
                 .build();
 
-        return mapToResponse(healthMetricRepository.save(metric));
+        HealthMetric savedMetric = healthMetricRepository.save(metric);
+
+        healthAlertEngine.analyze(savedMetric);
+
+        return mapToResponse(savedMetric);
     }
 
     @Transactional(readOnly = true)
@@ -121,7 +127,11 @@ public class HealthMetricService {
                 .externalReference(request.externalReference())
                 .build();
 
-        return mapToResponse(healthMetricRepository.save(metric));
+        HealthMetric savedMetric = healthMetricRepository.save(metric);
+
+        healthAlertEngine.analyze(savedMetric);
+
+        return mapToResponse(savedMetric);
     }
 
     @Transactional(readOnly = true)

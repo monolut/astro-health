@@ -1,6 +1,7 @@
 
 package com.astrohealth.metrics.service;
 
+import com.astrohealth.alerts.service.HealthAlertEngine;
 import com.astrohealth.astronaut.entity.Astronaut;
 import com.astrohealth.astronaut.repository.AstronautRepository;
 import com.astrohealth.auth.entity.User;
@@ -40,6 +41,7 @@ public class HealthCheckInService {
     private final HealthCheckInRepository healthCheckInRepository;
     private final HealthMetricRepository healthMetricRepository;
     private final AstronautRepository astronautRepository;
+    private final HealthAlertEngine healthAlertEngine;
 
     @Value("${app.mission.time-zone:UTC}")
     private String missionTimeZone;
@@ -109,6 +111,9 @@ public class HealthCheckInService {
         List<HealthMetric> savedMetrics =
                 healthMetricRepository.saveAll(metrics);
 
+        // Analyze saved metrics and create alerts when necessary.
+        savedMetrics.forEach(healthAlertEngine::analyze);
+
         return new HealthCheckInResponse(
                 savedCheckIn.getId(),
                 astronautId,
@@ -129,6 +134,7 @@ public class HealthCheckInService {
             int page,
             int size
     ) {
+
         User currentUser = getCurrentUser();
 
         if (currentUser.getRole() != UserRole.ASTRONAUT) {
@@ -169,15 +175,6 @@ public class HealthCheckInService {
         ).map(this::mapToCheckInResponse);
     }
 
-    private void validateDateRange(LocalDate from, LocalDate to) {
-        if (from != null && to != null && from.isAfter(to)) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "'from' date cannot be after 'to' date"
-            );
-        }
-    }
-
     @Transactional(readOnly = true)
     public List<HealthCheckInResponse> getCheckInsForDate(
             LocalDate date
@@ -215,6 +212,16 @@ public class HealthCheckInService {
                 .toLocalDate();
 
         return getCheckInsForDate(today);
+    }
+
+    private void validateDateRange(LocalDate from, LocalDate to) {
+
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "'from' date cannot be after 'to' date"
+            );
+        }
     }
 
     private void validateCheckInTime(
@@ -278,6 +285,7 @@ public class HealthCheckInService {
     }
 
     private ZoneId getMissionZoneId() {
+
         try {
             return ZoneId.of(missionTimeZone);
         } catch (Exception exception) {
@@ -298,10 +306,8 @@ public class HealthCheckInService {
                 ? request.measuredAt()
                 : Instant.now();
 
-        MetricSource source = request.source() != null
-                ? request.source()
-                : MetricSource.MANUAL;
-
+        // Check-in metrics submitted by astronauts are always manual.
+        // NASA_OSDR metrics must be created by the internal import process.
         return HealthMetric.builder()
                 .astronaut(astronaut)
                 .checkIn(checkIn)
@@ -309,7 +315,7 @@ public class HealthCheckInService {
                 .value(request.value())
                 .unit(request.unit())
                 .measuredAt(measuredAt)
-                .source(source)
+                .source(MetricSource.MANUAL)
                 .externalReference(request.externalReference())
                 .build();
     }
