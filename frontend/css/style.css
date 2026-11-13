@@ -1710,3 +1710,79 @@ header {
     .twin-metric-grid { grid-template-columns: 1fr; }
     .twin-anatomy-legend { font-size: .6rem; }
 }
+/* --- Fixare Global Header sus la scroll (Corectat) --- */
+body {
+    overflow-y: auto !important; /* Permite paginii să facă scroll global */
+}
+
+main, .twin-main {
+    height: auto !important;
+    overflow-y: visible !important;
+}
+
+.astra-global-header {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    z-index: 99999 !important;
+    background-color: var(--bg-secondary, #111a2e) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Compensăm înălțimea headerului fix ca să nu se suprapună peste conținutul de sus */
+body {
+    padding-top: 65px;
+}
+
+/* --- Corectare Definitivă Global Header & Dropdown pe Toate Paginile --- */
+body {
+    padding-top: 65px !important; /* Rezervă spațiu sus pentru headerul fix */
+    overflow-y: auto !important;
+}
+
+.astra-global-header {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 65px !important;
+    z-index: 99999 !important;
+    background-color: var(--bg-secondary, #111a2e) !important;
+    border-bottom: 1px solid var(--border-color, #233554) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6) !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 0 24px !important;
+    box-sizing: border-box !important;
+}
+
+/* Forțează meniul dropdown de profil să se deschidă frumos în ecran, aliniat la dreapta */
+.header-auth-section {
+    position: relative !important;
+}
+
+.profile-dropdown-menu {
+    position: absolute !important;
+    top: calc(100% + 10px) !important;
+    right: 0 !important;
+    width: 220px !important;
+    background: var(--bg-secondary, #111a2e) !important;
+    border: 1px solid var(--border-color, #233554) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7) !important;
+    z-index: 100000 !important;
+    display: none;
+    flex-direction: column;
+}
+
+.profile-dropdown-menu.show {
+    display: flex !important;
+}
+/* Ascunde orice zonă de profil sau buton de logout rămas jos în sidebar-ul din stânga */
+aside .mode-toggle-box ~ div,
+aside .sidebar-user-box,
+aside .logout-btn {
+    display: none !important;
+}
