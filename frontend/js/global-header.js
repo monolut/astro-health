@@ -234,6 +234,13 @@ class GlobalHeader {
     }
 
     mountAstronautCompanion() {
+        if (window.location.pathname.split("/").pop() === "ai.html") {
+            window.astroCompanion?.destroy?.();
+            window.astroCompanion = null;
+            document.getElementById("astro-companion")?.remove();
+            document.getElementById("astro-companion-styles")?.remove();
+            return;
+        }
         const user = window.authService?.getCurrentUser();
         if (user?.role !== "ASTRONAUT") {
             window.astroCompanion?.destroy?.();
@@ -270,7 +277,7 @@ class GlobalHeader {
         document.body.dataset.role = doctor ? "medical" : "astronaut";
         const astronautLinks = [
             ["index.html", "📊 Dashboard"], ["twin.html", "🧬 Digital Twin"], ["telemetry.html", "📈 Telemetry"],
-            ["ai.html", "🤖 AI Companion"], ["insights.html", "🛡️ Insights & Risks"], ["assessment.html", "📝 Self-Assessment"],
+            ["ai.html", "✦ ASTRO AI"], ["insights.html", "🛡️ Insights & Risks"], ["assessment.html", "📝 Self-Assessment"],
             ["exercise.html", "💪 Exercise"], ["procedures.html", "🩺 Guided Procedures"],
             ["records.html", "📋 Medical Records"], ["offline.html", "🛰️ Mission Autonomy"], ["emergency.html", "🚨 Emergency Center"],
             ["alerts.html", "🔔 Smart Alerts"], ["messages.html", "💬 Crew Communications"]
