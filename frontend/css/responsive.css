@@ -24,7 +24,6 @@
     body:has(> aside) > main > header { padding: 14px; gap: 12px; flex-wrap: wrap; }
     body:has(> aside) .dashboard-container { padding: 16px !important; gap: 16px; }
     body:has(> aside) .core-grid { grid-template-columns: 1fr !important; }
-    body:has(> aside) .environment-columns,
     body:has(> aside) .exercise-columns { grid-template-columns: 1fr; }
 }
 

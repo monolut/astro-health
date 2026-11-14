@@ -6,7 +6,6 @@ class GlobalHeader {
         this.ensureDemoUsers();
         this.ensureSleepNavigation();
         this.ensureNasaNavigation();
-        this.ensureEnvironmentNavigation();
         this.mount();
         this.bindEvents();
         this.syncSidebarState();
@@ -37,16 +36,6 @@ class GlobalHeader {
             const telemetry = [...list.querySelectorAll("a")].find(anchor => anchor.href.endsWith("telemetry.html"));
             if (telemetry?.parentElement) telemetry.parentElement.after(item);
             else list.append(item);
-        });
-    }
-
-    ensureEnvironmentNavigation() {
-        document.querySelectorAll("aside .nav-links").forEach(list => {
-            if (list.querySelector('a[href="environment-monitoring.html"]')) return;
-            const link = document.createElement("a"); link.href = "environment-monitoring.html"; link.textContent = "🌍 Environment Monitoring";
-            const item = document.createElement("li"); item.append(link);
-            const nasa = [...list.querySelectorAll("a")].find(anchor => anchor.href.endsWith("nasa.html"));
-            if (nasa?.parentElement) nasa.parentElement.after(item); else list.append(item);
         });
     }
 
@@ -288,7 +277,7 @@ class GlobalHeader {
         const astronautLinks = [
             ["index.html", "📊 Dashboard"], ["twin.html", "🧬 Digital Twin"], ["telemetry.html", "📈 Telemetry"],
             ["ai.html", "✦ ASTRO AI"], ["insights.html", "🛡️ Insights & Risks"], ["assessment.html", "📝 Self-Assessment"],
-            ["nasa.html", "🛰️ NASA Data Center"], ["environment-monitoring.html", "🌍 Environment Monitoring"],
+            ["nasa.html", "🛰️ NASA Data Center"],
             ["exercise.html", "💪 Exercise"], ["procedures.html", "🩺 Guided Procedures"],
             ["records.html", "📋 Medical Records"], ["offline.html", "🛰️ Mission Autonomy"], ["emergency.html", "🚨 Emergency Center"],
             ["alerts.html", "🔔 Smart Alerts"], ["messages.html", "💬 Crew Communications"]

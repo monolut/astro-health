@@ -23,7 +23,7 @@ class AuthService {
 
         const doctor = ["DOCTOR", "MEDICAL_OFFICER", "ADMINISTRATOR"].includes(user.role);
         const doctorPages = new Set(["medical-center.html", "crew-monitoring.html", "medical-profiles.html", "medical-activity.html"]);
-        const doctorShellPages = new Set(["medical-center.html", "crew-monitoring.html", "medical-profiles.html", "medical-activity.html", "alerts.html", "messages.html", "settings.html", "nasa.html", "environment-monitoring.html"]);
+        const doctorShellPages = new Set(["medical-center.html", "crew-monitoring.html", "medical-profiles.html", "medical-activity.html", "alerts.html", "messages.html", "settings.html", "nasa.html"]);
         if (doctorPages.has(page) && !doctor) { window.location.replace("index.html"); return; }
         if (doctor && !doctorShellPages.has(page) && !this.isPublicPage()) { window.location.replace("medical-center.html"); return; }
         if (["login.html", "signup.html"].includes(page)) window.location.replace(doctor ? "medical-center.html" : "index.html");
