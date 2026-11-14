@@ -121,10 +121,7 @@ class App {
             indicator.className = "alert-indicator";
             const message = document.createElement("p");
             message.textContent = `${alert.severity || alert.level || "Observație"} · ${alert.title || alert.message || "Alertă fără titlu"}`;
-            const link = document.createElement("a");
-            link.href = "alerts.html";
-            link.textContent = "Detalii";
-            row.append(indicator, message, link);
+            row.append(indicator, message);
             return row;
         }));
     }
@@ -133,12 +130,12 @@ class App {
         const container = document.getElementById("dashboardCheckinsContent");
         if (!container) return;
         if (!Array.isArray(checkins)) {
-            container.innerHTML = `<p class="dashboard-alert-empty">${escapeHtml(error || "Statusul check-in-urilor nu este disponibil.")}</p><p class="checkin-footer">Poți înregistra cum te simți din pagina Self-Assessment. <a href="assessment.html">Deschide check-in-ul →</a></p>`;
+            container.innerHTML = `<p class="dashboard-alert-empty">${escapeHtml(error || "Statusul check-in-urilor nu este disponibil.")}</p><p class="checkin-footer">Poți înregistra cum te simți din pagina Self-Assessment. Apasă oriunde pe acest card pentru a-l deschide.</p>`;
             return;
         }
         const completed = new Set(checkins.map(item => item.type));
         const steps = [["MORNING", "Dimineață"], ["AFTERNOON", "După-amiază"], ["EVENING", "Seară"]];
-        container.innerHTML = `<div class="checkin-steps">${steps.map(([type, label]) => `<div class="checkin-step${completed.has(type) ? " is-complete" : ""}"><span class="checkin-step-mark">${completed.has(type) ? "✓" : "·"}</span><span>${label}</span></div>`).join("")}</div><p class="checkin-footer">${completed.size ? `${completed.size} din 3 check-in-uri înregistrate azi.` : "Niciun check-in înregistrat azi."}<a href="assessment.html">Continuă →</a></p>`;
+        container.innerHTML = `<div class="checkin-steps">${steps.map(([type, label]) => `<div class="checkin-step${completed.has(type) ? " is-complete" : ""}"><span class="checkin-step-mark">${completed.has(type) ? "✓" : "·"}</span><span>${label}</span></div>`).join("")}</div><p class="checkin-footer">${completed.size ? `${completed.size} din 3 check-in-uri înregistrate azi.` : "Niciun check-in înregistrat azi."} Apasă oriunde pe acest card pentru a-l deschide.</p>`;
     }
 
     latestVitals(metrics) {

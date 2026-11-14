@@ -59,12 +59,15 @@
 .dashboard-disclaimer span { color:#81aabd; font-size:.9rem; }
 .dashboard-support-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
 .dashboard-panel { min-width:0; padding:19px 20px; border-color:rgba(90,132,154,.17); border-radius:14px; background:linear-gradient(145deg,rgba(17,31,47,.83),rgba(11,21,34,.92)); }
+.dashboard-panel-link { display:block; color:inherit; text-decoration:none; cursor:pointer; transition:border-color .18s ease,background-color .18s ease,transform .18s ease; touch-action:manipulation; -webkit-tap-highlight-color:rgba(95,220,225,.14); }
+.dashboard-panel-link:hover { border-color:rgba(99,220,225,.48); background:linear-gradient(145deg,rgba(20,40,57,.94),rgba(13,27,41,.98)); }
+.dashboard-panel-link:active { transform:scale(.995); }
+.dashboard-panel-link:focus-visible { outline:2px solid #62d9e5; outline-offset:3px; }
 .dashboard-panel-heading { display:flex; align-items:center; gap:11px; }
 .panel-heading-icon { display:grid; width:35px; height:35px; flex:0 0 auto; place-items:center; border:1px solid rgba(74,208,185,.18); border-radius:10px; background:rgba(51,177,151,.09); color:#68d7b9; font-size:1rem; }
 .alert-icon { border-color:rgba(105,174,206,.2); background:rgba(66,134,171,.1); color:#82cde3; }
 .dashboard-panel-heading h2 { margin-top:3px; }
-.panel-heading-link { display:grid; width:30px; height:30px; margin-left:auto; place-items:center; border:1px solid rgba(101,150,170,.2); border-radius:8px; color:#82b3c4; text-decoration:none; }
-.panel-heading-link:hover { border-color:#63d8df; color:#a5f2f0; }
+.panel-heading-link { display:grid; width:38px; height:38px; margin-left:auto; place-items:center; border:1px solid rgba(101,150,170,.2); border-radius:10px; color:#82b3c4; font-size:1rem; }
 .panel-description { margin-top:12px; color:#8195a5; font-size:.73rem; line-height:1.55; }
 .checkin-content { margin-top:15px; }
 .checkin-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
@@ -125,7 +128,7 @@
     .dashboard-vital-card { padding:14px 12px 12px; }
     .vital-reading strong { font-size:1.35rem; }
     .vital-meta { align-items:flex-start; font-size:.58rem; line-height:1.4; }
-    .dashboard-panel { padding:16px 14px; }
+    .dashboard-panel { min-height:175px; padding:18px 15px; }
     .checkin-steps { gap:5px; }
     .checkin-step { flex-direction:column; align-items:flex-start; gap:4px; padding:8px; }
     .dashboard-nasa { grid-template-columns:auto 1fr; padding:15px; }

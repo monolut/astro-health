@@ -5,7 +5,7 @@ const host = document.getElementById('dashboardTwinPreview');
 if (host) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, .1, 50);
-    camera.position.set(0, 0, 4.7);
+    camera.position.set(0, 0, 4.1);
     const renderer = new THREE.WebGLRenderer({alpha:true, antialias:true, powerPreference:'low-power'});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -41,12 +41,20 @@ if (host) {
 
     new GLTFLoader().load('assets/models/astronaut-digital-twin.glb', gltf => {
         model = gltf.scene;
+        model.updateMatrixWorld(true);
         const box = new THREE.Box3().setFromObject(model);
         const size = box.getSize(new THREE.Vector3());
-        const center = box.getCenter(new THREE.Vector3());
-        model.scale.setScalar(2.72 / Math.max(size.x, size.y, size.z));
-        model.position.sub(center.multiplyScalar(model.scale.x));
-        model.position.y -= .02;
+        model.scale.setScalar(1.88 / Math.max(size.y, .001));
+        model.updateMatrixWorld(true);
+        const centeredBounds = new THREE.Box3().setFromObject(model);
+        model.position.sub(centeredBounds.getCenter(new THREE.Vector3()));
+        model.position.y -= .015;
+        model.updateMatrixWorld(true);
+        const fittedSize = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
+        const verticalDistance = fittedSize.y / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+        const horizontalFov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
+        const horizontalDistance = fittedSize.x / (2 * Math.tan(horizontalFov / 2));
+        camera.position.set(0, 0, Math.max(verticalDistance, horizontalDistance) * 1.24);
         model.traverse(node => { if (node.isMesh) { node.frustumCulled = false; node.castShadow = false; } });
         scene.add(model);
         host.querySelector('.preview-loading')?.remove();
