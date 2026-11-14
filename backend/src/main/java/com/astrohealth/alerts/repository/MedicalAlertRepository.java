@@ -10,6 +10,8 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
+import com.astrohealth.analytics.repository.AlertCountRow;
+import com.astrohealth.analytics.repository.LatestAlertRow;
 
 public interface MedicalAlertRepository
         extends JpaRepository<MedicalAlert, Long> {
@@ -21,6 +23,18 @@ public interface MedicalAlertRepository
             com.astrohealth.alerts.enums.AlertSeverity severity,
             List<AlertStatus> statuses
     );
+
+    @Query("select a.astronaut.id as astronautId, a.status as status, count(a) as count from MedicalAlert a where a.astronaut.id in :astronautIds group by a.astronaut.id, a.status")
+    List<AlertCountRow> countByAstronauts(@Param("astronautIds") List<Long> astronautIds);
+
+    @Query("select a.astronaut.id as astronautId, max(a.createdAt) as latestAlertAt from MedicalAlert a where a.astronaut.id in :astronautIds group by a.astronaut.id")
+    List<LatestAlertRow> latestByAstronauts(@Param("astronautIds") List<Long> astronautIds);
+
+    List<MedicalAlert> findAllByAstronaut_IdAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
+            Long astronautId, java.time.Instant from, java.time.Instant to,
+            org.springframework.data.domain.Pageable pageable);
+    long countByAstronaut_IdAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
+            Long astronautId, java.time.Instant from, java.time.Instant to);
 
     boolean existsByHealthMetric_IdAndStatusIn(
             Long healthMetricId,

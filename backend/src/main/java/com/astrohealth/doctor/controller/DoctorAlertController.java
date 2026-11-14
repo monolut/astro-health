@@ -15,6 +15,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/doctor/alerts")
 @RequiredArgsConstructor
+@CrossOrigin("*")
 public class DoctorAlertController {
 
     private static final Logger log = LoggerFactory.getLogger(DoctorAlertController.class);
