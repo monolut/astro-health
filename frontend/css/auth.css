@@ -162,3 +162,42 @@ body.auth-page {
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Larger, forgiving controls for precise and gloved touchscreen use. */
+.auth-form { gap: 20px; }
+.auth-form .form-group { gap: 9px; }
+.auth-form label { font-size: 13px; }
+.auth-form input:not([type="checkbox"]), .auth-form select { min-height: 60px; padding: 0 16px; font-size: 14px; }
+.auth-form input::placeholder { font-size: 13px; }
+.auth-password-field input { padding-right: 100px !important; }
+.auth-password-toggle { right: 7px; min-width: 84px; min-height: 48px; padding: 0 12px; font-size: 12px; }
+.auth-submit { min-height: 62px; padding: 12px 20px; font-size: 13px; }
+.auth-links { gap: 12px; font-size: 12px; }
+.auth-links a, .auth-link { display: inline-flex; min-height: 48px; align-items: center; padding: 7px 5px; }
+.auth-check { min-height: 56px; align-items: center; gap: 13px; padding: 8px 10px; font-size: 12px; }
+.auth-mode { min-height: 64px; align-items: center; gap: 13px; margin-top: 20px; padding: 15px; font-size: 12px; }
+.auth-mode input, .auth-check input { width: 24px; height: 24px; margin: 0; cursor: pointer; }
+.auth-mode, .auth-check { cursor: pointer; }
+.auth-demo { margin-top: 16px; padding: 14px 15px; font-size: 11px; }
+.auth-demo summary { display: flex; min-height: 48px; align-items: center; font-size: 12px; }
+.auth-demo-content { padding: 10px 4px 2px; font-size: 11px; }
+.auth-helper { margin-top: -3px; font-size: 12px; }
+.auth-helper-inline { font-size: 11px; }
+.auth-alert { padding: 14px 15px; font-size: 13px; line-height: 1.6; }
+.auth-form-grid { gap: 18px; }
+.auth-card-head p { font-size: 13px; }
+.auth-brand-inline { min-height: 48px; gap: 10px; font-size: 12px; }
+
+@media (max-width: 700px) {
+    .auth-form { gap: 18px; }
+    .auth-form input:not([type="checkbox"]), .auth-form select { min-height: 56px; }
+    .auth-submit { min-height: 60px; }
+    .auth-form-grid { gap: 18px; }
+    .auth-check { min-height: 60px; }
+}
+
+@media (pointer: coarse) {
+    .auth-links a, .auth-link { min-height: 56px; }
+    .auth-password-toggle { min-width: 88px; min-height: 52px; }
+    .auth-demo summary { min-height: 52px; }
+}
