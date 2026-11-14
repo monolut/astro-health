@@ -1,11 +1,19 @@
 /* ASTRA Health frontend statistical analysis. All functions are deterministic and operate on backend history. */
 const ASTRA_METRIC_LABELS = {
-    HEART_RATE: "Heart Rate", SPO2: "SpO₂", BLOOD_PRESSURE_SYSTOLIC: "Blood Pressure · systolic",
-    BLOOD_PRESSURE_DIASTOLIC: "Blood Pressure · diastolic", SLEEP_DURATION: "Sleep Duration",
+    HEART_RATE: "Heart Rate", RESTING_HEART_RATE: "Resting heart rate", CARDIOVASCULAR_STATUS: "Cardiovascular status · self-reported",
+    SPO2: "SpO₂", BLOOD_PRESSURE_SYSTOLIC: "Blood Pressure · systolic",
+    BLOOD_PRESSURE_DIASTOLIC: "Blood Pressure · diastolic", BODY_TEMPERATURE: "Body temperature",
+    BLOOD_GLUCOSE: "Blood glucose", BODY_WEIGHT: "Body weight", BMI: "BMI", BONE_DENSITY: "Bone density", MUSCLE_MASS: "Muscle mass", SLEEP_DURATION: "Sleep Duration",
+    SLEEP_INTERRUPTION_COUNT: "Sleep interruptions", SLEEP_SCHEDULE_DEVIATION: "Sleep schedule deviation", RECOVERY_SCORE: "Recovery score",
     SLEEP_QUALITY: "Sleep Quality · ordinal", MOOD_LEVEL: "Mood · ordinal", STRESS_LEVEL: "Stress · ordinal",
-    FATIGUE_LEVEL: "Fatigue · ordinal", WELLBEING_LEVEL: "Wellbeing · ordinal"
+    FATIGUE_LEVEL: "Fatigue · ordinal", WELLBEING_LEVEL: "Wellbeing · ordinal", ANXIETY_LEVEL: "Anxiety / strain · ordinal",
+    EXERCISE_DURATION: "Exercise duration", EXERCISE_INTENSITY: "Exercise intensity · ordinal", PHYSICAL_ACTIVITY_LEVEL: "Physical activity · ordinal",
+    POST_EXERCISE_RECOVERY: "Post-exercise recovery", WATER_INTAKE: "Water intake", CALORIE_INTAKE: "Calorie intake",
+    NUTRITION_SCORE: "Nutrition score", HYDRATION_STATUS: "Hydration status", RADIATION_EXPOSURE: "Radiation exposure",
+    OXYGEN_CONCENTRATION: "Cabin oxygen", CO2_CONCENTRATION: "Cabin CO₂", ENVIRONMENT_TEMPERATURE: "Cabin temperature",
+    HUMIDITY: "Cabin humidity", CABIN_PRESSURE: "Cabin pressure", SUIT_PRESSURE: "Suit pressure"
 };
-const ASTRA_CONTINUOUS_METRICS = new Set(["HEART_RATE", "SPO2", "BLOOD_PRESSURE_SYSTOLIC", "BLOOD_PRESSURE_DIASTOLIC", "SLEEP_DURATION"]);
+const ASTRA_CONTINUOUS_METRICS = new Set(["HEART_RATE", "RESTING_HEART_RATE", "SPO2", "BLOOD_PRESSURE_SYSTOLIC", "BLOOD_PRESSURE_DIASTOLIC", "BODY_TEMPERATURE", "BLOOD_GLUCOSE", "BODY_WEIGHT", "BMI", "BONE_DENSITY", "MUSCLE_MASS", "SLEEP_DURATION", "SLEEP_INTERRUPTION_COUNT", "SLEEP_SCHEDULE_DEVIATION", "RECOVERY_SCORE", "EXERCISE_DURATION", "POST_EXERCISE_RECOVERY", "WATER_INTAKE", "CALORIE_INTAKE", "NUTRITION_SCORE", "HYDRATION_STATUS", "RADIATION_EXPOSURE", "OXYGEN_CONCENTRATION", "CO2_CONCENTRATION", "ENVIRONMENT_TEMPERATURE", "HUMIDITY", "CABIN_PRESSURE", "SUIT_PRESSURE"]);
 const ASTRA_MIN_BASELINE = 20;
 const ASTRA_MIN_TOTAL = 35;
 

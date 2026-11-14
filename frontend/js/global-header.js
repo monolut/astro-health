@@ -4,8 +4,23 @@
 class GlobalHeader {
     constructor() {
         this.ensureDemoUsers();
+        this.ensureSleepNavigation();
         this.mount();
         this.bindEvents();
+    }
+
+    ensureSleepNavigation() {
+        document.querySelectorAll("aside .nav-links").forEach(list => {
+            if (list.querySelector('a[href="sleep.html"]')) return;
+            const link = document.createElement("a");
+            link.href = "sleep.html";
+            link.textContent = "🌙 Sleep & Recovery";
+            const item = document.createElement("li");
+            item.append(link);
+            const assessment = [...list.querySelectorAll("a")].find(anchor => anchor.href.endsWith("assessment.html"));
+            if (assessment?.parentElement) assessment.parentElement.after(item);
+            else list.append(item);
+        });
     }
 
     ensureDemoUsers() {

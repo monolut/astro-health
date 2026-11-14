@@ -2,6 +2,7 @@ class ChartsManager {
     constructor() {
         this.heartRateChart = null;
         this.spo2Chart = null;
+        this.historyMetricChart = null;
         this.metrics = [];
         this.init();
     }
@@ -9,6 +10,7 @@ class ChartsManager {
     async init() {
         this.bindQuickUpdateForm();
         this.bindMetricType();
+        document.getElementById("historyMetricType")?.addEventListener("change", event => this.renderHistoryChart(event.target.value));
         if (window.apiService?.isApiMode) await this.loadBackendData();
         else this.renderDemoCharts();
         this.initTimeButtons();
@@ -25,18 +27,43 @@ class ChartsManager {
             return;
         }
         try {
-            this.metrics = await window.apiService.getMetrics(user.astronautId);
+            const summary = await window.apiService.getHealthSummary(user.astronautId);
+            this.metrics = [...(summary.history || []), ...(summary.latest || [])];
             this.renderMetricCharts(this.metrics);
+            this.populateHistoryMetricSelect();
+            this.renderHistoryChart(document.getElementById("historyMetricType")?.value);
             await this.loadQuickUpdateHistory();
         } catch (error) {
             this.setQuickStatus(error.message);
             this.showChartMessage("vitalsChart", `Nu s-au putut încărca măsurătorile: ${error.message}`);
             this.showChartMessage("vitalsChartSpo2", `Nu s-au putut încărca măsurătorile: ${error.message}`);
+            this.showChartMessage("healthHistoryChart", `Nu s-a putut încărca istoricul: ${error.message}`);
         }
         document.querySelectorAll(".btn-time").forEach(button => {
             button.disabled = true;
             button.title = "Intervalele demonstrative sunt dezactivate în modul API.";
         });
+    }
+
+    populateHistoryMetricSelect() {
+        const select = document.getElementById("historyMetricType");
+        if (!select) return;
+        const types = [...new Set(this.metrics.map(metric => metric.metricType))].sort();
+        select.innerHTML = types.length ? types.map(type => `<option value="${escapeHtml(type)}">${escapeHtml(type.replaceAll("_", " "))}</option>`).join("") : '<option value="">Nicio metrică</option>';
+        if (types.includes("SLEEP_DURATION")) select.value = "SLEEP_DURATION";
+    }
+
+    renderHistoryChart(type) {
+        this.historyMetricChart?.destroy(); this.historyMetricChart = null;
+        const canvas = document.getElementById("healthHistoryChart");
+        if (!canvas) return;
+        const rows = this.metrics.filter(metric => metric.metricType === type).sort((a,b) => new Date(a.measuredAt) - new Date(b.measuredAt));
+        if (!rows.length) { this.showChartMessage("healthHistoryChart", "Nu există puncte istorice pentru metrica selectată în backend."); return; }
+        if (canvas.nextElementSibling?.classList.contains("no-data-message")) canvas.nextElementSibling.remove();
+        canvas.hidden = false;
+        if (typeof Chart === "undefined") { this.showChartMessage("healthHistoryChart", "Chart.js nu este disponibil; valorile rămân în medical records."); return; }
+        const simulated = rows.some(row => row.source === "SIMULATED");
+        this.historyMetricChart = new Chart(canvas.getContext("2d"), {type:"line",data:{labels:rows.map(row=>new Date(row.measuredAt).toLocaleString("ro-RO")),datasets:[{label:`${type.replaceAll("_"," ")} · ${rows[0].unit}${simulated ? " · DEMO / SIMULATED" : ""}`,data:rows.map(row=>Number(row.value)),borderColor:"#f59e0b",backgroundColor:"rgba(245,158,11,.12)",fill:true,tension:.2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#e2e8f0"}}},scales:{x:{ticks:{color:"#8892b0",maxTicksLimit:12},grid:{color:"#233554"}},y:{ticks:{color:"#8892b0"},grid:{color:"#233554"}}}}});
     }
 
     renderMetricCharts(metrics) {
@@ -83,6 +110,7 @@ class ChartsManager {
     }
 
     renderDemoCharts(range = "all") {
+        this.showChartMessage("healthHistoryChart", "DEMO mode-ul local nu are date sleep sau telemetrie istorică integrate.");
         if (typeof Chart === "undefined") {
             this.showChartMessage("vitalsChart", "Grafic indisponibil; folosește istoricul măsurătorilor.");
             this.showChartMessage("vitalsChartSpo2", "Grafic indisponibil; folosește istoricul măsurătorilor.");
@@ -118,7 +146,7 @@ class ChartsManager {
     bindMetricType() {
         const select = document.getElementById("quickMetricType");
         const unit = document.getElementById("quickMetricUnit");
-        const units = {HEART_RATE:"bpm",SPO2:"%",BLOOD_PRESSURE_SYSTOLIC:"mmHg",BLOOD_PRESSURE_DIASTOLIC:"mmHg",SLEEP_DURATION:"h",SLEEP_QUALITY:"score",MOOD_LEVEL:"score",STRESS_LEVEL:"score",FATIGUE_LEVEL:"score",WELLBEING_LEVEL:"score"};
+        const units = {HEART_RATE:"bpm",RESTING_HEART_RATE:"bpm",SPO2:"%",BLOOD_PRESSURE_SYSTOLIC:"mmHg",BLOOD_PRESSURE_DIASTOLIC:"mmHg",BODY_TEMPERATURE:"°C",BLOOD_GLUCOSE:"mg/dL",BODY_WEIGHT:"kg",BMI:"kg/m²",BONE_DENSITY:"g/cm²",MUSCLE_MASS:"kg",SLEEP_DURATION:"h",SLEEP_QUALITY:"score_1_5",SLEEP_INTERRUPTION_COUNT:"count",SLEEP_SCHEDULE_DEVIATION:"min",RECOVERY_SCORE:"%",MOOD_LEVEL:"score_1_5",STRESS_LEVEL:"score_1_5",FATIGUE_LEVEL:"score_1_5",WELLBEING_LEVEL:"score_1_5",ANXIETY_LEVEL:"score_1_5",EXERCISE_DURATION:"min",EXERCISE_INTENSITY:"score_1_5",PHYSICAL_ACTIVITY_LEVEL:"score_1_5",POST_EXERCISE_RECOVERY:"%",WATER_INTAKE:"mL",CALORIE_INTAKE:"kcal",NUTRITION_SCORE:"%",HYDRATION_STATUS:"%",RADIATION_EXPOSURE:"mSv",OXYGEN_CONCENTRATION:"%",CO2_CONCENTRATION:"ppm",ENVIRONMENT_TEMPERATURE:"°C",HUMIDITY:"%",CABIN_PRESSURE:"kPa",SUIT_PRESSURE:"kPa"};
         const update = () => { if (unit && select) unit.value = units[select.value] || ""; };
         select?.addEventListener("change", update);
         update();
@@ -144,7 +172,7 @@ class ChartsManager {
                 unit: document.getElementById("quickMetricUnit").value.trim(),
                 measuredAt: Number.isFinite(measuredAt) ? new Date(measuredAt).toISOString() : ""
             };
-            if (!Number.isFinite(metric.value) || metric.value < 0 || !metric.unit || !metric.measuredAt || measuredAt > Date.now()) {
+            if (!Number.isFinite(metric.value) || !metric.unit || !metric.measuredAt || measuredAt > Date.now()) {
                 this.setQuickStatus("Verifică valoarea, unitatea și data măsurătorii.");
                 return;
             }

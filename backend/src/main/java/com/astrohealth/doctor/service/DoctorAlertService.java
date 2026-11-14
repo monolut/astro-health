@@ -87,6 +87,7 @@ public class DoctorAlertService {
         String crewId = getDoctorCrewId(doctor);
 
         MedicalAlert alert = findCrewAlert(alertId, crewId);
+        rejectSimulatedAlertMutation(alert);
 
         if (alert.getStatus() != AlertStatus.ACTIVE) {
             throw new ResponseStatusException(
@@ -115,6 +116,7 @@ public class DoctorAlertService {
         String crewId = getDoctorCrewId(doctor);
 
         MedicalAlert alert = findCrewAlert(alertId, crewId);
+        rejectSimulatedAlertMutation(alert);
 
         if (alert.getStatus() == AlertStatus.RESOLVED) {
             throw new ResponseStatusException(
@@ -211,7 +213,15 @@ public class DoctorAlertService {
                 metric.getMeasuredAt(),
                 alert.getCreatedAt(),
                 alert.getAcknowledgedAt(),
-                alert.getResolvedAt()
+                alert.getResolvedAt(),
+                metric.getSource()
         );
+    }
+
+    private void rejectSimulatedAlertMutation(MedicalAlert alert) {
+        if (alert.getHealthMetric().getSource() == com.astrohealth.metrics.enums.MetricSource.SIMULATED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Simulated demonstration alerts are read-only");
+        }
     }
 }

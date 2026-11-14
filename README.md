@@ -1,50 +1,86 @@
 # ASTRA Health
 
-ASTRA Health uses a Vanilla JavaScript frontend in `frontend/` and a Spring Boot 4 / Java 21 backend in `backend/`. PostgreSQL is the persisted source of truth for backend accounts and health metrics. The frontend keeps a local demo mode for the modules that do not yet have backend APIs.
+ASTRA Health is a Java 21 / Spring Boot 4 service with a PostgreSQL database and a static Vanilla JavaScript frontend. PostgreSQL is the source of truth for accounts, check-ins, measurements, exercise sessions, alerts, and analytics.
 
-## Run locally
+## Start locally
 
-1. Install Java 21, Maven, PostgreSQL, and Python 3. Create a PostgreSQL database named `astro_health`.
-2. In a PowerShell terminal, set backend credentials and (recommended) generate a private 256-bit JWT secret:
+1. Install Java 21, Maven, PostgreSQL, and Python 3. Create a database named `astro_health`.
+2. Set database credentials and a private JWT secret in PowerShell:
 
    ```powershell
    $env:DB_USERNAME = "postgres"
    $env:DB_PASSWORD = "<your PostgreSQL password>"
    $env:JWT_SECRET = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+   $env:ASTRA_DEMO_DATA_ENABLED = "true"
    ```
 
-   Flyway applies the SQL migrations on startup; JPA validates the resulting schema. The backend still has a public default JWT key in `application.yaml`; set `JWT_SECRET` before use outside a local demo.
-3. From `backend/`, run `mvn spring-boot:run`. The API listens on `http://localhost:8080` and `GET /actuator/health` reports backend health.
-4. From the repository root, run `python -m http.server 5500 --directory frontend`, then open `http://localhost:5500/login.html`. The backend currently does not configure CORS; browser requests from port 5500 require CORS to be configured in the backend or a same-origin reverse proxy.
-5. The login and registration pages default to API mode. Their checkbox switches to the existing local demo authentication. On other pages, use the API Mode toggle in the sidebar or Settings. Set `window.ASTRA_API_ORIGIN` before `js/api.js` loads or set `localStorage.astra_api_origin` to change the backend origin.
+3. Start Spring Boot from `backend/`:
 
-The checked-in Maven wrapper is incomplete because `backend/.mvn/wrapper/maven-wrapper.properties` is absent. Use an installed Maven distribution until the wrapper is repaired. The frontend is static and has no package install step.
+   ```powershell
+   mvn spring-boot:run
+   ```
 
-## Integrated API contract
+   The API listens on `http://localhost:8080`; check `http://localhost:8080/actuator/health`.
+4. In a second terminal, serve the frontend from the repository root:
 
-The browser client centralizes URL construction, bearer-token handling, JSON parsing, and network/HTTP error messages in `frontend/js/api.js`.
+   ```powershell
+   python -m http.server 5500 --directory frontend
+   ```
 
-| Feature | Backend endpoint | Frontend behavior |
-| --- | --- | --- |
-| Login | `POST /api/v1/auth/login` | Stores the returned short-lived JWT session in localStorage and sends it as `Authorization: Bearer …`. |
-| Astronaut registration | `POST /api/v1/auth/register/astronaut` | Creates an astronaut account; public registration always creates the ASTRONAUT role. |
-| Astronaut roster | `GET /api/v1/astronauts` | Backend scopes astronauts to the signed-in astronaut or doctor’s crew. Used by the Medical Center and roster-based views. |
-| Medical profile | `GET /api/v1/astronauts/{id}` | Available in the API; role and crew are verified by backend. |
-| Measurements | `GET/POST /api/v1/astronauts/{id}/metrics` | Used by assessment, sleep, dashboard, records, medical views, and Digital Twin. The backend authorizes ownership/doctor crew access. |
-| Check-ins | `GET /api/v1/astronauts/me/check-ins`, `/today`; `POST /api/v1/astronauts/me/check-ins` | Available in the backend but not yet used by the frontend because it enforces mission-time submission windows. |
-| NASA OSDR import | `POST /api/v1/astronauts/{id}/nasa/...` | Backend import functionality exists; no frontend import workflow is connected. |
+5. Open `http://localhost:5500/login.html`. Use the API Mode checkbox. To view the seeded crew, register a doctor with crew ID `DEMO-CREW`, then sign in. If you register a different crew, restart the backend once to seed that crew's synthetic profiles.
 
-The existing backend permits doctor registration through `POST /api/v1/auth/register/doctor` without an authenticated doctor check. It has no administrator role or safe public medical-account enrollment flow. This backend behavior was left unchanged as requested.
+Set `ASTRA_DEMO_DATA_ENABLED=false` outside development. Synthetic astronaut accounts have random, unusable passwords; the doctor roster can view their records only through normal crew authorization.
 
-## Module status and limits
+The existing project has no checked-in Flyway migrations and has Flyway disabled. It uses the existing `spring.jpa.hibernate.ddl-auto=update` schema mechanism; an idempotent startup step removes stale Hibernate enum checks when expanding metric types. The demonstration data initializer is idempotent per crew and adds only profiles explicitly named `DEMO · …` and records with source `SIMULATED`. It does not alter user-submitted measurements. For production schema management, introduce versioned migrations before disabling Hibernate schema updates.
 
-- **Connected to backend:** authentication and astronaut registration; dashboard measurements; self-assessment measurements supported by the API; sleep duration/quality/fatigue; Medical Records measurement table and exports; Medical Center roster and measurements; Digital Twin measurements. These screens show backend connection errors and empty states instead of substituting demo values in API mode.
-- **Persisted metric types:** `HEART_RATE`, `SPO2`, systolic/diastolic blood pressure, `SLEEP_DURATION`, `SLEEP_QUALITY`, `MOOD_LEVEL`, `STRESS_LEVEL`, `FATIGUE_LEVEL`, and `WELLBEING_LEVEL`. Backend sources are `MANUAL`, `DEVICE`, `SIMULATED`, and `NASA_OSDR`.
-- **Partial/local only:** assessment symptoms, narrative notes, temperature, glucose, sleep bedtime/wake time/interruptions, medical notes, and symptom records have no matching backend fields/endpoints. Medical notes and reported symptoms remain browser-local. Assessment and sleep forms save their supported metrics as separate requests; if a request fails partway through, earlier metrics may already be persisted because the API has no batch transaction endpoint for these forms.
-- **Not connected to a backend feature:** smart alert retrieval/acknowledgement, environment monitoring, exercise sessions, medical records beyond health metrics, and health risk calculations. These rely on local/demo features or show unavailable status. The backend currently has no alert, exercise, environment, or clinical-risk endpoints.
-- **Clearly simulated:** charts with generated sample series, mission demo alerts, environmental samples, bone density, and exercise examples in demo mode. API mode does not label sample charts as real backend data. A metric whose source is `SIMULATED` remains simulated even though it is stored by the backend.
-- JWT access tokens expire after the backend’s configured TTL (15 minutes by default); sign in again when the API reports an expired session. No refresh-token endpoint exists.
+## Data model
+
+- `HealthMetric` is the shared, timestamped, numeric measurement model. Its `MetricType` covers cardiovascular, body, sleep/recovery, mental wellbeing, nutrition/hydration, exercise projections, and mission environment measurements. Canonical units and broad data-quality ranges are enforced in `MetricDefinition`; ranges are not clinical thresholds.
+- `HealthCheckIn` stores the check-in type/date, associated measurements, symptom severity, reported symptoms, and observations.
+- `ExerciseSession` stores exercise type, duration, 1–5 intensity, optional recovery score, time, notes, and source. Its duration/intensity/recovery values are also projected into the shared `HealthMetric` history for charts and trends.
+- `MedicalAlert` links to the source measurement. Simulated alerts are marked `SIMULATED` in the API and are read-only.
+- Existing patterns/trend services calculate informational statistics from stored history. No predictive medical AI or diagnosis is introduced.
+
+The default development initializer creates three synthetic astronaut profiles per crew. Per crew it writes 90 days of daily history (34 generic metric types per day), 270 evening check-ins, 135 exercise sessions, three exercise metric projections per session, and three explicitly marked demonstration sleep alerts. Recent short sleep is reflected in the synthetic fatigue, stress, mood, and recovery records. Restarting the app does not duplicate the seeded set.
+
+## Main API routes
+
+All routes use the existing bearer-token authentication and crew authorization rules.
+
+| Route | Purpose |
+| --- | --- |
+| `GET /api/v1/astronauts/me/health-summary` | Latest values by metric type plus 90-day history in one response. |
+| `GET /api/v1/doctors/me/astronauts/{id}/health-summary` | Same summary for an astronaut in the signed-in doctor's crew. |
+| `GET /api/v1/astronauts/me/metrics` | Paginated metric history with type, source, and date filters. |
+| `POST /api/v1/astronauts/me/quick-updates` | Save a validated manual measurement. |
+| `GET/POST /api/v1/astronauts/me/check-ins` | Read or submit a check-in and its measurements, symptoms, and observations. Check-ins remain restricted to the configured mission-time windows. |
+| `GET /api/v1/doctors/me/astronauts/{id}/check-ins` | Authorized check-in history for a doctor's assigned astronaut. |
+| `GET/POST /api/v1/astronauts/me/exercise-sessions` | Read or save structured exercise and recovery records. |
+| `GET /api/v1/doctors/me/astronauts/{id}/exercise-sessions` | Authorized exercise history for a doctor's assigned astronaut. |
+| `GET /api/v1/astronauts/me/health-trends` | Historical aggregates and trend series. |
+| `GET /api/v1/doctors/me/astronauts/{id}/health-trends` | Crew-authorized historical aggregates and trend series. |
+
+The frontend centralizes API calls and errors in `frontend/js/api.js`. `window.ASTRA_API_ORIGIN` or `localStorage.astra_api_origin` can override the backend origin. CORS permits local development origins on `localhost` and `127.0.0.1`.
+
+## Connected pages
+
+- **Dashboard:** fetches one health summary and renders current cardiovascular, body, sleep, wellbeing, exercise, nutrition/hydration, and environment values with timestamps and sources.
+- **Telemetry:** charts heart rate, SpO₂, and a selected metric's 90-day history; validated Quick Updates save to PostgreSQL.
+- **Sleep & Recovery:** displays latest sleep, interruption, recovery, fatigue, stress, mood, and wellbeing values plus the 90-day sleep trend.
+- **Self-Assessment:** saves supported measurements and check-in symptom/observation details. It reports failure if persistence fails.
+- **Exercise & Countermeasures:** saves structured exercise sessions to the backend; demo/local workouts remain separate in local mode.
+- **Health Insights:** reads historical backend trends, patterns, and timeline events. Statistical signals are informational and source-labeled.
+- **Medical Center and Medical Profiles:** load the authorized crew, latest metric summaries, alerts, measurements, timeline, submitted observations, and exercise history.
+- **Medical Records:** loads measurements from the API and labels simulated records as `DEMO / SIMULATED`.
+
+Digital Twin anatomical values, bone scan interaction, NASA import UI, and local demo mode are not connected to a live sensor/measurement service. API mode does not substitute static values when a backend metric is missing; it shows `Not available`, a backend error, or an empty state.
 
 ## Verification
 
-All frontend JavaScript files pass `node --check`, and `git diff --check` passes. Automated backend tests, backend startup, live HTTP requests, browser navigation, and PostgreSQL persistence could not be verified in this environment: Java/Maven are not installed, the Maven wrapper metadata is missing, and there is no running PostgreSQL instance available. No claim of database persistence testing is made.
+Run backend tests with `mvn test` from `backend/`. Frontend scripts can be syntax-checked with:
+
+```powershell
+Get-ChildItem frontend/js/*.js | ForEach-Object { node --check $_.FullName }
+```
+
+The initial integration test uses the configured PostgreSQL database; it verifies startup and persistent synthetic record counts. Do not point test runs at a production database. JWT access tokens expire after the configured TTL (15 minutes by default); there is no refresh-token endpoint.

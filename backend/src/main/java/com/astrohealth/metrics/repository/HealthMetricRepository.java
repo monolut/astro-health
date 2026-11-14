@@ -24,6 +24,14 @@ public interface HealthMetricRepository
         extends JpaRepository<HealthMetric, Long>,
         JpaSpecificationExecutor<HealthMetric> {
 
+    boolean existsBySource(MetricSource source);
+
+    @Query(value = "select distinct on (metric_type) * from health_metrics where astronaut_id = :astronautId order by metric_type, measured_at desc, id desc", nativeQuery = true)
+    List<HealthMetric> latestByMetricType(@Param("astronautId") Long astronautId);
+
+    List<HealthMetric> findAllByAstronaut_IdAndMeasuredAtGreaterThanEqualOrderByMeasuredAtAscIdAsc(
+            Long astronautId, Instant from);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select metric from HealthMetric metric where metric.id = :id")
     Optional<HealthMetric> findByIdForUpdate(@Param("id") Long id);

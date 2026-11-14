@@ -130,7 +130,7 @@ class MedicalRecordsManager {
                 value: m.value,
                 unit: m.unit || names[m.metricType]?.[1] || "",
                 timestamp: m.measuredAt || m.createdAt,
-                source: `${m.source || "BACKEND"} · PostgreSQL`
+                source: `${m.source === "SIMULATED" ? "DEMO / SIMULATED" : (m.source || "BACKEND")} · PostgreSQL`
             }));
         }
         // Colectează din ghiduri medicale, mediu și demo

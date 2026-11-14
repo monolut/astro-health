@@ -196,6 +196,7 @@ class SelfAssessmentManager {
 
     getTodayDateString() {
         const now = new Date();
+        if (window.apiService?.isApiMode) return now.toISOString().slice(0, 10);
         return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     }
 
@@ -224,7 +225,8 @@ class SelfAssessmentManager {
         if (!list) return;
 
         const now = new Date();
-        const currentMinutes = now.getHours() * 60 + now.getMinutes();
+        const currentMinutes = (window.apiService?.isApiMode ? now.getUTCHours() : now.getHours()) * 60
+            + (window.apiService?.isApiMode ? now.getUTCMinutes() : now.getMinutes());
 
         let urgentSlot = null;
         let urgentMessage = "";
@@ -379,12 +381,15 @@ class SelfAssessmentManager {
             const metricInputs = [
                 ["inputHeartRate", "HEART_RATE", "bpm"], ["inputSpO2", "SPO2", "%"],
                 ["inputSysBP", "BLOOD_PRESSURE_SYSTOLIC", "mmHg"], ["inputDiaBP", "BLOOD_PRESSURE_DIASTOLIC", "mmHg"],
-                ["inputSleepHours", "SLEEP_DURATION", "h"], ["inputSleepQuality", "SLEEP_QUALITY", "score"],
-                ["inputFatigue", "FATIGUE_LEVEL", "score"], ["inputMood", "MOOD_LEVEL", "score"],
-                ["inputStress", "STRESS_LEVEL", "score"], ["inputMotivation", "WELLBEING_LEVEL", "score"]
+                ["inputTemp", "BODY_TEMPERATURE", "°C"], ["inputGlucose", "BLOOD_GLUCOSE", "mg/dL"],
+                ["inputSleepHours", "SLEEP_DURATION", "h"], ["inputSleepQuality", "SLEEP_QUALITY", "score_1_5"],
+                ["inputSleepInterruptions", "SLEEP_INTERRUPTION_COUNT", "count"],
+                ["inputFatigue", "FATIGUE_LEVEL", "score_1_5"], ["inputMood", "MOOD_LEVEL", "score_1_5"],
+                ["inputStress", "STRESS_LEVEL", "score_1_5"], ["inputMotivation", "WELLBEING_LEVEL", "score_1_5"]
             ];
+            const measuredAt = new Date().toISOString();
             const toScore = (raw) => ({
-                "very poor": 1, "very bad": 1, poor: 2, bad: 2, low: 2,
+                "very poor": 1, "very bad": 1, poor: 2, bad: 2, low: 1,
                 fair: 3, neutral: 3, moderate: 3, good: 4, high: 4,
                 "very good": 5, "very high": 5, excellent: 5
             }[String(raw).toLowerCase()] || Number(raw));
@@ -393,19 +398,24 @@ class SelfAssessmentManager {
                 const el = document.getElementById(id);
                 const raw = el?.value;
                 if (el?.tagName === "SELECT" && !this.explicitMetricSelections.has(id)) return null;
-                const value = raw === "" || raw == null ? null : (unit === "score" ? toScore(raw) : Number(raw));
+                const value = raw === "" || raw == null ? null : (unit.startsWith("score") ? toScore(raw) : Number(raw));
                 return value == null || !Number.isFinite(value) ? null : {
-                    metricType, value, unit, measuredAt: new Date().toISOString(), source: "MANUAL"
+                    metricType, value, unit, measuredAt, source: "MANUAL"
                 };
             }).filter(Boolean);
 
-            if (!entries.length) {
-                alert("Introdu cel puțin o valoare măsurată înainte de a finaliza.");
+            if (!entries.length && !formData.symptoms.list.length && !formData.wellbeing.notes.trim()) {
+                alert("Introdu cel puțin o măsurătoare, un simptom sau o observație înainte de a finaliza.");
                 return;
             }
 
             try {
-                const saved = await window.apiService.createCheckIn({ type: checkinType, date: todayStr, metrics: entries });
+                const saved = await window.apiService.createCheckIn({
+                    type: checkinType, date: todayStr, metrics: entries,
+                    symptomSeverity: formData.symptoms.severity,
+                    reportedSymptoms: formData.symptoms.list.join(", "),
+                    observations: formData.wellbeing.notes
+                });
                 result = {
                     success: true,
                     data: {

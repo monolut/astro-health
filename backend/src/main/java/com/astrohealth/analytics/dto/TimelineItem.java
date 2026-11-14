@@ -7,4 +7,5 @@ import java.util.List;
 
 public record TimelineItem(String eventType, Long eventId, Instant timestamp,
         CheckInType checkInType, LocalDate checkInDate,
-        List<TimelineMetric> metrics, TimelineAlert alert) {}
+        List<TimelineMetric> metrics, TimelineAlert alert,
+        String symptomSeverity, String reportedSymptoms, String observations) {}

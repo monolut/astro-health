@@ -19,6 +19,8 @@ public interface HealthCheckInRepository extends
         JpaRepository<HealthCheckIn, Long>,
         JpaSpecificationExecutor<HealthCheckIn> {
 
+    List<HealthCheckIn> findAllByAstronaut_IdOrderBySubmittedAtDesc(Long astronautId);
+
     boolean existsByAstronautIdAndCheckInDateAndType(
             Long astronautId,
             LocalDate checkInDate,

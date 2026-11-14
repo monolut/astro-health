@@ -3,7 +3,6 @@ package com.astrohealth.metrics.dto;
 import com.astrohealth.metrics.enums.MetricSource;
 import com.astrohealth.metrics.enums.MetricType;
 
-import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -17,7 +16,6 @@ public record CreateHealthMetricRequest(
         MetricType metricType,
 
         @NotNull(message = "Metric value is required")
-        @DecimalMin(value = "0.0", message = "Metric value cannot be negative")
         BigDecimal value,
 
         @NotBlank(message = "Unit is required")

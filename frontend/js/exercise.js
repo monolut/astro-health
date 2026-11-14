@@ -5,6 +5,7 @@ class ExerciseManager {
         this.boneKey = "astra_bone_density";
         this.muscleChartInstance = null;
         this.historyChartInstance = null;
+        this.backendWorkouts = [];
         this.init();
     }
 
@@ -19,7 +20,7 @@ class ExerciseManager {
         }
         if (apiMode && user?.astronautId) {
             this.currentAstronautId = String(user.astronautId);
-            document.getElementById("exerciseDataNotice").textContent = "Jurnalul exercițiilor este păstrat local pe acest dispozitiv; API-ul nu expune salvarea antrenamentelor sau măsurători BMD. Recomandările sunt orientative, nu provin din evaluarea backend.";
+            document.getElementById("exerciseDataNotice").textContent = "Antrenamentele și scorul de recuperare sunt salvate și citite din backend. Scanarea BMD nu este conectată la un dispozitiv medical.";
             const select = document.getElementById("astronautSelect");
             if (select) select.hidden = true;
             document.getElementById("simulateBoneScanBtn").hidden = true;
@@ -41,7 +42,8 @@ class ExerciseManager {
             this.handleFormSubmit();
         });
         document.getElementById("simulateBoneScanBtn").addEventListener("click", () => this.simulateBoneScan());
-        this.renderAll();
+        if (apiMode) this.loadBackendWorkouts();
+        else this.renderAll();
     }
 
     storageRead(key) {
@@ -54,6 +56,7 @@ class ExerciseManager {
     }
 
     getWorkouts() {
+        if (window.apiService?.isApiMode) return this.backendWorkouts;
         const raw = this.storageRead(`${this.storageKey}_${this.currentAstronautId}`);
         if (raw === null) return window.apiService?.isApiMode ? [] : this.getDemoWorkouts();
         try {
@@ -61,6 +64,24 @@ class ExerciseManager {
             return Array.isArray(list) ? list.filter((item) => item && Number.isFinite(Number(item.duration))) : [];
         } catch (error) {
             return [];
+        }
+    }
+
+    async loadBackendWorkouts() {
+        try {
+            const rows = await window.apiService.getExerciseSessions(this.currentAstronautId);
+            this.backendWorkouts = rows.map(row => ({id:row.id,type:row.exerciseType,name:row.exerciseType,duration:row.durationMinutes,
+                intensity:({1:"Low",2:"Low",3:"Moderate",4:"High",5:"Max"})[row.intensity] || "—",
+                details:[row.recoveryScore == null ? "" : `Recovery ${row.recoveryScore}%`, row.notes || ""].filter(Boolean).join(" · "),
+                createdAt:row.startedAt,source:row.source,demo:row.source === "SIMULATED"}));
+            document.getElementById("exerciseDataNotice").textContent = this.backendWorkouts.some(row => row.demo)
+                ? "Jurnal din backend · înregistrările SIMULATED sunt marcate DEMO. Recomandările sunt orientative."
+                : "Jurnalul exercițiilor și recuperării este încărcat din backend. Recomandările sunt orientative.";
+            this.renderAll();
+        } catch (error) {
+            this.backendWorkouts = [];
+            document.getElementById("exerciseDataNotice").textContent = `Jurnalul backend nu s-a putut încărca: ${error.message}`;
+            this.renderAll();
         }
     }
 
@@ -126,7 +147,15 @@ class ExerciseManager {
         ];
     }
 
-    saveWorkout(workout) {
+    async saveWorkout(workout) {
+        if (window.apiService?.isApiMode) {
+            const level = ({Low:1,Moderate:3,High:4,Max:5})[workout.intensity] || 3;
+            const saved = await window.apiService.createExerciseSession({exerciseType:`${workout.type}: ${workout.name}`.slice(0,80),
+                durationMinutes:workout.duration,intensity:level,recoveryScore:workout.recoveryScore,startedAt:workout.createdAt,notes:workout.details || null});
+            this.backendWorkouts.unshift({id:saved.id,type:saved.exerciseType.split(":")[0],name:saved.exerciseType,duration:saved.durationMinutes,
+                intensity:workout.intensity,details:saved.notes || "",createdAt:saved.startedAt,source:saved.source,demo:false});
+            return true;
+        }
         const key = `${this.storageKey}_${this.currentAstronautId}`;
         // First manual entry starts a clean persistent log instead of mixing in sample data.
         const current = this.storageRead(key) === null ? [] : this.getWorkouts();
@@ -166,7 +195,7 @@ class ExerciseManager {
         }
     }
 
-    handleFormSubmit() {
+    async handleFormSubmit() {
         const name = document.getElementById("logName").value.trim();
         const duration = Number(document.getElementById("logDuration").value);
         if (!name || !Number.isInteger(duration) || duration < 5 || duration > 180) return;
@@ -177,15 +206,20 @@ class ExerciseManager {
             duration,
             intensity: document.getElementById("logIntensity").value,
             details: document.getElementById("logDetails").value.trim(),
+            recoveryScore: document.getElementById("logRecovery").value === "" ? null : Number(document.getElementById("logRecovery").value),
             createdAt: new Date().toISOString()
         };
-        if (!this.saveWorkout(workout)) {
+        if (workout.recoveryScore !== null && (!Number.isInteger(workout.recoveryScore) || workout.recoveryScore < 0 || workout.recoveryScore > 100)) return;
+        if (window.apiService?.isApiMode) {
+            try { await this.saveWorkout(workout); }
+            catch (error) { alert(`Antrenamentul nu a putut fi salvat în backend: ${error.message}`); return; }
+        } else if (!await this.saveWorkout(workout)) {
             alert("Antrenamentul nu a putut fi salvat. Verifică disponibilitatea spațiului local.");
             return;
         }
         document.getElementById("workoutLogForm").reset();
         this.renderAll();
-        alert("Antrenamentul a fost salvat local.");
+        alert(window.apiService?.isApiMode ? "Antrenamentul a fost salvat în backend." : "Antrenamentul a fost salvat local.");
     }
 
     isToday(workout) {

@@ -180,6 +180,24 @@ class ApiService {
         return this.request(`/astronauts/me/check-ins?${params}`);
     }
 
+    getAstronautCheckIns(astronautId) {
+        if (window.authService?.getSession()?.role === "DOCTOR") {
+            return this.request(`/doctors/me/astronauts/${encodeURIComponent(astronautId)}/check-ins`);
+        }
+        return this.getCheckIns();
+    }
+
+    getExerciseSessions(astronautId) {
+        if (window.authService?.getSession()?.role === "DOCTOR") {
+            return this.request(`/doctors/me/astronauts/${encodeURIComponent(astronautId)}/exercise-sessions`);
+        }
+        return this.request("/astronauts/me/exercise-sessions");
+    }
+
+    createExerciseSession(session) {
+        return this.request("/astronauts/me/exercise-sessions", {method:"POST", body:JSON.stringify(session)});
+    }
+
     getTodayCheckIns() {
         return this.request("/astronauts/me/check-ins/today");
     }
@@ -219,6 +237,10 @@ class ApiService {
         return isDoctor
             ? `/doctors/me/astronauts/${encodeURIComponent(astronautId)}/${resource}`
             : `/astronauts/me/${resource}`;
+    }
+
+    getHealthSummary(astronautId) {
+        return this.request(this.analyticsPath("health-summary", astronautId));
     }
 
     async getHealthTrends(astronautId, {from, to, metricType, pageSize = 100} = {}) {

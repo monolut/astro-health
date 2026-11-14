@@ -123,7 +123,8 @@ public class HealthAlertEngine {
                 lockedMetric.getMeasuredAt(),
                 saved.getCreatedAt(),
                 saved.getAcknowledgedAt(),
-                saved.getResolvedAt()
+                saved.getResolvedAt(),
+                lockedMetric.getSource()
         );
 
         eventPublisher.publishEvent(

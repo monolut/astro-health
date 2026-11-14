@@ -13,14 +13,18 @@ class MedicalPortalData {
         if (!this.isApi) return this.loadDemoCrewData();
         const [monitoring, alerts] = await Promise.all([window.apiService.getDoctorMonitoring(), window.apiService.getDoctorAlerts()]);
         const crew = Array.isArray(monitoring?.astronauts) ? monitoring.astronauts : [];
-        const metricResults = await Promise.allSettled(crew.map(person => window.apiService.getDoctorMetricPage(person.astronautId, {page: 0, size: 100})));
+        const metricResults = await Promise.allSettled(crew.map(person => window.apiService.getHealthSummary(person.astronautId)));
         crew.forEach((person, index) => {
             const result = metricResults[index];
-            person.metrics = result.status === "fulfilled" ? (result.value?.content || []) : [];
+            person.metrics = result.status === "fulfilled"
+                ? [...(result.value?.history || []), ...(result.value?.latest || [])]
+                : [];
             if (!person.metrics.length && person.latestMeasurement) person.metrics = [person.latestMeasurement];
             person.metricLoadError = result.status === "rejected" ? result.reason?.message : "";
         });
-        return {crew, alerts: Array.isArray(alerts) ? alerts : [], monitoring, source: "REAL"};
+        const hasSimulated = crew.some(person => person.metrics.some(metric => metric.source === "SIMULATED"));
+        const hasReal = crew.some(person => person.metrics.some(metric => metric.source !== "SIMULATED"));
+        return {crew, alerts: Array.isArray(alerts) ? alerts : [], monitoring, source: hasSimulated && hasReal ? "BACKEND · MIXED" : hasSimulated ? "BACKEND · DEMO DATA" : "BACKEND · REAL DATA"};
     }
 
     loadDemoCrewData() {
@@ -58,14 +62,18 @@ class MedicalPortalData {
             return {code: "GREEN", label: "No demo warning · DEMO", reason: "Status demonstrativ; nu reprezintă clasificare clinică."};
         }
         const active = alerts.filter(alert => String(alert.astronautId) === String(person.astronautId) && alert.status !== "RESOLVED");
-        if (active.some(alert => alert.severity === "CRITICAL")) return {code: "RED", label: "Critical · backend alert", reason: "Există o alertă backend CRITICAL neînchisă."};
+        const realAlerts = active.filter(alert => alert.source !== "SIMULATED");
+        const demoAlerts = active.filter(alert => alert.source === "SIMULATED");
+        if (realAlerts.some(alert => alert.severity === "CRITICAL")) return {code: "RED", label: "Critical · backend alert", reason: "Există o alertă backend CRITICAL neînchisă."};
         const latest = this.latestMetrics(person.metrics);
-        if (!latest.size) return active.length
-            ? {code: "YELLOW", label: "Attention required", reason: `${active.length} alerte backend deschise sau confirmate; biometria curentă nu este disponibilă.`}
+        if (!latest.size) return realAlerts.length
+            ? {code: "YELLOW", label: "Attention required", reason: `${realAlerts.length} alerte backend deschise sau confirmate; biometria curentă nu este disponibilă.`}
             : {code: "GRAY", label: "Not available", reason: "Nu există măsurători disponibile pentru a determina statusul."};
+        const latestSources = [...latest.values()].map(metric => metric.source);
+        if (latestSources.every(source => source === "SIMULATED")) return {code: "GRAY", label: "DEMO / SIMULATED", reason: "Măsurătorile și alerta asociată sunt sintetice; nu se atribuie un status operațional astronautului."};
         const dataAt = this.lastDataAt(person);
         const stale = !dataAt || now - Date.parse(dataAt) > 24 * 60 * 60 * 1000;
-        if (active.length || stale) return {code: "YELLOW", label: "Attention required", reason: active.length ? `${active.length} alerte backend deschise sau confirmate.` : stale ? "Date indisponibile ori ultima activitate depășește 24 de ore." : "Datele necesită verificare."};
+        if (realAlerts.length || demoAlerts.length || stale) return {code: "YELLOW", label: demoAlerts.length && !realAlerts.length ? "DEMO alert · simulated" : "Attention required", reason: demoAlerts.length && !realAlerts.length ? "Există alertă demonstrativă asociată exclusiv unei măsurători simulate." : realAlerts.length ? `${realAlerts.length} alerte backend deschise sau confirmate.` : "Date indisponibile ori ultima activitate depășește 24 de ore."};
         return {code: "GREEN", label: "No open backend alerts", reason: "Există măsurători recente și nu există alerte backend neînchise; nu este un diagnostic."};
     }
 

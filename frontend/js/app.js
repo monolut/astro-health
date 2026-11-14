@@ -44,7 +44,13 @@ class App {
             return;
         }
         try {
-            const metrics = apiService.isApiMode ? await apiService.getMetrics(this.currentAstronautId) : null;
+            let metrics = null;
+            if (apiService.isApiMode) {
+                const summary = await apiService.getHealthSummary(this.currentAstronautId);
+                this.healthSummary = summary;
+                metrics = [...(summary.history || []), ...(summary.latest || [])]
+                    .sort((a, b) => new Date(b.measuredAt) - new Date(a.measuredAt));
+            }
             const vitals = apiService.isApiMode ? this.latestVitals(metrics) : DEMO_DATA.vitals[this.currentAstronautId];
             this.renderVitals(vitals);
             if (apiService.isApiMode && this.user?.role === "ASTRONAUT") {
@@ -117,7 +123,16 @@ class App {
         return {
             heartRate: card("HEART_RATE"), spo2: card("SPO2"), sleep: card("SLEEP_DURATION"),
             mood: card("MOOD_LEVEL"), stress: card("STRESS_LEVEL"), fatigue: card("FATIGUE_LEVEL"),
-            bloodPressure: sys && dia ? {value: `${sys.value}/${dia.value}`, unit: "mmHg", status: "recorded"} : null
+            temperature: card("BODY_TEMPERATURE"), glucose: card("BLOOD_GLUCOSE"),
+            cardiovascular: card("CARDIOVASCULAR_STATUS"),
+            sleepQuality: card("SLEEP_QUALITY"), recovery: card("RECOVERY_SCORE"),
+            wellbeing: card("WELLBEING_LEVEL"), exercise: card("EXERCISE_DURATION"),
+            weight: card("BODY_WEIGHT"), bmi: card("BMI"), boneDensity: card("BONE_DENSITY"), muscleMass: card("MUSCLE_MASS"),
+            water: card("WATER_INTAKE"), nutrition: card("NUTRITION_SCORE"), hydration: card("HYDRATION_STATUS"),
+            calories: card("CALORIE_INTAKE"),
+            radiation: card("RADIATION_EXPOSURE"), oxygen: card("OXYGEN_CONCENTRATION"), co2: card("CO2_CONCENTRATION"),
+            cabinTemperature: card("ENVIRONMENT_TEMPERATURE"), cabinHumidity: card("HUMIDITY"), cabinPressure: card("CABIN_PRESSURE"),
+            bloodPressure: sys && dia ? {value: `${sys.value}/${dia.value}`, unit: "mmHg", status: "recorded", measuredAt: sys.measuredAt, source: sys.source} : null
         };
     }
 
@@ -130,8 +145,15 @@ class App {
             {key: "heartRate", label: "Ritm Cardiac"},
             {key: "spo2", label: "Oxigen (SpO2)"},
             {key: "bloodPressure", label: "Tensiune Arterială"},
-            {key: "sleep", label: "Durată Somn"}, {key: "mood", label: "Stare Emoțională"},
-            {key: "stress", label: "Nivel Stres"}, {key: "fatigue", label: "Oboseală"}
+            {key: "temperature", label: "Temperatură"}, {key: "glucose", label: "Glicemie"}, {key: "cardiovascular", label: "Status cardiovascular · scor"},
+            {key: "weight", label: "Greutate"}, {key: "bmi", label: "BMI"}, {key: "boneDensity", label: "Densitate osoasă"}, {key: "muscleMass", label: "Masă musculară"},
+            {key: "sleep", label: "Durată Somn"}, {key: "sleepQuality", label: "Calitate Somn"},
+            {key: "recovery", label: "Recuperare"}, {key: "exercise", label: "Exercițiu"},
+            {key: "mood", label: "Stare Emoțională"}, {key: "wellbeing", label: "Stare de bine"},
+            {key: "stress", label: "Nivel Stres"}, {key: "fatigue", label: "Oboseală"},
+            {key: "water", label: "Hidratare · aport apă"}, {key: "calories", label: "Aport caloric"}, {key: "nutrition", label: "Scor nutriție"}, {key: "hydration", label: "Status hidratare"},
+            {key: "radiation", label: "Expunere radiații"}, {key: "oxygen", label: "Oxigen cabină"}, {key: "co2", label: "CO₂ cabină"},
+            {key: "cabinTemperature", label: "Temperatură cabină"}, {key: "cabinHumidity", label: "Umiditate cabină"}, {key: "cabinPressure", label: "Presiune cabină"}
         ];
 
         if (!vitals || typeof vitals !== "object") {
@@ -140,15 +162,20 @@ class App {
         }
         mapping.forEach(m => {
             const item = vitals[m.key];
-            if (!item) return;
+            if (!item && !apiService.isApiMode) return;
 
             const card = document.createElement("div");
             card.className = "metric-card";
+            if (!item) {
+                card.innerHTML = `<div class="metric-title">${escapeHtml(m.label)}</div><div class="metric-value">Not available</div><div class="metric-status">Nicio măsurătoare returnată de backend</div>`;
+                grid.appendChild(card);
+                return;
+            }
             card.innerHTML = `
                 <div class="metric-title">${escapeHtml(m.label)}</div>
                 <div class="metric-value">${escapeHtml(item.value)} <span style="font-size:0.9rem; color:var(--text-muted);">${escapeHtml(item.unit)}</span></div>
                 <div class="metric-status status-${escapeHtml(item.status)}">${escapeHtml(item.status).toUpperCase()}</div>
-                <div style="font-size:.7rem;color:var(--text-muted)">Stocat prin API · sursă măsurătoare: ${escapeHtml(item.source || "necunoscută")}</div>
+                <div style="font-size:.7rem;color:var(--text-muted)">${item.source === "SIMULATED" ? "DEMO · simulare" : "Sursă"}: ${escapeHtml(item.source || "necunoscută")} · ${escapeHtml(item.measuredAt ? new Date(item.measuredAt).toLocaleString("ro-RO") : "timp indisponibil")}</div>
             `;
             grid.appendChild(card);
         });

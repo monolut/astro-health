@@ -96,6 +96,9 @@ public class HealthCheckInService {
                 .astronaut(astronaut)
                 .type(request.type())
                 .checkInDate(request.date())
+                .symptomSeverity(clean(request.symptomSeverity()))
+                .reportedSymptoms(clean(request.reportedSymptoms()))
+                .observations(clean(request.observations()))
                 .build();
 
         HealthCheckIn savedCheckIn =
@@ -120,6 +123,9 @@ public class HealthCheckInService {
                 savedCheckIn.getType(),
                 savedCheckIn.getCheckInDate(),
                 savedCheckIn.getSubmittedAt(),
+                savedCheckIn.getSymptomSeverity(),
+                savedCheckIn.getReportedSymptoms(),
+                savedCheckIn.getObservations(),
                 savedMetrics.stream()
                         .map(this::mapToResponse)
                         .toList()
@@ -302,6 +308,8 @@ public class HealthCheckInService {
             CheckInMetricRequest request
     ) {
 
+        MetricDefinition.validate(request.metricType(), request.value(), request.unit());
+
         Instant measuredAt = request.measuredAt() != null
                 ? request.measuredAt()
                 : Instant.now();
@@ -339,8 +347,21 @@ public class HealthCheckInService {
                 checkIn.getType(),
                 checkIn.getCheckInDate(),
                 checkIn.getSubmittedAt(),
+                checkIn.getSymptomSeverity(),
+                checkIn.getReportedSymptoms(),
+                checkIn.getObservations(),
                 metrics
         );
+    }
+
+    @Transactional(readOnly = true)
+    public List<HealthCheckInResponse> getAstronautCheckIns(Long astronautId) {
+        return healthCheckInRepository.findAllByAstronaut_IdOrderBySubmittedAtDesc(astronautId)
+                .stream().map(this::mapToCheckInResponse).toList();
+    }
+
+    private String clean(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     private HealthMetricResponse mapToResponse(

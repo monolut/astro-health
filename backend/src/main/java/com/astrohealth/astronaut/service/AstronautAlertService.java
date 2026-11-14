@@ -44,7 +44,8 @@ public class AstronautAlertService {
                 metric.getMeasuredAt(),
                 alert.getCreatedAt(),
                 alert.getAcknowledgedAt(),
-                alert.getResolvedAt()
+                alert.getResolvedAt(),
+                metric.getSource()
         );
     }
 }

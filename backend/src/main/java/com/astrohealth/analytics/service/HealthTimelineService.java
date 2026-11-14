@@ -98,16 +98,19 @@ public class HealthTimelineService {
     }
     private TimelineItem checkInItem(HealthCheckIn c, List<TimelineMetric> metrics) {
         String event = c.getType().name() + "_CHECK_IN";
-        return new TimelineItem(event, c.getId(), c.getSubmittedAt(), c.getType(), c.getCheckInDate(), metrics, null);
+        return new TimelineItem(event, c.getId(), c.getSubmittedAt(), c.getType(), c.getCheckInDate(), metrics, null,
+                c.getSymptomSeverity(), c.getReportedSymptoms(), c.getObservations());
     }
     private TimelineItem quickItem(HealthMetric m) {
         return new TimelineItem("QUICK_UPDATE", m.getId(), m.getMeasuredAt(), null, null,
-                List.of(new TimelineMetric(m.getId(), m.getMetricType(), m.getValue(), m.getUnit(), m.getSource())), null);
+                List.of(new TimelineMetric(m.getId(), m.getMetricType(), m.getValue(), m.getUnit(), m.getSource())), null,
+                null, null, null);
     }
     private TimelineItem alertItem(MedicalAlert a) {
         HealthMetric m = a.getHealthMetric();
         TimelineMetric metric = new TimelineMetric(m.getId(), m.getMetricType(), m.getValue(), m.getUnit(), m.getSource());
         TimelineAlert alert = new TimelineAlert(a.getType(), a.getSeverity(), a.getStatus(), a.getTitle(), a.getDescription());
-        return new TimelineItem("MEDICAL_ALERT", a.getId(), a.getCreatedAt(), null, null, List.of(metric), alert);
+        return new TimelineItem("MEDICAL_ALERT", a.getId(), a.getCreatedAt(), null, null, List.of(metric), alert,
+                null, null, null);
     }
 }

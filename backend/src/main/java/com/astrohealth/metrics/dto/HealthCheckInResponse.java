@@ -19,6 +19,12 @@ public record HealthCheckInResponse(
 
         Instant submittedAt,
 
+        String symptomSeverity,
+
+        String reportedSymptoms,
+
+        String observations,
+
         List<HealthMetricResponse> metrics
 
 ) {

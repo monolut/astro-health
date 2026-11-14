@@ -12,7 +12,6 @@ public record CreateQuickUpdateRequest(
         MetricType metricType,
 
         @NotNull(message = "Value is required")
-        @DecimalMin(value = "0.0", message = "Value cannot be negative")
         @Digits(integer = 8, fraction = 4)
         BigDecimal value,
 

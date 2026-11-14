@@ -49,14 +49,27 @@
             <div class="panel-title">Saturație oxigen · %</div>
             <div class="chart-wrapper" style="height: 280px; margin-top: 15px;"><canvas id="vitalsChartSpo2"></canvas></div>
         </div>
+        <div class="panel-box">
+            <div class="panel-title">Istoric metrică · ultimele 90 de zile</div>
+            <label for="historyMetricType">Metrică</label><select id="historyMetricType"><option value="">Se încarcă…</option></select>
+            <div class="chart-wrapper" style="height: 360px; margin-top: 15px;"><canvas id="healthHistoryChart"></canvas></div>
+        </div>
         <section class="panel-box" aria-labelledby="quickUpdateTitle">
             <div class="panel-title" id="quickUpdateTitle">Quick Update · măsurătoare suplimentară</div>
-            <p style="color:var(--text-muted);margin-bottom:14px">Aceste măsurători sunt salvate individual și nu modifică statusul check-in-urilor zilnice. Sursa înregistrată de backend este MANUAL.</p>
+            <p style="color:var(--text-muted);margin-bottom:14px">Unitățile sunt stabilite de tipul metricii; scorurile de dispoziție, stres, oboseală și intensitate folosesc scala 1–5. Înregistrările sunt MANUAL și nu schimbă check-in-urile.</p>
             <form id="quickUpdateForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end">
                 <label class="form-group" for="quickMetricType">Indicator
-                    <select id="quickMetricType" required><option value="HEART_RATE">Heart rate</option><option value="SPO2">SpO₂</option><option value="BLOOD_PRESSURE_SYSTOLIC">Blood pressure · systolic</option><option value="BLOOD_PRESSURE_DIASTOLIC">Blood pressure · diastolic</option><option value="SLEEP_DURATION">Sleep duration</option><option value="SLEEP_QUALITY">Sleep quality</option><option value="MOOD_LEVEL">Mood</option><option value="STRESS_LEVEL">Stress</option><option value="FATIGUE_LEVEL">Fatigue</option><option value="WELLBEING_LEVEL">Wellbeing</option></select>
+                    <select id="quickMetricType" required>
+                        <option value="HEART_RATE">Heart rate</option><option value="RESTING_HEART_RATE">Resting heart rate</option><option value="SPO2">SpO₂</option><option value="BLOOD_PRESSURE_SYSTOLIC">Blood pressure · systolic</option><option value="BLOOD_PRESSURE_DIASTOLIC">Blood pressure · diastolic</option>
+                        <option value="BODY_TEMPERATURE">Body temperature</option><option value="BLOOD_GLUCOSE">Blood glucose</option><option value="BODY_WEIGHT">Body weight</option><option value="BMI">BMI</option><option value="BONE_DENSITY">Bone density</option><option value="MUSCLE_MASS">Muscle mass</option>
+                        <option value="SLEEP_DURATION">Sleep duration</option><option value="SLEEP_QUALITY">Sleep quality</option><option value="SLEEP_INTERRUPTION_COUNT">Sleep interruptions</option><option value="SLEEP_SCHEDULE_DEVIATION">Sleep schedule deviation</option><option value="RECOVERY_SCORE">Recovery score</option>
+                        <option value="MOOD_LEVEL">Mood</option><option value="STRESS_LEVEL">Stress</option><option value="FATIGUE_LEVEL">Fatigue</option><option value="WELLBEING_LEVEL">Wellbeing</option><option value="ANXIETY_LEVEL">Anxiety / strain</option>
+                        <option value="EXERCISE_DURATION">Exercise duration</option><option value="EXERCISE_INTENSITY">Exercise intensity</option><option value="PHYSICAL_ACTIVITY_LEVEL">Physical activity</option><option value="POST_EXERCISE_RECOVERY">Post-exercise recovery</option>
+                        <option value="WATER_INTAKE">Water intake</option><option value="CALORIE_INTAKE">Calorie intake</option><option value="NUTRITION_SCORE">Nutrition score</option><option value="HYDRATION_STATUS">Hydration status</option>
+                        <option value="RADIATION_EXPOSURE">Radiation exposure</option><option value="OXYGEN_CONCENTRATION">Cabin oxygen</option><option value="CO2_CONCENTRATION">Cabin CO₂</option><option value="ENVIRONMENT_TEMPERATURE">Cabin temperature</option><option value="HUMIDITY">Humidity</option><option value="CABIN_PRESSURE">Cabin pressure</option><option value="SUIT_PRESSURE">Suit pressure</option>
+                    </select>
                 </label>
-                <label class="form-group" for="quickMetricValue">Valoare<input id="quickMetricValue" type="number" min="0" step="0.01" required></label>
+                <label class="form-group" for="quickMetricValue">Valoare<input id="quickMetricValue" type="number" step="0.01" required></label>
                 <label class="form-group" for="quickMetricUnit">Unitate<input id="quickMetricUnit" maxlength="30" required></label>
                 <label class="form-group" for="quickMetricTime">Data și ora<input id="quickMetricTime" type="datetime-local" required></label>
                 <button class="btn-action" type="submit">Salvează Quick Update</button>

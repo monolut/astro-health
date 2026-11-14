@@ -43,6 +43,7 @@ public class HealthMetricService {
     public HealthMetricResponse createQuickUpdate(
             CreateQuickUpdateRequest request
     ) {
+        MetricDefinition.validate(request.metricType(), request.value(), request.unit());
         Astronaut astronaut = getCurrentAstronaut();
 
         HealthMetric metric = HealthMetric.builder()
@@ -114,6 +115,7 @@ public class HealthMetricService {
     public HealthMetricResponse createMetric(
             CreateHealthMetricRequest request
     ) {
+        MetricDefinition.validate(request.metricType(), request.value(), request.unit());
         Astronaut astronaut = getCurrentAstronaut();
 
         HealthMetric metric = HealthMetric.builder()

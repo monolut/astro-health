@@ -54,6 +54,15 @@ public class HealthCheckIn {
     @Column(name = "check_in_date", nullable = false)
     private LocalDate checkInDate;
 
+    @Column(name = "symptom_severity", length = 30)
+    private String symptomSeverity;
+
+    @Column(name = "reported_symptoms", length = 2000)
+    private String reportedSymptoms;
+
+    @Column(length = 2000)
+    private String observations;
+
     @Column(name = "submitted_at", nullable = false, updatable = false)
     private Instant submittedAt;
 
