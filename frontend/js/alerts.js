@@ -1,6 +1,8 @@
 class SmartAlertsManager {
     constructor() {
-        this.currentAstronautId = "ast-01";
+        const user = window.authService?.getCurrentUser?.();
+        const linked = DEMO_DATA.astronauts?.find(astronaut => astronaut.userId === user?.id || astronaut.name === user?.fullName);
+        this.currentAstronautId = linked?.id || "ast-01";
         this.storageKeyAlerts = "astra_smart_alerts";
         this.init();
     }
@@ -26,6 +28,11 @@ class SmartAlertsManager {
                 this.currentAstronautId = e.target.value;
                 this.renderAll();
             });
+        }
+        const astronautFilter = document.getElementById("filterAstronaut");
+        if (astronautFilter) {
+            astronautFilter.innerHTML = '<option value="ALL">Tot echipajul</option>' + astronauts.map(ast => `<option value="${escapeHtml(ast.id)}">${escapeHtml(ast.name)}</option>`).join("");
+            astronautFilter.addEventListener("change", () => this.renderAll());
         }
 
         document.getElementById("filterSeverity")?.addEventListener("change", () => this.renderActiveAlerts());
@@ -142,47 +149,48 @@ class SmartAlertsManager {
         }
     }
 
+    getAllDemoAlerts() {
+        return (DEMO_DATA.astronauts || []).flatMap(astronaut => {
+            try {
+                const parsed = JSON.parse(localStorage.getItem(`${this.storageKeyAlerts}_${astronaut.id}`) || "[]");
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) { return []; }
+        });
+    }
+
     saveAlerts(alerts) {
         localStorage.setItem(`${this.storageKeyAlerts}_${this.currentAstronautId}`, JSON.stringify(alerts));
     }
 
     initDefaultAlertsIfNeeded() {
-        let alerts = this.getAlerts();
-        if (alerts.length === 0) {
-            alerts = [
-                {
-                    id: "alt-01",
-                    title: "Repeated Insufficient Sleep Duration",
-                    severity: "MEDIUM",
-                    category: "Sleep metrics",
-                    description: "DEMO DATA: exemplu static de durată redusă a somnului; nu provine dintr-o măsurare conectată.",
-                    triggerParam: "Sleep Duration",
-                    observedVal: "5.4 hours",
-                    baselineVal: "7.5 hours",
-                    timestamp: "2026-11-07 07:30:00 UTC",
-                    sourceModule: "Sleep",
-                    recommendedSteps: "Programați o sesiune de odihnă suplimentară.",
-                    status: "NEW",
-                    escalationHistory: ["Creat inițial ca LOW, escaladat la MEDIUM."]
-                },
-                {
-                    id: "alt-02",
-                    title: "Elevated CO2 in Habitat Sector B",
-                    severity: "HIGH",
-                    category: "Environment",
-                    description: "DEMO DATA: alertă demonstrativă de CO₂; nu provine dintr-un senzor conectat.",
-                    triggerParam: "CO2 Levels",
-                    observedVal: "4800 ppm",
-                    baselineVal: "< 4000 ppm",
-                    timestamp: "2026-11-07 10:10:00 UTC",
-                    sourceModule: "Environment",
-                    recommendedSteps: "Verificați sistemul de filtrare a aerului.",
-                    status: "ACKNOWLEDGED",
-                    escalationHistory: ["Generat direct la severitate HIGH."]
-                }
-            ];
-            this.saveAlerts(alerts);
-        }
+        const now = Date.now();
+        (DEMO_DATA.astronauts || []).forEach((astronaut, index) => {
+            let existing = [];
+            try { existing = JSON.parse(localStorage.getItem(`${this.storageKeyAlerts}_${astronaut.id}`) || "[]"); } catch (_) {}
+            if (Array.isArray(existing) && existing.length) return;
+            const alerts = (() => {
+                const vital = DEMO_DATA.vitals?.[astronaut.id] || {};
+                const scenarios = [
+                    index === 0
+                        ? {title:"Short sleep trend · review example",severity:"MEDIUM",category:"Sleep metrics",triggerParam:"Sleep duration",observedVal:"5.4 h average · DEMO",baselineVal:"7.2 h example baseline",sourceModule:"Sleep",description:"Fictional demonstration scenario based on several short synthetic sleep records. Not a diagnosis or clinical threshold."}
+                        : index === 1
+                            ? {title:"Pulse variation · review example",severity:"LOW",category:"Telemetry",triggerParam:"Heart rate",observedVal:`${vital.heartRate?.value ?? 88} bpm · DEMO`,baselineVal:"Personal demo range 68–82 bpm",sourceModule:"Telemetry",description:"Fictional demonstration scenario. Review the timestamp and measurement context before interpreting this value."}
+                            : {title:"Recovery trend · review example",severity:"LOW",category:"Exercise",triggerParam:"Recovery score",observedVal:"78% · DEMO",baselineVal:"Personal demo range 80–88%",sourceModule:"Exercise",description:"Fictional demonstration scenario comparing recent synthetic recovery records with an example personal baseline."},
+                    {title:"Routine data review · example",severity:"INFO",category:"Medical Assessment",triggerParam:"Daily check-in",observedVal:"Latest check-in recorded · DEMO",baselineVal:"Routine review",sourceModule:"Medical Assessment",description:"Synthetic activity example showing how a routine event appears in the alert workflow. No clinical concern is inferred."}
+                ];
+                return scenarios.map((scenario, scenarioIndex) => ({
+                    id:`demo-${astronaut.id}-alert-${scenarioIndex+1}`, astronautId:astronaut.id,
+                    title:`DEMO · ${scenario.title}`, severity:scenario.severity, category:scenario.category,
+                    description:`DEMO / SIMULATED · ${scenario.description}`, triggerParam:scenario.triggerParam,
+                    observedVal:scenario.observedVal, baselineVal:scenario.baselineVal,
+                    timestamp:new Date(now-(index*3+scenarioIndex+1)*3600000).toISOString().replace("T"," ").slice(0,19)+" UTC",
+                    sourceModule:scenario.sourceModule, sourceType:"DEMO DATA",
+                    recommendedSteps:"Review the source record and follow the mission's approved clinical workflow. This example does not provide a diagnosis or treatment recommendation.",
+                    status:scenarioIndex===0?"NEW":"ACKNOWLEDGED", escalationHistory:["Created as a fictional demonstration record."]
+                }));
+            })();
+            localStorage.setItem(`${this.storageKeyAlerts}_${astronaut.id}`, JSON.stringify(alerts));
+        });
     }
 
     evaluateRules() {
@@ -286,24 +294,25 @@ class SmartAlertsManager {
     }
 
     acknowledgeAlert(alertId) {
-        let alerts = this.getAlerts();
-        const alt = alerts.find(a => a.id === alertId);
-        if (alt) {
-            alt.status = "ACKNOWLEDGED";
-            this.saveAlerts(alerts);
-            this.renderAll();
-        }
+        this.updateDemoAlert(alertId, "ACKNOWLEDGED");
     }
 
     resolveAlert(alertId) {
-        let alerts = this.getAlerts();
-        const alt = alerts.find(a => a.id === alertId);
-        if (alt) {
-            alt.status = "RESOLVED";
-            alt.resolvedAt = new Date().toISOString().replace('T', ' ').substring(0, 19) + " UTC";
-            this.saveAlerts(alerts);
-            this.renderAll();
+        this.updateDemoAlert(alertId, "RESOLVED");
+    }
+
+    updateDemoAlert(alertId, status) {
+        for (const astronaut of DEMO_DATA.astronauts || []) {
+            let alerts = [];
+            try { alerts = JSON.parse(localStorage.getItem(`${this.storageKeyAlerts}_${astronaut.id}`) || "[]"); } catch (_) {}
+            const alert = Array.isArray(alerts) ? alerts.find(item => item.id === alertId) : null;
+            if (!alert) continue;
+            alert.status = status;
+            if (status === "RESOLVED") alert.resolvedAt = new Date().toISOString().replace("T", " ").substring(0, 19) + " UTC";
+            localStorage.setItem(`${this.storageKeyAlerts}_${astronaut.id}`, JSON.stringify(alerts));
+            break;
         }
+        this.renderAll();
     }
 
     renderAll() {
@@ -313,7 +322,7 @@ class SmartAlertsManager {
     }
 
     renderOverview() {
-        const alerts = this.getAlerts();
+        const alerts = this.getAllDemoAlerts();
         const active = alerts.filter(a => a.status !== "RESOLVED");
         const critical = active.filter(a => a.severity === "CRITICAL").length;
         const high = active.filter(a => a.severity === "HIGH").length;
@@ -337,9 +346,11 @@ class SmartAlertsManager {
         const filterSrc = document.getElementById("filterSource")?.value || "ALL";
         if (!container) return;
 
-        let alerts = this.getAlerts().filter(a => a.status !== "RESOLVED");
+        let alerts = this.getAllDemoAlerts().filter(a => a.status !== "RESOLVED");
+        const astronautId = document.getElementById("filterAstronaut")?.value || "ALL";
         if (filterSev !== "ALL") alerts = alerts.filter(a => a.severity === filterSev);
         if (filterSrc !== "ALL") alerts = alerts.filter(a => a.sourceModule === filterSrc);
+        if (astronautId !== "ALL") alerts = alerts.filter(a => String(a.astronautId) === String(astronautId));
 
         container.innerHTML = "";
         if (alerts.length === 0) {
@@ -351,6 +362,7 @@ class SmartAlertsManager {
             const safeSeverity = ["INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"].includes(alt.severity) ? alt.severity.toLowerCase() : "info";
             const sevClass = `severity-${safeSeverity}`;
             const badgeClass = `badge-${safeSeverity}`;
+            const astronautName = alt.astronautName || DEMO_DATA.astronauts.find(astronaut => astronaut.id === alt.astronautId)?.name || "Echipaj";
             const card = document.createElement("div");
             card.className = `alert-card ${sevClass}`;
             card.innerHTML = `
@@ -359,7 +371,7 @@ class SmartAlertsManager {
                         <span class="badge ${badgeClass}">${escapeHtml(alt.severity)}</span>
                         <strong style="color: var(--text-main); font-size: 0.95rem;">${escapeHtml(alt.title)}</strong>
                     </div>
-                    <span style="font-size: 0.75rem; color: var(--text-muted);">Sursă: ${escapeHtml(alt.sourceType || "DEMO DATA")} · ${escapeHtml(alt.sourceModule)} | ${escapeHtml(alt.timestamp)}</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(astronautName)} · Sursă: ${escapeHtml(alt.sourceType || "DEMO DATA")} · ${escapeHtml(alt.sourceModule)} | ${escapeHtml(alt.timestamp)}</span>
                 </div>
                 <p style="font-size: 0.85rem; color: var(--text-muted);">${escapeHtml(alt.description)}</p>
                 <div style="font-size: 0.8rem; background: var(--bg-primary); padding: 8px; border-radius: 4px; border: 1px solid var(--border-color);">
@@ -384,7 +396,8 @@ class SmartAlertsManager {
         const container = document.getElementById("resolvedAlertsContainer");
         if (!container) return;
 
-        const resolved = this.getAlerts().filter(a => a.status === "RESOLVED");
+        const astronautId = document.getElementById("filterAstronaut")?.value || "ALL";
+        const resolved = this.getAllDemoAlerts().filter(a => a.status === "RESOLVED" && (astronautId === "ALL" || String(a.astronautId) === String(astronautId)));
         container.innerHTML = "";
         if (resolved.length === 0) {
             container.innerHTML = `<div style="font-size: 0.85rem; color: var(--text-muted);">Nicio alertă rezolvată.</div>`;

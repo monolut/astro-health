@@ -177,6 +177,49 @@ public class DemoHealthDataInitializer implements ApplicationRunner {
                         .status(AlertStatus.ACTIVE).build());
             }
         }
+        ensureDemoCheckInCoverage(crewIds, today);
+    }
+
+    private void ensureDemoCheckInCoverage(Set<String> crewIds, LocalDate today) {
+        Set<Long> seededAstronautIds = new HashSet<>();
+        for (String crewId : crewIds) {
+            userRepository.findAllByCrewIdAndRoleAndAstronautIsNotNull(crewId, UserRole.ASTRONAUT)
+                    .stream().map(User::getAstronaut).filter(Objects::nonNull)
+                    .filter(profile -> profile.getFullName() != null && profile.getFullName().startsWith("DEMO ·"))
+                    .map(Astronaut::getId).forEach(seededAstronautIds::add);
+        }
+        for (Long astronautId : seededAstronautIds) {
+            Astronaut astronaut = astronautRepository.findById(astronautId).orElse(null);
+            if (astronaut == null) continue;
+            LocalDate from = today.minusDays(89);
+            List<HealthCheckIn> existing = checkInRepository.findAllByAstronaut_IdAndCheckInDateBetween(astronautId, from, today);
+            Set<String> keys = new HashSet<>();
+            existing.forEach(checkIn -> keys.add(checkIn.getCheckInDate() + ":" + checkIn.getType()));
+            List<HealthCheckIn> missing = new ArrayList<>();
+            for (int daysAgo = 89; daysAgo >= 0; daysAgo--) {
+                LocalDate date = today.minusDays(daysAgo);
+                for (com.astrohealth.metrics.enums.CheckInType type : com.astrohealth.metrics.enums.CheckInType.values()) {
+                    if (keys.contains(date + ":" + type)) continue;
+                    int hour = switch (type) {
+                        case MORNING -> 7;
+                        case AFTERNOON -> 14;
+                        case EVENING -> 20;
+                    };
+                    boolean recentRestlessSleep = daysAgo < 3 && type == com.astrohealth.metrics.enums.CheckInType.MORNING;
+                    missing.add(HealthCheckIn.builder()
+                            .astronaut(astronaut)
+                            .type(type)
+                            .checkInDate(date)
+                            .submittedAt(date.atTime(hour, 0).toInstant(ZoneOffset.UTC))
+                            .symptomSeverity(recentRestlessSleep ? "Mild" : "None")
+                            .reportedSymptoms(recentRestlessSleep ? "Restless sleep" : null)
+                            .observations("DEMO / SIMULATED · " + type.name().toLowerCase(Locale.ROOT)
+                                    + " mission readiness check-in; fictional example record.")
+                            .build());
+                }
+            }
+            checkInRepository.saveAll(missing);
+        }
     }
 
     private void add(List<HealthMetric> rows, Astronaut astronaut, MetricType type,

@@ -27,7 +27,7 @@ class MedicalOperationsCenter {
             const hasFailures = this.crew.some(person => person.metricLoadError);
             status.className = `medical-notice${hasFailures ? " warning" : ""}`;
             status.textContent = this.source.includes("DEMO")
-                ? "Backend-stored DEMO / SIMULATED measurements are labeled by source. Alerts and operational status remain separately returned by the backend."
+                ? "DEMO / SIMULATED · Synthetic profiles, 90-day measurements, check-ins, exercise records and review examples are shown to demonstrate the workflow. They are not real astronaut records."
                 : hasFailures ? "Crew roster is loaded; some metric records could not be loaded. Missing values are shown as Not available." : "Live crew records loaded from authorized backend endpoints. RED/YELLOW/GREEN are operational summaries, not diagnoses.";
             this.renderAll();
             await this.loadMedicalAI();
@@ -50,8 +50,8 @@ class MedicalOperationsCenter {
         document.getElementById("statYellow").textContent = this.crew.length ? counts.YELLOW : "—";
         document.getElementById("statGreen").textContent = this.crew.length ? counts.GREEN : "—";
         document.getElementById("statGray").textContent = this.crew.length ? counts.GRAY : "—";
-        const alerts = this.data.isApi ? this.data.activeAlerts(this.alerts).length : null;
-        document.getElementById("statAlerts").textContent = alerts === null ? "DEMO" : alerts;
+        const alerts = this.data.activeAlerts(this.alerts).length;
+        document.getElementById("statAlerts").textContent = this.data.isApi ? alerts : `${alerts} · DEMO`;
     }
 
     visibleCrew() {
@@ -80,7 +80,7 @@ class MedicalOperationsCenter {
             const latest = this.data.latestMetrics(person.metrics);
             const pulse = latest.get("HEART_RATE"), sys = latest.get("BLOOD_PRESSURE_SYSTOLIC"), dia = latest.get("BLOOD_PRESSURE_DIASTOLIC"), stress = latest.get("STRESS_LEVEL"), temperature = latest.get("BODY_TEMPERATURE");
             const pressure = sys && dia ? `${sys.value}/${dia.value} ${this.data.escape(sys.unit || dia.unit || "")}` : null;
-            const status = this.data.status(person, this.alerts), lastUpdate = this.data.isApi ? this.data.lastDataAt(person) : null;
+            const status = this.data.status(person, this.alerts), lastUpdate = this.data.lastDataAt(person);
             return `<tr><td><span class="medical-status ${status.code}" title="${this.data.escape(status.reason)}">${status.code} · ${this.data.escape(status.label)}</span></td><td><strong>${this.data.escape(name)}</strong><div class="medical-muted">ID ${this.data.escape(id)} · ${this.data.escape(person.missionName || "Mission not available")}</div></td><td>${pulse ? this.data.value(pulse.value, pulse.unit) : "Not available"}</td><td>${pressure || "Not available"}</td><td>${temperature ? this.data.value(temperature.value, temperature.unit) : "Not available"}</td><td>${stress ? this.data.value(stress.value, stress.unit) : "Not available"}</td><td>${this.data.date(person.latestCheckInAt)}</td><td><span title="${this.data.escape(status.reason)}">${this.data.date(lastUpdate)}</span>${lastUpdate && Date.now() - Date.parse(lastUpdate) > 86400000 ? '<div class="medical-muted">Stale · &gt;24h</div>' : ""}</td><td><div class="medical-actions"><a class="medical-button" href="medical-profiles.html?id=${encodeURIComponent(id)}">Profile</a><button type="button" data-message-astronaut="${this.data.escape(id)}">Message</button></div></td></tr>`;
         }).join("");
         tbody.querySelectorAll("[data-message-astronaut]").forEach(button => button.addEventListener("click", () => this.openConversation(button.dataset.messageAstronaut)));
@@ -95,7 +95,18 @@ class MedicalOperationsCenter {
 
     async loadMedicalAI() {
         const container = document.getElementById("medicalAIOverview");
-        if (!container || !this.data.isApi || window.authService?.getCurrentUser()?.role !== "DOCTOR") return;
+        if (!container) return;
+        if (!this.data.isApi) {
+            container.innerHTML = this.crew.map(person => {
+                const recent = [...this.data.latestMetrics(person.metrics).values()];
+                const sleep = this.data.metricValue(person.metrics, "SLEEP_DURATION");
+                const recovery = this.data.metricValue(person.metrics, "RECOVERY_SCORE");
+                const notes = [sleep ? `Latest sleep record: ${this.data.value(sleep.value, sleep.unit)} · ${this.data.date(sleep.measuredAt)}` : "No sleep record", recovery ? `Recovery record: ${this.data.value(recovery.value, recovery.unit)} · ${this.data.date(recovery.measuredAt)}` : "No recovery record"];
+                return `<article class="medical-event"><strong>${this.data.escape(person.fullName)} · DEMO / SIMULATED</strong><p>${recent.length} synthetic measurement types are available for review. ${this.data.escape(notes.join(" · "))}</p><p>Descriptive data context only. This panel does not generate a diagnosis or treatment recommendation.</p></article>`;
+            }).join("") || '<div class="medical-state">No local demo profiles are available.</div>';
+            return;
+        }
+        if (window.authService?.getCurrentUser()?.role !== "DOCTOR") return;
         container.textContent = "Loading patient-specific history…";
         try {
             const astronauts = await window.apiService.getDoctorAIOverview();
@@ -123,10 +134,9 @@ class MedicalOperationsCenter {
 
     renderAlerts() {
         const container = document.getElementById("medicalAlertsFeed");
-        if (!this.data.isApi) { container.innerHTML = `<div class="medical-state">DEMO · Priority alerts are not simulated or presented as medical events.</div>`; return; }
         const priority = {CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3};
         const alerts = this.data.activeAlerts(this.alerts).sort((a, b) => (priority[a.severity] ?? 4) - (priority[b.severity] ?? 4) || Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 8);
-        if (!alerts.length) { container.innerHTML = `<div class="medical-state">No active medical alerts returned by the backend.</div>`; return; }
+        if (!alerts.length) { container.innerHTML = `<div class="medical-state">No active alert examples for this data source.</div>`; return; }
         container.innerHTML = alerts.map(alert => `<article class="medical-event ${["CRITICAL", "HIGH"].includes(alert.severity) ? "priority" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><strong>${alert.source === "SIMULATED" ? "DEMO · " : ""}${this.data.escape(alert.severity)} · ${this.data.escape(alert.title)}</strong><span class="medical-activity-badge">${this.data.escape(alert.status)}</span></div><p>${this.data.escape(alert.astronautName || `Astronaut ${alert.astronautId}`)} · ${this.data.escape(alert.metricType || "Indicator")} ${this.data.value(alert.metricValue, alert.metricUnit)} · ${this.data.date(alert.createdAt)} · ${this.data.escape(alert.source === "SIMULATED" ? "DEMO / SIMULATED" : alert.source || "source unavailable")}</p><p>${this.data.escape(alert.description)}</p><div class="medical-actions">${alert.source !== "SIMULATED" && alert.status === "ACTIVE" ? `<button type="button" data-alert-action="ack" data-alert-id="${this.data.escape(alert.id)}">Acknowledge</button>` : ""}${alert.source !== "SIMULATED" ? `<button type="button" data-alert-action="resolve" data-alert-id="${this.data.escape(alert.id)}">Resolve</button>` : ""}</div></article>`).join("");
         container.querySelectorAll("[data-alert-action]").forEach(button => button.addEventListener("click", () => this.updateAlert(button.dataset.alertId, button.dataset.alertAction)));
     }
@@ -143,13 +153,12 @@ class MedicalOperationsCenter {
 
     renderActivity() {
         const container = document.getElementById("recentMedicalActivity");
-        if (!this.data.isApi) { container.innerHTML = `<div class="medical-state">DEMO · No fictitious medical activity is generated.</div>`; return; }
         const activity = [...this.activities].sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp)).slice(0, 8);
         if (!activity.length) { container.innerHTML = `<div class="medical-state">No timeline activity returned for the last 30 days.</div>`; return; }
         container.innerHTML = activity.map(item => {
             const metrics = (item.metrics || []).map(metric => `${metric.metricType}: ${metric.value} ${metric.unit}`).join(" · ");
             const alertText = item.alert ? `${item.alert.title || item.alert.type}: ${item.alert.description || ""}` : "";
-            return `<article class="medical-event"><strong>${this.data.escape(item.astronautName || `Astronaut ${item.astronautId}`)}</strong><p>${this.data.escape(item.eventType || "Recorded medical event")} · ${this.data.date(item.timestamp)}</p><p>${this.data.escape(metrics || alertText || "Recorded timeline event")}</p></article>`;
+            return `<article class="medical-event"><strong>${this.data.escape(item.astronautName || `Astronaut ${item.astronautId}`)}${!this.data.isApi ? " · DEMO" : ""}</strong><p>${this.data.escape(item.eventType || "Recorded medical event")} · ${this.data.date(item.timestamp)}</p><p>${this.data.escape(metrics || alertText || item.observations || "Recorded timeline event")}</p></article>`;
         }).join("");
     }
 }

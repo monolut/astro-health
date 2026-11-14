@@ -293,11 +293,27 @@ class GlobalHeader {
             list.setAttribute("aria-label", doctor ? "Medical navigation" : "Astronaut navigation");
             list.innerHTML = links.map(([href, label]) => `<li${page === href ? ' class="active"' : ''}><a href="${href}"${page === href ? ' aria-current="page"' : ''}>${label}</a></li>`).join("");
         });
+        if (doctor) {
+            document.querySelectorAll("body.medical-console > aside").forEach(sidebar => {
+                if (sidebar.querySelector("#apiModeToggle")) return;
+                const box = document.createElement("div");
+                box.className = "mode-toggle-box doctor-api-mode";
+                box.innerHTML = '<label><span>API Mode · Live data</span><input type="checkbox" id="apiModeToggle" aria-label="Activează modul API"></label>';
+                sidebar.appendChild(box);
+                const toggle = box.querySelector("#apiModeToggle");
+                toggle.checked = Boolean(window.apiService?.isApiMode);
+                toggle.addEventListener("change", () => window.apiService?.setMode(toggle.checked));
+            });
+        }
     }
 
     bindEvents() {
         if (window._headerEventsBound) return;
         window._headerEventsBound = true;
+
+        window.addEventListener("astra:modechange", () => {
+            if (document.body.classList.contains("medical-console")) window.location.reload();
+        });
 
         document.addEventListener('click', (e) => {
             const pill = document.getElementById('profilePillToggle');
