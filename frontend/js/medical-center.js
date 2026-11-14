@@ -30,6 +30,7 @@ class MedicalOperationsCenter {
                 ? "Backend-stored DEMO / SIMULATED measurements are labeled by source. Alerts and operational status remain separately returned by the backend."
                 : hasFailures ? "Crew roster is loaded; some metric records could not be loaded. Missing values are shown as Not available." : "Live crew records loaded from authorized backend endpoints. RED/YELLOW/GREEN are operational summaries, not diagnoses.";
             this.renderAll();
+            await this.loadMedicalAI();
         } catch (error) {
             this.crew = []; this.alerts = []; this.activities = [];
             document.getElementById("medicalSourceBadge").textContent = this.data.isApi ? "REAL · ERROR" : "DEMO";
@@ -86,11 +87,38 @@ class MedicalOperationsCenter {
     }
 
     async openConversation(astronautId) {
-        const select = document.getElementById("chatAstronautSelect");
-        if (select) select.value = astronautId;
         if (!window.crewMessages) { document.getElementById("messagesStatus").textContent = "Chatul comun nu s-a inițializat încă; deschide Crew Communications."; return; }
-        await window.crewMessages.openSelectedConversation();
+        await window.crewMessages.openConversation(astronautId);
         document.getElementById("conversationTitle").scrollIntoView({behavior: "smooth", block: "center"});
+    }
+
+
+    async loadMedicalAI() {
+        const container = document.getElementById("medicalAIOverview");
+        if (!container || !this.data.isApi || window.authService?.getCurrentUser()?.role !== "DOCTOR") return;
+        container.textContent = "Loading patient-specific history…";
+        try {
+            const astronauts = await window.apiService.getDoctorAIOverview();
+            if (!astronauts.length) { container.textContent = "No assigned astronaut records."; return; }
+            container.replaceChildren();
+            astronauts.forEach(person => {
+                const article = document.createElement("article"); article.className = "medical-event";
+                const title = document.createElement("strong"); title.textContent = person.astronautName; article.appendChild(title);
+                const trends = person.trends || [];
+                const p = document.createElement("p"); p.textContent = trends.length ? trends.map(t => `${t.symptomKey}: ${t.classification} · ${t.reportsIn7Days} report(s)/7d`).join(" | ") : "No structured symptom trend reports in the last 7 days."; article.appendChild(p);
+                const metricComparisons = person.measurementComparisons || [];
+                const comparisonLine = document.createElement("p");
+                comparisonLine.textContent = metricComparisons.length ? "Personal measurement comparisons (manual/sensor only): " + metricComparisons.map(m => m.classification === "DESCRIPTIVE_COMPARISON_AVAILABLE" ? `${m.metricType}: ${m.recentAverage} ${m.unit} (n=${m.recentSampleCount}) vs own prior 30-day average ${m.personalBaselineAverage} (n=${m.baselineSampleCount})` : `${m.metricType}: insufficient personal baseline (${m.baselineSampleCount} prior sample(s))`).join(" · ") : "No recent comparable personal measurements.";
+                article.appendChild(comparisonLine);
+                const summary = (person.summaries || [])[0];
+                const detail = document.createElement("p"); detail.textContent = summary ? `${summary.date} · ${summary.summary}` : "No daily summary stored yet."; article.appendChild(detail);
+                const actions = document.createElement("div"); actions.className = "medical-actions";
+                const add = document.createElement("button"); add.type="button"; add.textContent="Add doctor instruction"; add.addEventListener("click", async () => { const text=window.prompt(`Instruction for ${person.astronautName}`); if(!text?.trim()) return; try { await window.apiService.createDoctorAIInstruction(person.astronautId,{instruction:text.trim()}); await this.loadMedicalAI(); } catch(e) { window.alert(`Could not save instruction: ${e.message}`); } }); actions.appendChild(add);
+                (person.instructions || []).filter(i => i.status === "PENDING_CONFIRMATION").forEach(instruction => { const confirm=document.createElement("button"); confirm.type="button"; confirm.textContent=`Confirm: ${instruction.instruction}`; confirm.addEventListener("click",async()=>{try{await window.apiService.confirmDoctorAIInstruction(instruction.id);await this.loadMedicalAI();}catch(e){window.alert(`Could not confirm: ${e.message}`);}}); actions.appendChild(confirm); });
+                (person.instructions || []).forEach(instruction => { const row=document.createElement("p"); row.textContent=`Care plan (${instruction.status}): ${instruction.instruction}${instruction.frequency ? ` · ${instruction.frequency}` : ""}`; article.appendChild(row); });
+                article.appendChild(actions); container.appendChild(article);
+            });
+        } catch (error) { container.textContent = `Medical intelligence unavailable: ${error.message}`; }
     }
 
     renderAlerts() {

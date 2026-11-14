@@ -9,6 +9,12 @@ import com.astrohealth.exercise.entity.ExerciseSession;
 import com.astrohealth.exercise.enums.ExerciseType;
 import com.astrohealth.exercise.repository.ExerciseSessionRepository;
 import com.astrohealth.metrics.service.HealthMetricService;
+import com.astrohealth.auth.entity.User;
+import com.astrohealth.auth.entity.UserRole;
+import com.astrohealth.auth.repository.UserRepository;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -26,6 +32,40 @@ public class ExerciseSessionService {
 
     private final ExerciseSessionRepository repository;
     private final HealthMetricService healthMetricService;
+    private final UserRepository userRepository;
+
+    @Transactional(readOnly = true)
+    public List<ExerciseSessionResponse> mine(Instant from, Instant to) { return getHistory(from, to); }
+
+    @Transactional(readOnly = true)
+    public List<ExerciseSessionResponse> forAstronaut(Long astronautId, Instant from, Instant to) {
+        User doctor = currentUser();
+        if (doctor.getRole() != UserRole.DOCTOR) throw new AccessDeniedException("Doctor account required");
+        User astronaut = userRepository.findByAstronaut_IdAndRole(astronautId, UserRole.ASTRONAUT)
+                .filter(u -> doctor.getCrewId() != null && doctor.getCrewId().equals(u.getCrewId()))
+                .orElseThrow(() -> new ResourceNotFoundException("Astronaut not found"));
+        if (from != null && to != null && from.isAfter(to)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "'from' must be before or equal to 'to'");
+        List<ExerciseSession> sessions;
+        if (from != null && to != null) sessions = repository.findAllByAstronautIdAndStartedAtBetweenOrderByStartedAtDesc(astronautId, from, to);
+        else if (from != null) sessions = repository.findAllByAstronautIdAndStartedAtGreaterThanEqualOrderByStartedAtDesc(astronautId, from);
+        else if (to != null) sessions = repository.findAllByAstronautIdAndStartedAtLessThanEqualOrderByStartedAtDesc(astronautId, to);
+        else sessions = repository.findAllByAstronautIdOrderByStartedAtDesc(astronautId);
+        return sessions.stream().map(this::toResponse).toList();
+    }
+
+    @Transactional
+    public ExerciseSessionResponse seedDemo(Astronaut astronaut, Instant startedAt, String type, int duration,
+                                             int effort, int heartRate, String notes) {
+        ExerciseType exerciseType = "Resistance".equalsIgnoreCase(type) ? ExerciseType.RESISTANCE_DEVICE : ExerciseType.TREADMILL;
+        ExerciseSession session = ExerciseSession.builder().astronaut(astronaut).exerciseType(exerciseType)
+                .source(com.astrohealth.metrics.enums.MetricSource.SIMULATED)
+                .name("DEMO / SIMULATED " + type).startedAt(startedAt).durationMinutes(duration)
+                .intensity(effort >= 4 ? com.astrohealth.exercise.enums.ExerciseIntensity.HIGH : com.astrohealth.exercise.enums.ExerciseIntensity.MODERATE)
+                .averageHeartRate(heartRate).maximumHeartRate(Math.min(250, heartRate + 12))
+                .setCount(exerciseType == ExerciseType.RESISTANCE_DEVICE ? 3 : null)
+                .repetitionCount(exerciseType == ExerciseType.RESISTANCE_DEVICE ? 10 : null).notes(notes).build();
+        return toResponse(repository.save(session));
+    }
 
     @Transactional
     public ExerciseSessionResponse create(CreateExerciseSessionRequest request) {
@@ -33,6 +73,7 @@ public class ExerciseSessionService {
         Astronaut astronaut = healthMetricService.getCurrentAstronaut();
         ExerciseSession session = ExerciseSession.builder()
                 .astronaut(astronaut)
+                .source(com.astrohealth.metrics.enums.MetricSource.MANUAL)
                 .exerciseType(request.exerciseType())
                 .name(request.name().trim())
                 .startedAt(request.startedAt())
@@ -140,7 +181,13 @@ public class ExerciseSessionService {
                 session.getDurationMinutes(), session.getIntensity(), session.getAverageHeartRate(),
                 session.getMaximumHeartRate(), session.getDistanceKm(), session.getSpeedKph(),
                 session.getWorkloadWatts(), session.getResistanceLoadKg(), session.getSetCount(),
-                session.getRepetitionCount(), session.getNotes(), session.getCreatedAt()
+                session.getRepetitionCount(), session.getNotes(), session.getCreatedAt(), session.getSource()
         );
+    }
+
+    private User currentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !(authentication.getPrincipal() instanceof User user)) throw new AccessDeniedException("Authentication required");
+        return user;
     }
 }

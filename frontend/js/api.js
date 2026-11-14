@@ -334,6 +334,21 @@ class ApiService {
         return this.request(`/astronauts/me/metrics/${encodeURIComponent(metricId)}/ai-insight`, {method: "POST"});
     }
 
+    reportAISymptom(report) { return this.request("/astronauts/me/ai/symptoms", {method: "POST", body: JSON.stringify(report)}); }
+    getAISymptoms() { return this.request("/astronauts/me/ai/symptoms"); }
+    getAITrends() { return this.request("/astronauts/me/ai/trends"); }
+    getAIDailySummaries() { return this.request("/astronauts/me/ai/summaries"); }
+    generateAIDailySummary(date) { return this.request(`/astronauts/me/ai/summaries/generate${date ? `?date=${encodeURIComponent(date)}` : ""}`, {method: "POST"}); }
+    getAIAssistantHistory() { return this.request("/astronauts/me/ai/assistant/messages"); }
+    sendAIAssistantMessage(content) { return this.request("/astronauts/me/ai/assistant/messages", {method: "POST", body: JSON.stringify({content})}); }
+    getAICareInstructions() { return this.request("/astronauts/me/ai/instructions"); }
+    completeAICareInstruction(id) { return this.request(`/astronauts/me/ai/instructions/${encodeURIComponent(id)}/complete`, {method: "POST"}); }
+    getDoctorAIOverview() { return this.request("/doctors/me/ai/overview"); }
+    getDoctorAIInstructions(astronautId) { return this.request(`/doctors/me/ai/astronauts/${encodeURIComponent(astronautId)}/instructions`); }
+    createDoctorAIInstruction(astronautId, instruction) { return this.request(`/doctors/me/ai/astronauts/${encodeURIComponent(astronautId)}/instructions`, {method: "POST", body: JSON.stringify(instruction)}); }
+    confirmDoctorAIInstruction(id) { return this.request(`/doctors/me/ai/instructions/${encodeURIComponent(id)}/confirm`, {method: "POST"}); }
+    cancelDoctorAIInstruction(id) { return this.request(`/doctors/me/ai/instructions/${encodeURIComponent(id)}/cancel`, {method: "POST"}); }
+
     chatBasePath() {
         return window.authService?.getCurrentUser()?.role === "DOCTOR"
             ? "/doctors/me/conversations"

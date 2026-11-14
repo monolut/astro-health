@@ -2,6 +2,7 @@ package com.astrohealth.exercise.dto;
 
 import com.astrohealth.exercise.enums.ExerciseIntensity;
 import com.astrohealth.exercise.enums.ExerciseType;
+import com.astrohealth.metrics.enums.MetricSource;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -22,6 +23,7 @@ public record ExerciseSessionResponse(
         Integer setCount,
         Integer repetitionCount,
         String notes,
-        Instant createdAt
+        Instant createdAt,
+        MetricSource source
 ) {
 }

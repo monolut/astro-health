@@ -3,18 +3,24 @@ class CrewMessages {
         this.user = window.authService?.getCurrentUser();
         this.role = this.user?.role;
         this.conversations = [];
+        this.crewMembers = [];
         this.currentConversation = null;
         this.currentPage = 0;
         this.totalPages = 0;
         this.pollHandle = null;
+        this.isSending = false;
         this.bind();
         this.init();
     }
 
     bind() {
-        document.getElementById("openConversationBtn")?.addEventListener("click", () => this.openSelectedConversation());
         document.getElementById("loadOlderMessages")?.addEventListener("click", () => this.loadOlderMessages());
         document.getElementById("messageComposeForm")?.addEventListener("submit", event => this.sendMessage(event));
+        const input = document.getElementById("messageInput");
+        input?.addEventListener("input", () => this.updateComposer());
+        input?.addEventListener("keydown", event => {
+            if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); document.getElementById("messageComposeForm")?.requestSubmit(); }
+        });
         window.addEventListener("beforeunload", () => clearInterval(this.pollHandle));
     }
 
@@ -32,70 +38,79 @@ class CrewMessages {
         if (this.role === "DOCTOR") {
             const astronautId = new URLSearchParams(window.location.search).get("astronautId");
             if (astronautId) {
-                const conversation = this.conversations.find(item => String(item.astronautId) === String(astronautId));
-                if (conversation) await this.selectConversation(conversation);
-                else {
-                    const select = document.getElementById("chatAstronautSelect");
-                    if (select && [...select.options].some(option => String(option.value) === String(astronautId))) {
-                        select.value = astronautId;
-                        await this.openSelectedConversation();
-                    }
-                }
+                if (this.crewMembers.some(person => String(person.id) === String(astronautId))) await this.openConversation(astronautId);
             }
         }
     }
 
     async loadCrewChoices() {
         const wrapper = document.getElementById("openConversationControls");
-        const select = document.getElementById("chatAstronautSelect");
         if (wrapper) wrapper.hidden = false;
         try {
-            const crew = await window.apiService.getCrewAstronauts();
-            if (select) select.innerHTML = crew.map(person => `<option value="${escapeHtml(person.id)}">${escapeHtml(person.fullName)} · ${escapeHtml(person.missionName || "Crew")}</option>`).join("");
-            if (!crew.length) this.setStatus("Nu există astronauți în echipajul asociat acestui medic.");
+            this.crewMembers = await window.apiService.getCrewAstronauts();
+            this.renderConversations();
+            if (!this.crewMembers.length) this.setStatus("Nu există astronauți în echipajul asociat acestui medic.");
         } catch (error) {
             this.setStatus(`Rosterul autorizat nu s-a încărcat: ${error.message}`);
         }
     }
 
-    async loadConversations() {
-        this.setStatus("Se încarcă conversațiile backend…");
+    async loadConversations(quiet = false) {
+        if (!quiet) this.setStatus("Se încarcă conversațiile…");
         try {
             this.conversations = await window.apiService.getConversations();
+            if (this.currentConversation) this.currentConversation = this.conversations.find(item => item.id === this.currentConversation.id) || this.currentConversation;
             this.renderConversations();
-            this.setStatus(this.conversations.length ? "Conversațiile sunt sincronizate cu backend-ul." : "Nu există conversații încă.");
+            if (!quiet) this.setStatus(this.conversations.length ? "Sincronizat cu backend-ul · actualizare la fiecare 5 secunde" : "Nu există conversații disponibile încă.");
         } catch (error) {
-            this.setStatus(`Conversațiile nu s-au putut încărca: ${error.message}`);
+            if (!quiet) this.setStatus(`Conversațiile nu s-au putut încărca: ${error.message}`);
         }
     }
 
     renderConversations() {
         const container = document.getElementById("conversationList");
         if (!container) return;
-        container.innerHTML = "";
-        if (!this.conversations.length) {
-            container.textContent = this.role === "ASTRONAUT"
-                ? "Nu există conversații active. API-ul nu oferă o listă de medici pentru inițierea unui chat din contul astronautului."
-                : "Alege un astronaut din roster și deschide o conversație.";
+        container.replaceChildren();
+        if (!this.conversations.length && !(this.role === "DOCTOR" && this.crewMembers.length)) {
+            container.textContent = this.role === "ASTRONAUT" ? "Conversația cu echipa medicală va apărea aici." : "Nu există membri în echipaj.";
             return;
         }
-        this.conversations.forEach(conversation => {
+        const items = this.role === "DOCTOR"
+            ? this.crewMembers.map(person => ({person, conversation: this.conversations.find(item => String(item.astronautId) === String(person.id))}))
+            : this.conversations.map(conversation => ({conversation}));
+        items.forEach(({person, conversation}) => {
             const button = document.createElement("button");
             button.type = "button";
-            button.className = `conversation-choice${this.currentConversation?.id === conversation.id ? " active" : ""}`;
-            button.textContent = `${this.role === "DOCTOR" ? conversation.astronautName : `Doctor ${conversation.doctorId}`} · conversație #${conversation.id}`;
-            button.addEventListener("click", () => this.selectConversation(conversation));
+            const selected = conversation && this.currentConversation?.id === conversation.id;
+            button.className = `conversation-choice${selected ? " active" : ""}`;
+            button.setAttribute("aria-current", selected ? "true" : "false");
+            const heading = document.createElement("span");
+            heading.className = "conversation-choice-title";
+            heading.textContent = this.role === "DOCTOR" ? person.fullName : `Medic ${conversation.doctorId || "al echipajului"}`;
+            const preview = document.createElement("span");
+            preview.className = "conversation-choice-preview";
+            preview.textContent = conversation?.latestMessagePreview || (this.role === "DOCTOR" ? (person.missionName || "Echipaj") : "Conversație nouă · gata de început");
+            const footer = document.createElement("span");
+            footer.className = "conversation-choice-footer";
+            if (conversation?.latestMessageAt) {
+                const time = document.createElement("time");
+                time.textContent = new Date(conversation.latestMessageAt).toLocaleTimeString("ro-RO", {hour:"2-digit", minute:"2-digit"});
+                footer.appendChild(time);
+            }
+            if (conversation?.unreadCount > 0) {
+                const unread = document.createElement("span"); unread.className = "conversation-unread"; unread.textContent = String(conversation.unreadCount); footer.appendChild(unread);
+            }
+            button.append(heading, preview, footer);
+            button.addEventListener("click", () => this.role === "DOCTOR" ? this.openConversation(person.id) : this.selectConversation(conversation));
             container.appendChild(button);
         });
     }
 
-    async openSelectedConversation() {
-        const id = document.getElementById("chatAstronautSelect")?.value;
-        if (!id) { this.setStatus("Alege un astronaut din roster."); return; }
+    async openConversation(id) {
         this.setStatus("Se deschide conversația…");
         try {
             const conversation = await window.apiService.openConversation(id);
-            await this.loadConversations();
+            await this.loadConversations(true);
             await this.selectConversation(conversation);
         } catch (error) {
             this.setStatus(`Conversația nu s-a putut deschide: ${error.message}`);
@@ -112,6 +127,7 @@ class CrewMessages {
         const notice = document.getElementById("chatNotice");
         if (notice) { notice.textContent = conversation.notice || "Acest chat nu este un canal de urgență. Pentru urgențe, folosește procedurile misiunii."; notice.hidden = false; }
         document.getElementById("messageComposeForm").hidden = false;
+        this.updateComposer();
         await this.refreshMessages(false);
         clearInterval(this.pollHandle);
         this.pollHandle = setInterval(() => this.refreshMessages(true), 3000);
@@ -175,18 +191,32 @@ class CrewMessages {
         event.preventDefault();
         const input = document.getElementById("messageInput");
         const content = input?.value.trim();
-        if (!this.currentConversation || !content) return;
+        if (!this.currentConversation || !content || this.isSending) return;
+        this.isSending = true;
         const submit = event.currentTarget.querySelector("button[type='submit']");
         if (submit) submit.disabled = true;
         try {
             await window.apiService.sendMessage(this.currentConversation.id, content);
             input.value = "";
+            this.updateComposer();
             await this.refreshMessages(false);
         } catch (error) {
             this.setStatus(`Mesajul nu a fost trimis: ${error.message}`);
         } finally {
+            this.isSending = false;
             if (submit) submit.disabled = false;
+            this.updateComposer();
         }
+    }
+
+    updateComposer() {
+        const input = document.getElementById("messageInput");
+        if (!input) return;
+        input.style.height = "auto";
+        input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
+        input.style.overflowY = input.scrollHeight > 120 ? "auto" : "hidden";
+        const submit = document.querySelector("#messageComposeForm button[type='submit']");
+        if (submit) submit.disabled = this.isSending || !input.value.trim();
     }
 
     setStatus(message) {
