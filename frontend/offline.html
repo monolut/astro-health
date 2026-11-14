@@ -2,393 +2,89 @@
 <html lang="ro">
 <head>
     <meta charset="UTF-8">
-    <title>ASTRA Health - Mission Autonomy & Offline Center</title>
-    <style>
-        :root {
-            --bg-primary: #0a0f1d;
-            --bg-secondary: #111a2e;
-            --bg-card: #16223f;
-            --border-color: #233554;
-            --text-main: #e2e8f0;
-            --text-muted: #8892b0;
-            --accent-cyan: #00f0ff;
-            --accent-green: #10b981;
-            --accent-yellow: #f59e0b;
-            --accent-orange: #f97316;
-            --accent-red: #ef4444;
-            --font-tech: 'Courier New', Courier, monospace;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background-color: var(--bg-primary);
-            color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            overflow-x: hidden;
-        }
-
-        aside {
-            width: 260px;
-            background-color: var(--bg-secondary);
-            border-right: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
-            padding: 20px;
-            flex-shrink: 0;
-        }
-
-        .logo-area {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 30px;
-        }
-
-        .logo-area h1 {
-            font-size: 1.2rem;
-            letter-spacing: 1px;
-            color: var(--accent-cyan);
-            font-family: var(--font-tech);
-        }
-
-        .nav-links {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            flex-grow: 1;
-        }
-
-        .nav-links li a {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 15px;
-            color: var(--text-muted);
-            text-decoration: none;
-            border-radius: 6px;
-            transition: all 0.3s ease;
-            font-size: 0.95rem;
-        }
-
-        .nav-links li.active a, .nav-links li a:hover {
-            background-color: var(--bg-card);
-            color: var(--accent-cyan);
-            border-left: 3px solid var(--accent-cyan);
-        }
-
-        .mode-toggle-box {
-            background: var(--bg-card);
-            padding: 12px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            border: 1px solid var(--border-color);
-        }
-
-        .mode-toggle-box label {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-            color: var(--text-muted);
-        }
-
-        main {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-            overflow-y: auto;
-        }
-
-        header {
-            background-color: var(--bg-secondary);
-            padding: 15px 30px;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .mission-info span {
-            color: var(--accent-cyan);
-            font-family: var(--font-tech);
-        }
-
-        .astronaut-selector select {
-            background: var(--bg-card);
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
-            padding: 8px 12px;
-            border-radius: 4px;
-            outline: none;
-        }
-
-        .dashboard-container {
-            padding: 25px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            max-width: 1300px;
-            margin: 0 auto;
-            width: 100%;
-        }
-
-        .disclaimer-banner {
-            background: rgba(245, 158, 11, 0.1);
-            border: 1px solid var(--accent-yellow);
-            color: var(--accent-yellow);
-            padding: 10px 15px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            font-family: var(--font-tech);
-        }
-
-        .panel-box {
-            background-color: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .panel-title {
-            font-size: 1rem;
-            font-weight: bold;
-            color: var(--text-main);
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .status-badge {
-            padding: 5px 12px;
-            border-radius: 4px;
-            font-size: 0.8rem;
-            font-family: var(--font-tech);
-            font-weight: bold;
-            text-transform: uppercase;
-        }
-
-        .status-online {
-            background: rgba(16, 185, 129, 0.15);
-            color: var(--accent-green);
-            border: 1px solid var(--accent-green);
-        }
-
-        .status-offline {
-            background: rgba(239, 68, 68, 0.15);
-            color: var(--accent-red);
-            border: 1px solid var(--accent-red);
-        }
-
-        .status-syncing {
-            background: rgba(0, 240, 255, 0.15);
-            color: var(--accent-cyan);
-            border: 1px solid var(--accent-cyan);
-        }
-
-        .badge-local {
-            background: rgba(245, 158, 11, 0.15);
-            color: var(--accent-yellow);
-            padding: 3px 8px;
-            border-radius: 3px;
-            font-size: 0.7rem;
-            font-family: var(--font-tech);
-        }
-
-        .badge-synced {
-            background: rgba(16, 185, 129, 0.15);
-            color: var(--accent-green);
-            padding: 3px 8px;
-            border-radius: 3px;
-            font-size: 0.7rem;
-            font-family: var(--font-tech);
-        }
-
-        .badge-pending {
-            background: rgba(249, 115, 22, 0.15);
-            color: var(--accent-orange);
-            padding: 3px 8px;
-            border-radius: 3px;
-            font-size: 0.7rem;
-            font-family: var(--font-tech);
-        }
-
-        .btn-action {
-            background: var(--accent-cyan);
-            color: var(--bg-primary);
-            border: none;
-            padding: 10px 20px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 0.95rem;
-            width: fit-content;
-            transition: opacity 0.2s;
-        }
-
-        .btn-action:hover {
-            opacity: 0.85;
-        }
-
-        .grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-
-        @media (max-width: 900px) {
-            .grid-2 {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .log-row {
-            background: var(--bg-card);
-            padding: 10px 15px;
-            border-radius: 6px;
-            border: 1px solid var(--border-color);
-            font-size: 0.85rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07111f">
+    <title>ASTRA Health — Mission Autonomy</title>
+    <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="css/global-layout.css">
+    <link rel="stylesheet" href="css/offline.css">
 </head>
 <body>
-<aside>
-
+<aside aria-label="Navigare principală">
     <ul class="nav-links">
-        <li><a href="index.html">📊 Dashboard</a></li>
-        <li><a href="twin.html">🧬 Digital Twin</a></li>
-        <li><a href="telemetry.html">📈 Telemetry</a></li>
-        <li><a href="ai.html">👤 AI Companion</a></li>
-        <li><a href="insights.html">🛡️ Insights & Risks</a></li>
-        <li><a href="assessment.html">📝 Self-Assessment</a></li>
-
-        <li><a href="exercise.html">💪 Exercise & Countermeasures</a></li>
-
-        <li><a href="procedures.html">🩺 Guided Procedures</a></li>
-
-        <li><a href="records.html">📋 Medical Records</a></li>
-        <li class="active"><a href="offline.html">🛰️ Mission Autonomy</a></li>
-        <li><a href="emergency.html">🚨 Emergency Center</a></li>
-        <li><a href="alerts.html">🔔 Smart Alerts</a></li>
+        <li><a href="index.html">📊 Dashboard</a></li><li><a href="twin.html">🧬 Digital Twin</a></li>
+        <li><a href="telemetry.html">📈 Telemetry</a></li><li><a href="ai.html">🤖 AI Companion</a></li>
+        <li><a href="insights.html">🛡️ Insights &amp; Risks</a></li><li><a href="assessment.html">📝 Self-Assessment</a></li>
+        <li><a href="exercise.html">💪 Exercise &amp; Countermeasures</a></li><li><a href="procedures.html">🩺 Guided Procedures</a></li>
+        <li><a href="records.html">📋 Medical Records</a></li><li class="active"><a href="offline.html" aria-current="page">🛰️ Mission Autonomy</a></li>
+        <li><a href="emergency.html">🚨 Emergency Center</a></li><li><a href="alerts.html">🔔 Smart Alerts</a></li>
         <li><a href="medical-center.html">🩺 Medical Operations</a></li>
     </ul>
-    <div class="mode-toggle-box">
-        <label><span>API Mode · Dashboard API</span><input type="checkbox" id="apiModeToggle"></label>
-    </div>
+    <div class="mode-toggle-box"><label><span>API Mode · Dashboard API</span><input type="checkbox" id="apiModeToggle"></label></div>
 </aside>
-
-<main>
-    <header>
-        <div class="mission-info">Misiune: <span>ARTEMIS-IV LUNAR BASE</span> | Mission Autonomy & Offline Center</div>
-        <div class="astronaut-selector"><select id="astronautSelect"></select></div>
-    </header>
-
-    <div class="dashboard-container">
-        <div class="disclaimer-banner">
-            ⚠️ MOD DEMONSTRATIV: Datele sunt păstrate în stocarea locală a browserului. Nu sunt criptate aici și nu se
-            sincronizează automat; endpoint-ul serverului nu este configurat.
-        </div>
-
-        <!-- 1. CONNECTION STATUS & 2. SYNC OVERVIEW -->
-        <div class="panel-box"
-             style="background: linear-gradient(135deg, var(--bg-secondary) 0%, rgba(0,240,255,0.03) 100%);">
-            <div class="panel-title">
-                <span>Connection Status & Data Synchronization</span>
-                <span id="connectionBadge" class="status-badge status-online">ONLINE / LINK ACTIVE</span>
-            </div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px;">
-                <div style="background: var(--bg-card); padding: 15px; border-radius: 6px; border: 1px solid var(--border-color);">
-                    <div style="font-size: 0.75rem; color: var(--text-muted);">Ultima sincronizare</div>
-                    <div style="font-size: 1rem; font-weight: bold; color: var(--accent-yellow); margin-top: 5px;"
-                         id="lastSyncTime">Neconfigurată
-                    </div>
-                </div>
-                <div style="background: var(--bg-card); padding: 15px; border-radius: 6px; border: 1px solid var(--border-color);">
-                    <div style="font-size: 0.75rem; color: var(--text-muted);">Înregistrări Nesincronizate (Pending)
-                    </div>
-                    <div style="font-size: 1.2rem; font-weight: bold; color: var(--accent-orange); margin-top: 5px;"
-                         id="pendingSyncCount">0 elemente
-                    </div>
-                </div>
-                <div style="background: var(--bg-card); padding: 15px; border-radius: 6px; border: 1px solid var(--border-color);">
-                    <div style="font-size: 0.75rem; color: var(--text-muted);">Ghiduri Offline Disponibile</div>
-                    <div style="font-size: 1.2rem; font-weight: bold; color: var(--accent-cyan); margin-top: 5px;">14
-                        Protocoale
-                    </div>
+<main class="autonomy-main">
+    <div class="autonomy-page">
+        <section class="autonomy-hero" aria-labelledby="autonomyTitle">
+            <div class="autonomy-hero-copy">
+                <span class="autonomy-eyebrow"><span class="autonomy-live-dot"></span> ARTEMIS-IV · MISSION SYSTEMS</span>
+                <h1 id="autonomyTitle">Mission Autonomy</h1>
+                <p>Verifică legătura cu baza și vezi ce informații sunt păstrate pe acest dispozitiv. Pagina te ajută să înțelegi starea locală; nu înlocuiește protocoalele oficiale ale misiunii.</p>
+                <div class="autonomy-actions">
+                    <button class="autonomy-primary" id="syncNowBtn" type="button"><span aria-hidden="true">↻</span> Verifică legătura</button>
+                    <button class="autonomy-secondary" id="exportLocalBtn" type="button">Exportă datele locale <span aria-hidden="true">↓</span></button>
                 </div>
             </div>
-            <div style="display: flex; gap: 10px; margin-top: 5px;">
-                <button class="btn-action" id="syncNowBtn">SYNC NOW (Sincronizează Acum)</button>
-                <button class="btn-action" id="toggleNetworkBtn"
-                        style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color);">
-                    Simulează Pierdere Conexiune (Toggle Offline)
-                </button>
+            <div class="autonomy-link-card">
+                <span class="autonomy-card-kicker">LEGĂTURA CU BAZA</span>
+                <div class="autonomy-link-status"><span class="autonomy-status-dot" id="connectionDot"></span><strong id="connectionBadge" role="status">Se verifică…</strong></div>
+                <p id="connectionDetail">Starea conexiunii se actualizează.</p>
+                <label class="autonomy-profile-label" for="autonomyAstronautSelect">Profil local</label>
+                <select id="autonomyAstronautSelect" aria-label="Alege profilul pentru date locale"></select>
+                <small>Ultima verificare <time id="lastSyncTime">—</time></small>
             </div>
-        </div>
+        </section>
 
-        <!-- 3. OFFLINE MEDICAL LIBRARY & 5. EMERGENCY PROCEDURES -->
-        <div class="grid-2">
-            <div class="panel-box">
-                <div class="panel-title">Offline Medical Library (Ghiduri salvate)</div>
-                <div style="display: flex; flex-direction: column; gap: 10px;" id="offlineLibraryContainer">
-                    <!-- Populat din JS -->
-                </div>
-            </div>
-            <div class="panel-box">
-                <div class="panel-title">Emergency Procedures (Urgențe Majore)</div>
-                <div style="display: flex; flex-direction: column; gap: 10px;" id="emergencyProceduresContainer">
-                    <!-- Populat din JS -->
-                </div>
-            </div>
-        </div>
+        <section class="autonomy-metrics" aria-label="Rezumatul stării locale">
+            <article class="autonomy-metric"><span>Înregistrări locale</span><strong id="localRecordCount">—</strong><small>Salvate în browserul acestui dispozitiv</small></article>
+            <article class="autonomy-metric"><span>Elemente în coada de sincronizare</span><strong id="pendingSyncCount">—</strong><small id="queueDescription">Se verifică structurile locale cunoscute</small></article>
+            <article class="autonomy-metric"><span>Mod de funcționare</span><strong id="modeValue">—</strong><small id="modeDescription">Starea API și disponibilitatea rețelei</small></article>
+        </section>
 
-        <!-- 4. LOCAL MEDICAL RECORDS (Diferențiere: Saved Locally vs Synced) -->
-        <div class="panel-box">
-            <div class="panel-title">
-                <span>Istoric Medical Local & Status Sincronizare</span>
-                <span style="font-size: 0.8rem; color: var(--text-muted);">Baza de date locală (Persistent Storage)</span>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 10px;" id="localRecordsList">
-                <!-- Populat din JS -->
-            </div>
-        </div>
+        <p class="autonomy-feedback" id="autonomyFeedback" role="status" aria-live="polite">Pregătesc starea dispozitivului…</p>
 
-        <!-- 8. OFFLINE ACTIVITY LOG -->
-        <div class="panel-box">
-            <div class="panel-title">Offline Activity Log (Jurnalul acțiunilor fără conexiune)</div>
-            <div style="display: flex; flex-direction: column; gap: 8px;" id="offlineActivityLogContainer">
-                <!-- Populat din JS -->
-            </div>
-        </div>
+        <section class="autonomy-grid" aria-label="Cum funcționează autonomia misiunii">
+            <article class="autonomy-panel autonomy-local-panel">
+                <div class="autonomy-panel-heading"><span class="autonomy-icon" aria-hidden="true">▣</span><div><span class="autonomy-card-kicker">PE DISPOZITIV</span><h2>Date păstrate local</h2></div></div>
+                <p>Unele pagini ASTRA salvează date în stocarea browserului. Aceste date rămân pe acest profil de browser și nu sunt trimise automat către server.</p>
+                <div class="autonomy-data-list" id="localDataList"></div>
+                <div class="autonomy-note"><strong>Confidențialitate</strong><span>Stocarea browserului nu este criptată de această pagină. Folosește doar un dispozitiv autorizat și protejat.</span></div>
+            </article>
+            <article class="autonomy-panel">
+                <div class="autonomy-panel-heading"><span class="autonomy-icon autonomy-icon-cyan" aria-hidden="true">⌁</span><div><span class="autonomy-card-kicker">SINCRONIZARE</span><h2>Ce se întâmplă la reconectare</h2></div></div>
+                <p>Verificarea confirmă dacă serverul răspunde. Transferul înregistrărilor locale necesită un serviciu de sincronizare cu reguli de autentificare și reconciliere.</p>
+                <ol class="autonomy-steps">
+                    <li><span>01</span><div><strong>Verifică legătura</strong><small>Confirmă accesul la backendul ASTRA.</small></div></li>
+                    <li><span>02</span><div><strong>Revizuiește datele locale</strong><small>Exportă un fișier JSON pentru păstrare sau analiză.</small></div></li>
+                    <li><span>03</span><div><strong>Sincronizează prin fluxul aprobat</strong><small>Transferul automat nu este configurat pentru înregistrările locale.</small></div></li>
+                </ol>
+                <div class="autonomy-note autonomy-note-cyan"><strong>Stare actuală</strong><span id="syncCapability">Verificarea serverului este disponibilă; transfer automat indisponibil.</span></div>
+            </article>
+        </section>
 
+        <section class="autonomy-panel autonomy-tools-panel">
+            <div class="autonomy-section-heading"><div><span class="autonomy-card-kicker">ACCES RAPID</span><h2>Instrumente pentru echipaj</h2><p>Deschide funcția necesară pentru a consulta sau înregistra informații.</p></div></div>
+            <div class="autonomy-tool-grid">
+                <a href="procedures.html"><span>＋</span><strong>Proceduri ghidate</strong><small>Pași interactivi pentru fluxurile disponibile în aplicație</small><b aria-hidden="true">↗</b></a>
+                <a href="emergency.html"><span>!</span><strong>Centru de urgență</strong><small>Deschide pagina de urgență și opțiunile de contact</small><b aria-hidden="true">↗</b></a>
+                <a href="records.html"><span>⌁</span><strong>Dosar medical</strong><small>Consultă măsurători și istoricul disponibil</small><b aria-hidden="true">↗</b></a>
+                <a href="telemetry.html"><span>⌇</span><strong>Telemetrie</strong><small>Vezi indicatorii și sursa datelor afișate</small><b aria-hidden="true">↗</b></a>
+            </div>
+        </section>
+        <p class="autonomy-footnote">Această consolă este un instrument informativ al aplicației ASTRA Health. Pentru decizii clinice sau operaționale, urmează procedurile aprobate ale misiunii.</p>
     </div>
 </main>
-
-<!-- JS Scripts -->
-<script src="js/demo-data.js"></script>
-<script src="js/api.js"></script>
-<script src="js/storage.js"></script>
-<script src="js/offline.js"></script>
-<script src="js/auth.js"></script>
-<script src="js/global-header.js"></script>
+<script src="js/demo-data.js"></script><script src="js/api.js"></script><script src="js/storage.js"></script>
+<script src="js/offline.js"></script><script src="js/auth.js"></script><script src="js/global-header.js"></script>
 </body>
 </html>
-
