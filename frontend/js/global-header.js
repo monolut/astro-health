@@ -5,6 +5,8 @@ class GlobalHeader {
     constructor() {
         this.ensureDemoUsers();
         this.ensureSleepNavigation();
+        this.ensureNasaNavigation();
+        this.ensureEnvironmentNavigation();
         this.mount();
         this.bindEvents();
     }
@@ -20,6 +22,30 @@ class GlobalHeader {
             const assessment = [...list.querySelectorAll("a")].find(anchor => anchor.href.endsWith("assessment.html"));
             if (assessment?.parentElement) assessment.parentElement.after(item);
             else list.append(item);
+        });
+    }
+
+    ensureNasaNavigation() {
+        document.querySelectorAll("aside .nav-links").forEach(list => {
+            if (list.querySelector('a[href="nasa.html"]')) return;
+            const link = document.createElement("a");
+            link.href = "nasa.html";
+            link.textContent = "🛰️ NASA Data Center";
+            const item = document.createElement("li");
+            item.append(link);
+            const telemetry = [...list.querySelectorAll("a")].find(anchor => anchor.href.endsWith("telemetry.html"));
+            if (telemetry?.parentElement) telemetry.parentElement.after(item);
+            else list.append(item);
+        });
+    }
+
+    ensureEnvironmentNavigation() {
+        document.querySelectorAll("aside .nav-links").forEach(list => {
+            if (list.querySelector('a[href="environment-monitoring.html"]')) return;
+            const link = document.createElement("a"); link.href = "environment-monitoring.html"; link.textContent = "🌍 Environment Monitoring";
+            const item = document.createElement("li"); item.append(link);
+            const nasa = [...list.querySelectorAll("a")].find(anchor => anchor.href.endsWith("nasa.html"));
+            if (nasa?.parentElement) nasa.parentElement.after(item); else list.append(item);
         });
     }
 

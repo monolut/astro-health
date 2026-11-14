@@ -68,6 +68,12 @@
             <div id="dashboardCheckinsContent" role="status">Se încarcă statusul zilnic…</div>
         </div>
 
+        <div class="panel-box" id="dashboardNasaWidget" style="border-left:4px solid var(--accent-cyan,#00e5ff)">
+            <div class="panel-title"><span>🛰️ Space Environment · NASA context</span><a href="nasa.html" style="font-size:.8rem;color:var(--accent-cyan);text-decoration:none">NASA Data Center →</a></div>
+            <div id="dashboardNasaEvents" class="nasa-embedded-state" role="status">Loading stored NASA events…</div>
+            <small class="nasa-embedded-note">Space weather events are not individual radiation exposure measurements.</small>
+        </div>
+
         <div class="metrics-grid" id="metricsGrid"></div>
 
         <div class="core-grid" style="margin-top: 20px;">
@@ -155,6 +161,7 @@
     });
 </script>
 <script src="js/auth.js"></script>
+<script src="js/nasa.js"></script>
 <script src="js/global-header.js"></script>
 </body>
 </html>

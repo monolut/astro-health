@@ -243,6 +243,29 @@ class ApiService {
         return this.request(this.analyticsPath("health-summary", astronautId));
     }
 
+    getNasaEvents({type, from, to} = {}) {
+        const params = new URLSearchParams();
+        if (type) params.set("type", type);
+        if (from) params.set("from", from);
+        if (to) params.set("to", to);
+        return this.request(`/nasa/events${params.size ? `?${params}` : ""}`);
+    }
+
+    getNasaStudies({q, category, mission, page = 0, size = 50} = {}) {
+        const params = new URLSearchParams({page: String(page), size: String(Math.min(100, size))});
+        if (q) params.set("q", q);
+        if (category) params.set("category", category);
+        if (mission) params.set("mission", mission);
+        return this.request(`/nasa/studies?${params}`);
+    }
+
+    getNasaSyncStatus(source) { return this.request(`/nasa/sync-status/${encodeURIComponent(source)}`); }
+
+    syncNasa(source) {
+        if (window.authService?.getSession()?.role !== "DOCTOR") throw new Error("Sincronizarea manuală este disponibilă medicilor autentificați.");
+        return this.request(`/doctors/me/nasa/sync/${encodeURIComponent(source.toLowerCase())}`, {method: "POST"});
+    }
+
     async getHealthTrends(astronautId, {from, to, metricType, pageSize = 100} = {}) {
         const params = new URLSearchParams({range: "custom", from, to, page: "0", size: String(Math.min(100, pageSize))});
         if (metricType) params.set("metricType", metricType);

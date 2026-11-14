@@ -62,6 +62,31 @@ All routes use the existing bearer-token authentication and crew authorization r
 
 The frontend centralizes API calls and errors in `frontend/js/api.js`. `window.ASTRA_API_ORIGIN` or `localStorage.astra_api_origin` can override the backend origin. CORS permits local development origins on `localhost` and `127.0.0.1`.
 
+## NASA space weather and research integration
+
+NASA records are a separate domain from astronaut `HealthMetric` records. DONKI events are not used to infer a person's radiation dose, and OSDR study metadata is not treated as live telemetry or a diagnosis.
+
+Optionally configure a NASA API key in the Spring Boot process environment (never in HTML, JavaScript, or a committed config file):
+
+```powershell
+$env:NASA_API_KEY = "<NASA API key>"
+$env:NASA_DONKI_SYNC_ENABLED = "true"
+$env:NASA_OSDR_SYNC_ENABLED = "true"
+```
+
+The backend uses these official interfaces:
+
+- DONKI, `https://ccmc.gsfc.nasa.gov/DONKI-API/get/{FLR,CME,GST,SEP,IPS}` with UTC `startDate` and `endDate`. The CCMC endpoint became the official public DONKI API on 30 September 2026; the old `api.nasa.gov/DONKI` proxy now returns 404. `NASA_API_KEY`, when configured, remains server-side and is sent as `api_key`; the current public CCMC endpoint accepts requests without a key as well. DONKI retrieves a rolling 30-day window every 6 hours by default.
+- NASA OSDR's documented public dataset Search API, `https://osdr.nasa.gov/osdr/data/search?term=spaceflight&type=cgene`, paged by `from`/`size`. It retrieves up to 1,000 dataset metadata rows once per day and does not download study data files. The live Search API returned Elasticsearch JSON metadata during implementation; the newer Biological Data API query route timed out from this runtime, so the bounded Search API is used for reliable discovery.
+
+The first scheduled sync runs 45 seconds (DONKI) and 60 seconds (OSDR) after startup. Doctors can trigger either sync from `nasa.html`; read-only NASA endpoints require a signed-in user. Existing event and research records remain available when an upstream NASA service is unavailable. Sync outcomes and timestamps are exposed by `GET /api/v1/nasa/sync-status/{DONKI|OSDR}`. The event feed accepts `type`, `from`, and `to`; the OSDR feed accepts `q`, `category`, `mission`, `page`, and `size`.
+
+NASA data is stored in `nasa_donki_events`, `nasa_osdr_studies`, and `nasa_sync_state`, created/updated by the project's existing Hibernate schema update configuration (the repository has Flyway dependencies but Flyway is disabled and has no applied migrations). Unique NASA event-type/identifier and OSDR accession constraints make sync repeatable. Existing user health measurements are not touched.
+
+The `NASA Data Center` page shows stored event history, optional event classification/links, OSDR studies and source timestamps. Dashboard, Telemetry, Insights & Risks, Medical Operations, and Environment Monitoring show relevant NASA context separately from individual measurements. If an explicitly configured `NASA_API_KEY` is rejected, DONKI sync status reports the upstream error; the current CCMC and OSDR endpoints work without a key.
+
+Optional sync interval overrides (milliseconds): `NASA_DONKI_INITIAL_DELAY_MS`, `NASA_DONKI_SYNC_INTERVAL_MS`, `NASA_OSDR_INITIAL_DELAY_MS`, and `NASA_OSDR_SYNC_INTERVAL_MS`.
+
 ## Connected pages
 
 - **Dashboard:** fetches one health summary and renders current cardiovascular, body, sleep, wellbeing, exercise, nutrition/hydration, and environment values with timestamps and sources.
@@ -82,5 +107,7 @@ Run backend tests with `mvn test` from `backend/`. Frontend scripts can be synta
 ```powershell
 Get-ChildItem frontend/js/*.js | ForEach-Object { node --check $_.FullName }
 ```
+
+NASA unit tests use mocked upstream responses to check DONKI field mapping, optional values, OSDR accession deduplication, and category extraction. To verify a live DONKI sync, start the backend and sign in as a doctor; `NASA_API_KEY` is optional for the current public CCMC API. An upstream API failure is recorded as an error and does not prevent ASTRA startup.
 
 The initial integration test uses the configured PostgreSQL database; it verifies startup and persistent synthetic record counts. Do not point test runs at a production database. JWT access tokens expire after the configured TTL (15 minutes by default); there is no refresh-token endpoint.

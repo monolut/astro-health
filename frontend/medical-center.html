@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ASTRA Medical Operations Center</title>
-    <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/medical-portal.css">
+    <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/medical-portal.css"><link rel="stylesheet" href="css/nasa.css">
     <style>.messages-layout{display:contents}.messages-panel{min-width:0}.conversation-choice.active{border-color:var(--accent-cyan)!important;color:var(--accent-cyan)!important}.message-notice{margin:8px 0;padding:9px;border:1px solid rgba(245,158,11,.4);border-radius:7px;color:#fcd34d;font-size:.82rem}.message-list{display:flex;flex-direction:column;gap:8px;overflow:auto;padding:10px;background:#0a0f1d;border-radius:7px}.message-bubble{max-width:78%;padding:9px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-secondary);overflow-wrap:anywhere;align-self:flex-start}.message-bubble.own{align-self:flex-end;border-color:rgba(0,240,255,.45);background:rgba(0,240,255,.07)}.message-meta{display:flex;gap:9px;justify-content:space-between;color:var(--text-muted);font-size:.7rem;margin-top:5px}.message-compose{display:flex;gap:8px;margin-top:9px}.message-compose textarea{flex:1;min-width:0;min-height:42px;max-height:140px;resize:vertical}
     </style>
 </head>
@@ -35,8 +35,9 @@
             </article>
         </section>
         <p class="medical-muted">GREEN means recent measurements and no unresolved backend alerts; it does not mean medically healthy. RED reflects a backend CRITICAL alert. Missing temperature and glucose are shown as Not available.</p>
+        <section class="nasa-panel"><div class="nasa-section-title"><div><span class="eyebrow">ADDITIONAL MISSION CONTEXT</span><h2>NASA Space Weather & Research</h2></div><a href="nasa.html">NASA Data Center →</a></div><p class="nasa-disclaimer">NASA events and research are kept separate from individual medical records. No personal radiation dose or diagnosis is inferred.</p><div id="nasaContextEvents" class="nasa-event-list"><div class="nasa-state">Loading space weather context…</div></div><h3>OSDR Biomedical Research</h3><div id="nasaContextResearch" class="nasa-study-grid"><div class="nasa-state">Loading research context…</div></div></section>
     </div>
 </main>
-<script src="js/demo-data.js"></script><script src="js/api.js"></script><script src="js/auth.js"></script><script src="js/medical-portal.js"></script><script src="js/medical-center.js"></script><script src="js/messages.js"></script><script src="js/global-header.js"></script>
+<script src="js/demo-data.js"></script><script src="js/api.js"></script><script src="js/auth.js"></script><script src="js/nasa.js"></script><script src="js/medical-portal.js"></script><script src="js/medical-center.js"></script><script src="js/messages.js"></script><script src="js/global-header.js"></script>
 </body>
 </html>
