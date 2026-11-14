@@ -126,3 +126,51 @@
 @media (max-width: 1020px) { .records-page { padding: 21px 20px 34px; } .records-latest-section { grid-template-columns: 1fr; } .records-reading-guide ol { grid-template-columns: repeat(3, 1fr); } .records-reading-guide li { grid-template-columns: 1fr; gap: 3px; } }
 @media (max-width: 760px) { .records-page { padding: 16px 13px 27px; gap: 12px; } .records-page-head { align-items: flex-start; flex-direction: column; gap: 12px; } .records-help-banner { grid-template-columns: 36px 1fr; align-items: start; gap: 10px; padding: 14px; } .records-help-icon { width: 34px; height: 34px; } .records-help-actions { grid-column: 1 / -1; justify-content: flex-start; } .records-file-status { align-items: flex-start; flex-direction: column; } .records-status-secondary { justify-content: space-between; width: 100%; } .records-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; } .records-summary-grid .metric-card { min-height: 66px; padding: 11px; } .records-panel { padding: 14px; } .records-bottom-grid { grid-template-columns: 1fr; } .records-table-heading { align-items: flex-start; flex-direction: column; } }
 @media (max-width: 480px) { .records-actions { width: 100%; } .records-actions > .records-primary { flex: 1; } .records-latest-list { grid-template-columns: 1fr; } .records-reading-guide ol { grid-template-columns: 1fr; } .records-reading-guide li { grid-template-columns: 75px 1fr; } .records-chart-controls { width: 100%; justify-content: stretch; } .records-chart-controls label { flex: 1; min-width: 0; } .records-chart-controls select { width: 100%; min-width: 0; } .records-form-grid { grid-template-columns: 1fr; } .records-table-heading .records-filter, .records-filter select { width: 100%; } .records-help-actions { align-items: stretch; flex-direction: column; } }
+
+/* Readability and larger touch targets for astronauts using this page under pressure. */
+.records-page { gap: 17px; }
+.records-page-head h1 { font-size: clamp(30px, 3vw, 39px); }
+.records-page-head p, .records-help-copy p { font-size: 12px; }
+.records-card-kicker, .records-eyebrow { font-size: 10px; }
+.records-primary, .records-secondary { min-height: 44px; padding-inline: 15px; font-size: 12px; }
+.records-help-actions a, .records-help-tertiary { min-height: 42px; padding-inline: 12px; font-size: 11px; }
+.records-help-copy h2 { font-size: 16px; }
+.records-status-primary strong, .records-status-primary > span:last-child, .records-status-secondary { font-size: 11px; }
+.records-crew-controls select, .records-chart-controls select, .records-filter select { min-height: 40px; font-size: 11px; }
+.records-summary-grid .metric-card { min-height: 80px; padding: 14px 16px; }
+.records-summary-grid .metric-title { font-size: 11px; }
+.records-summary-grid .metric-val { font-size: 21px; }
+.records-panel { padding: 19px; }
+.records-panel-heading h2, .records-reading-guide h2 { font-size: 16px; }
+.records-panel-heading p, .records-reading-guide li, .records-reading-guide p { font-size: 11px; }
+.records-latest-item { min-height: 67px; padding: 12px; }
+.records-latest-item strong { font-size: 11px; }
+.records-latest-item small { font-size: 10px; }
+.records-latest-value { font-size: 13px; }
+.records-reading-guide li { grid-template-columns: 78px 1fr; }
+.records-table-wrap table { font-size: 11px; }
+.records-table-wrap th { padding: 12px; font-size: 9px; }
+.records-table-wrap td { padding: 13px 12px; font-size: 11px; }
+.records-table-wrap td:nth-child(2) { font-size: 12px; }
+.records-source-tag { font-size: 9px; }
+.records-explain-button { min-height: 36px; padding-inline: 11px; font-size: 10px; }
+.records-trends-disclosure > summary { min-height: 64px; padding: 15px 18px; }
+.records-trends-disclosure > summary b { font-size: 12px; }
+.records-trends-disclosure > summary small { font-size: 10px; }
+.records-timeline .timeline-item { padding: 13px 14px; }
+.records-timeline .timeline-item strong, .records-timeline .timeline-item p { font-size: 11px; }
+.records-timeline .timeline-item span, .records-timeline .timeline-item div { font-size: 10px; }
+.records-symptom-details summary { min-height: 44px; padding: 13px; font-size: 11px; }
+.records-symptom-details form { gap: 13px; padding: 14px; }
+.records-symptom-details label { font-size: 11px; }
+.records-symptom-details input, .records-symptom-details select, .records-symptom-details textarea { min-height: 42px; font-size: 12px; }
+.records-symptom-details textarea { min-height: 88px; }
+.records-local-warning, .records-footnote, .records-feedback, .records-chart-caption { font-size: 10px; }
+.records-symptom-item strong { font-size: 11px; }
+.records-symptom-item p { font-size: 10px; }
+.records-symptom-item small { font-size: 9px; }
+@media (max-width: 760px) {
+    .records-help-actions a, .records-help-tertiary { min-height: 44px; justify-content: center; }
+    .records-panel { padding: 15px; }
+    .records-summary-grid .metric-card { min-height: 75px; padding: 12px; }
+}
