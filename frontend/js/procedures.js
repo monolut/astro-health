@@ -122,7 +122,7 @@ const PROCEDURES_DATA = [
 
 class ProceduresWorkspace {
     constructor() {
-        this.selectedProcedureId = PROCEDURES_DATA[0].id;
+        this.selectedProcedureId = null;
         this.currentStepIndex = 0;
         this.storageKey = 'astra_procedure_history';
         this.timerInterval = null;
@@ -139,7 +139,7 @@ class ProceduresWorkspace {
     }
 
     get currentProcedure() {
-        return PROCEDURES_DATA.find(p => p.id === this.selectedProcedureId) || PROCEDURES_DATA[0];
+        return PROCEDURES_DATA.find(p => p.id === this.selectedProcedureId) || null;
     }
 
     renderProtocolList() {
@@ -179,6 +179,34 @@ class ProceduresWorkspace {
 
     loadActiveProcedure() {
         const p = this.currentProcedure;
+        const stepper = document.getElementById('stepperContainer');
+        const splitContent = document.querySelector('.procedure-content-split');
+        const inputWrapper = document.getElementById('measurementInputWrapper');
+        const previousButton = document.getElementById('btnPrevStep');
+        const cancelButton = document.getElementById('btnCancelProc');
+        const nextButton = document.getElementById('btnNextStep');
+
+        if (!p) {
+            document.getElementById('procCategoryBadge').textContent = 'Nicio selecție';
+            document.getElementById('procActiveTitle').textContent = 'Alege o procedură';
+            document.getElementById('procActiveDesc').textContent = 'Selectează un protocol din lista din stânga pentru a vedea pașii și a începe.';
+            if (stepper) stepper.style.display = 'none';
+            if (splitContent) splitContent.style.display = 'none';
+            if (inputWrapper) inputWrapper.style.display = 'none';
+            if (previousButton) previousButton.disabled = true;
+            if (cancelButton) cancelButton.disabled = true;
+            if (nextButton) {
+                nextButton.disabled = true;
+                nextButton.textContent = 'Alege o procedură';
+            }
+            return;
+        }
+
+        if (stepper) stepper.style.display = '';
+        if (splitContent) splitContent.style.display = '';
+        if (previousButton) previousButton.disabled = false;
+        if (cancelButton) cancelButton.disabled = false;
+        if (nextButton) nextButton.disabled = false;
         document.getElementById('procCategoryBadge').textContent = p.category;
         document.getElementById('procActiveTitle').textContent = p.name;
         document.getElementById('procActiveDesc').textContent = p.desc;
@@ -188,6 +216,7 @@ class ProceduresWorkspace {
 
     renderStepContent() {
         const p = this.currentProcedure;
+        if (!p) return;
         const totalSteps = p.steps.length;
         const isInputStep = this.currentStepIndex >= totalSteps;
 
@@ -363,6 +392,7 @@ class ProceduresWorkspace {
 
         document.getElementById('btnNextStep')?.addEventListener('click', () => {
             const p = this.currentProcedure;
+            if (!p) return;
             const totalSteps = p.steps.length;
             if (this.currentStepIndex < totalSteps) {
                 this.currentStepIndex++;
@@ -373,6 +403,7 @@ class ProceduresWorkspace {
         });
 
         document.getElementById('btnPrevStep')?.addEventListener('click', () => {
+            if (!this.currentProcedure) return;
             if (this.currentStepIndex > 0) {
                 this.currentStepIndex--;
                 this.renderStepContent();
@@ -388,6 +419,7 @@ class ProceduresWorkspace {
             const val1Field = document.getElementById('inputVal1');
             const val2Field = document.getElementById('inputVal2');
             const p = this.currentProcedure;
+            if (!p) return;
 
             if (p.id === 'heart_rate' && val1Field) val1Field.value = Math.floor(Math.random() * (85 - 65) + 65);
             else if (p.id === 'blood_pressure' && val1Field && val2Field) {
@@ -425,6 +457,7 @@ class ProceduresWorkspace {
 
     async saveProcedureResult() {
         const p = this.currentProcedure;
+        if (!p) return;
         const val1 = document.getElementById('inputVal1')?.value || 'N/A';
         const val2 = document.getElementById('inputVal2')?.value;
 

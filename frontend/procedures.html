@@ -406,6 +406,7 @@
             background: rgba(0,240,255,0.25);
             color: #fff;
         }
+        .btn-astra:disabled { opacity:.48; cursor:not-allowed; box-shadow:none; }
         .btn-astra.primary {
             background: var(--accent-cyan, #00f0ff);
             color: var(--bg-primary, #070d1d);
@@ -491,23 +492,23 @@
                 <div>
                     <div class="proc-badges" id="procBadgesContainer" style="margin-bottom: 10px;">
                         <span class="badge-tag">ARTEMIS-IV PROTOCOL</span>
-                        <span class="badge-tag" id="procCategoryBadge">CARDIOVASCULAR</span>
+                        <span class="badge-tag" id="procCategoryBadge">Nicio selecție</span>
                     </div>
-                    <h1 class="proc-main-title" id="procActiveTitle">Heart Rate Measurement</h1>
-                    <p class="proc-main-desc" id="procActiveDesc">Măsurarea ritmului cardiac în repaus sau post-efort folosind senzorul optic al habitatului.</p>
+                    <h1 class="proc-main-title" id="procActiveTitle">Alege o procedură</h1>
+                    <p class="proc-main-desc" id="procActiveDesc">Selectează un protocol din lista din stânga pentru a vedea pașii și a începe.</p>
                 </div>
             </div>
 
             <!-- Stepper Progress Indicator - Simplificat doar la Pasul 1, 2, 3 -->
-            <div class="stepper-container" id="stepperContainer">
-                <div class="step-pill active" id="stepPill0">Pasul 1</div>
+            <div class="stepper-container" id="stepperContainer" style="display: none;">
+                <div class="step-pill" id="stepPill0">Pasul 1</div>
                 <div class="step-pill" id="stepPill1">Pasul 2</div>
                 <div class="step-pill" id="stepPill2">Pasul 3</div>
                 <div class="step-pill" id="stepPill3">Valori</div>
             </div>
 
             <!-- Split Layout for Current Step Instructions & Image -->
-            <div class="procedure-content-split">
+            <div class="procedure-content-split" style="display: none;">
                 <div class="instruction-box" id="instructionBoxContainer">
                     <div>
                         <div class="instruction-step-title" id="currentStepTitleHeading">
@@ -547,10 +548,10 @@
 
             <!-- Action Toolbar -->
             <div class="proc-action-toolbar">
-                <button class="btn-astra" id="btnPrevStep" style="visibility: hidden;">⬅️ Anterior</button>
+                <button class="btn-astra" id="btnPrevStep" style="visibility: hidden;" disabled>⬅️ Anterior</button>
                 <div style="display: flex; gap: 12px;">
-                    <button class="btn-astra" id="btnCancelProc" style="background: transparent; border-color: var(--border-color); color: var(--text-muted);">Anulează</button>
-                    <button class="btn-astra primary" id="btnNextStep">Următorul Pas ➔</button>
+                    <button class="btn-astra" id="btnCancelProc" style="background: transparent; border-color: var(--border-color); color: var(--text-muted);" disabled>Anulează</button>
+                    <button class="btn-astra primary" id="btnNextStep" disabled>Alege o procedură</button>
                 </div>
             </div>
         </div>
