@@ -122,7 +122,7 @@ body.auth-page {
 .auth-layout--recovery { grid-template-columns: minmax(0, 1fr) minmax(370px, .82fr); }
 .auth-layout--recovery .auth-branding { min-height: 520px; }
 
-@keyframes auth-nebula-drift { from { transform: translate3d(-1.5%, 0, 0) scale(1); } to { transform: translate3d(1.5%, 1%, 0) scale(1.035); } }
+@keyframes auth-nebula-drift { from { transform: translate3d(-1.5%, 0, 0) scale(1); } to { transform: translate3d(1.5%, 0, 0) scale(1.035); } }
 @keyframes auth-star-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -8px, 0); } }
 @keyframes auth-robot-float { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-8px) rotate(1deg); } }
 @keyframes auth-spin { to { transform: rotate(360deg); } }
@@ -164,8 +164,8 @@ body.auth-page {
 }
 
 /* Larger, forgiving controls for precise and gloved touchscreen use. */
-.auth-form { gap: 20px; }
-.auth-form .form-group { gap: 9px; }
+.auth-form { gap: 18px; }
+.auth-form .form-group { gap: 7px; }
 .auth-form label { font-size: 13px; }
 .auth-form input:not([type="checkbox"]), .auth-form select { min-height: 60px; padding: 0 16px; font-size: 14px; }
 .auth-form input::placeholder { font-size: 13px; }
@@ -184,15 +184,15 @@ body.auth-page {
 .auth-helper { margin-top: -3px; font-size: 12px; }
 .auth-helper-inline { font-size: 11px; }
 .auth-alert { padding: 14px 15px; font-size: 13px; line-height: 1.6; }
-.auth-form-grid { gap: 18px; }
+.auth-form-grid { gap: 15px; }
 .auth-card-head p { font-size: 13px; }
 .auth-brand-inline { min-height: 48px; gap: 10px; font-size: 12px; }
 
 @media (max-width: 700px) {
-    .auth-form { gap: 18px; }
+    .auth-form { gap: 16px; }
     .auth-form input:not([type="checkbox"]), .auth-form select { min-height: 56px; }
     .auth-submit { min-height: 60px; }
-    .auth-form-grid { gap: 18px; }
+    .auth-form-grid { gap: 15px; }
     .auth-check { min-height: 60px; }
 }
 
