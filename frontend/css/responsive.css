@@ -5,14 +5,10 @@
 }
 
 @media (max-width: 980px) {
-    body:has(> aside) { display: block; height: auto; min-height: 100vh; overflow-x: hidden; overflow-y: auto; }
+    body:has(> aside) { display: block; }
     body:has(> aside) > aside {
-        position: static;
         width: 100%;
-        height: auto;
         min-height: 0;
-        flex: none;
-        overflow: visible;
         padding: 12px;
         border-right: 0;
         border-bottom: 1px solid var(--border-color, #233554);
@@ -20,9 +16,6 @@
     body:has(> aside) > aside .logo-area { margin-bottom: 10px; }
     body:has(> aside) > aside .nav-links {
         display: grid;
-        flex: none;
-        min-height: 0;
-        overflow: visible;
         grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
         gap: 4px;
     }
