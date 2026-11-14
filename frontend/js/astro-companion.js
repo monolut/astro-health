@@ -92,7 +92,7 @@ class AstroCompanion {
         window.addEventListener("resize", () => this.applyPosition());
         window.addEventListener("astro:minimize", () => this.minimize());
         window.addEventListener("astro:notification", event => this.handleNotification(event.detail));
-        window.addEventListener("astro:speech", event => { if (event.detail?.text && this.preferences.enabled) this.bubble.show(event.detail.text, {state:event.detail.state || "talking"}); });
+        window.addEventListener("astro:speech", event => { if (event.detail?.text && this.preferences.enabled && !this.root.classList.contains("astro-panel-open")) this.bubble.show(event.detail.text, {state:event.detail.state || "talking"}); });
         window.addEventListener("astro:bubble-dismiss", () => { this.activeCritical = null; this.root.classList.remove("astro-alert-active"); if (this.root.dataset.state === "alert") this.root.dataset.state = "concerned"; });
         window.addEventListener("astro:panel-close", () => { this.root.classList.remove("astro-panel-open"); this.root.querySelector(".astro-trigger").setAttribute("aria-expanded", "false"); if (this.root.dataset.state !== "alert") this.setState("idle"); });
         this.events.addEventListener("notification", event => this.handleNotification(event.detail));
@@ -129,7 +129,7 @@ class AstroCompanion {
             this.panel.open();
             if (this.preferences.enabled) {
                 this.setState("listening");
-                if (this.root.dataset.state !== "alert") this.bubble.show("I’m listening. Ask about the changes recorded in your health history.", {state:"listening"});
+                if (!this.activeCritical) this.bubble.hide();
             } else this.setState("sleeping");
         } else this.minimize();
     }
@@ -201,7 +201,7 @@ class AstroCompanion {
         else if (this.activeCritical) return;
         else if (record.level === "important") this.setState("concerned");
         else if (successfulAction) this.setState("happy");
-        this.bubble.show(record.text, {state:critical ? "alert" : record.level === "important" ? "concerned" : successfulAction ? "happy" : "talking", persistent:critical || record.level === "important", priority:record.level});
+        if (critical || !this.root.classList.contains("astro-panel-open")) this.bubble.show(record.text, {state:critical ? "alert" : record.level === "important" ? "concerned" : successfulAction ? "happy" : "talking", persistent:critical || record.level === "important", priority:record.level});
     }
     destroy() { this.events.stop(); clearInterval(this.roamTimer); this.panel.node.remove(); this.root.remove(); }
 }

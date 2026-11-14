@@ -5,14 +5,20 @@ class AICompanion {
         this.input = document.getElementById("chatInput");
         this.sendBtn = document.getElementById("sendChatBtn");
         this.isSending = false;
+        this.hasTransferredDraft = false;
+        try {
+            const draft = sessionStorage.getItem("astro_ai_draft");
+            if (draft && this.input) { this.input.value = draft; this.hasTransferredDraft = true; sessionStorage.removeItem("astro_ai_draft"); }
+        } catch (_) { /* Draft transfer is optional; server history remains shared. */ }
         this.bind();
+        this.updateSendButton();
         this.mountRobot();
         this.init();
     }
 
     bind() {
         this.sendBtn?.addEventListener("click", () => this.handleSend());
-        this.input?.addEventListener("input", () => this.updateSendButton());
+        this.input?.addEventListener("input", () => { this.input.style.height = "auto"; this.input.style.height = `${Math.min(this.input.scrollHeight, 110)}px`; this.updateSendButton(); });
         this.input?.addEventListener("keydown", event => {
             if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); this.handleSend(); }
         });
@@ -35,8 +41,10 @@ class AICompanion {
             this.setEmptyData("Înregistrările personale nu sunt disponibile.");
             return;
         }
-        const name = user.firstName || user.name || user.email?.split("@")[0];
+        const name = user.firstName || user.name || user.fullName || user.email?.split("@")[0];
+        this.updateSendButton();
         if (name) document.getElementById("heroGreeting").textContent = `BUN VENIT, ${String(name).toLocaleUpperCase("ro-RO")}`;
+        if (this.hasTransferredDraft) document.getElementById("chatTitle")?.scrollIntoView({behavior:"smooth", block:"center"});
         this.setAvailability("Sesiune de astronaut confirmată · verificăm serviciul AI");
         await Promise.allSettled([this.loadHistory(), this.loadIntelligence(), this.loadOverview()]);
     }
@@ -65,7 +73,8 @@ class AICompanion {
             messages.forEach(message => this.renderMessage(message.speaker, message.content, message.createdAt));
             if (messages.length) {
                 const latestAssistant = [...messages].reverse().find(message => message.speaker === "ASSISTANT");
-                if (latestAssistant?.modelVersion) this.setText("runtimeModel", `Modelă la ultimul răspuns: ${latestAssistant.modelVersion}`);
+                if (latestAssistant?.modelVersion) this.setText("runtimeModel", `Ultimul răspuns: ${latestAssistant.modelVersion}`);
+                else if (latestAssistant) this.setText("runtimeModel", "Modelul local nu a confirmat ultimul răspuns");
                 this.setText("runtimeStatus", "Istoricul AI este disponibil · runtime-ul se verifică la următoarea întrebare");
             } else {
                 this.renderWelcome();
@@ -230,8 +239,8 @@ class AICompanion {
             const result=await window.apiService.sendAIAssistantMessage(content);pending.remove();
             this.renderMessage("ASSISTANT",result.assistantMessage.content,result.assistantMessage.createdAt);
             if(result.assistantMessage.modelVersion)this.setText("runtimeModel",`Modelă: ${result.assistantMessage.modelVersion}`);
-            this.setAvailability(result.trendNotice?"Răspunsul include o observație din simptomele raportate · nu este un diagnostic":"Răspuns primit de la serviciul AI");
-            this.setRobotState(result.trendNotice?"concerned":"talking",result.trendNotice?"Răspunsul include o observație bazată pe simptomele raportate. Discută schimbările care te îngrijorează cu medicul.":"Răspunsul este gata. Poți adresa o întrebare suplimentară.");
+            this.setAvailability(!result.assistantMessage.modelVersion?"Backendul a răspuns, dar inferența modelului local nu a fost disponibilă":"Răspuns primit de la serviciul AI");
+            this.setRobotState(result.trendNotice || !result.assistantMessage.modelVersion?"concerned":"talking",result.trendNotice?"Răspunsul include o observație bazată pe simptomele raportate. Discută schimbările care te îngrijorează cu medicul.":!result.assistantMessage.modelVersion?"Modelul local nu a fost disponibil pentru această solicitare.":"Răspunsul este gata. Poți adresa o întrebare suplimentară.");
             this.scrollChat();await this.loadIntelligence();
         }catch(error){pending.remove();this.renderError(`Nu s-a putut obține răspunsul: ${error.message}`);this.setAvailability("Cererea AI s-a încheiat cu o eroare");this.setRobotState("concerned","Nu m-am putut conecta acum. Încearcă din nou mai târziu.");}
         finally{this.isSending=false;this.updateSendButton();setTimeout(()=>{if(!this.isSending)this.setRobotState("idle");},3500);}
