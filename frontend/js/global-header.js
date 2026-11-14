@@ -9,6 +9,7 @@ class GlobalHeader {
         this.ensureEnvironmentNavigation();
         this.mount();
         this.bindEvents();
+        this.syncSidebarState();
     }
 
     ensureSleepNavigation() {
@@ -93,23 +94,21 @@ class GlobalHeader {
     render() {
         const currentUser = window.authService ? window.authService.getCurrentUser() : JSON.parse(localStorage.getItem('astra_current_user') || 'null');
         const isDoctor = this.isMedicalUser(currentUser);
+        const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+        const activeLink = [...document.querySelectorAll('aside .nav-links a')].find(anchor => anchor.getAttribute('href') === currentPage);
+        const pageTitle = activeLink?.textContent?.trim() || document.title.split(/[—·|]/)[0].trim() || 'Mission workspace';
 
         return `
-            <header class="astra-global-header">
-                <div style="display: flex; align-items: center; gap: 24px;">
-                    <a href="${isDoctor ? 'medical-center.html' : 'index.html'}" class="header-brand">
-                        <div class="brand-logo-box">⚡</div>
-                        <div class="brand-text">
-                            <h1>ASTRA Health</h1>
-                            <span>Mission Health System</span>
-                        </div>
-                    </a>
-                    <div class="header-mission-badge" style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; border-left: 1px solid var(--border-color); padding-left: 20px; color: var(--text-muted);">
-                        <span>Misiune:</span> <strong style="color: var(--accent-cyan); font-family: monospace;">ARTEMIS-IV</strong>
-                    </div>
+            <header class="astra-global-header ${isDoctor ? 'is-medical-header' : 'is-astronaut-header'}">
+                <div class="header-leading">
+                    <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Open navigation menu" aria-controls="app-sidebar" aria-expanded="false"><span aria-hidden="true">☰</span></button>
+                    <div class="header-page-context"><span class="header-kicker">${isDoctor ? 'ARTEMIS-IV · CLINICAL CONSOLE' : 'ARTEMIS-IV · MISSION HEALTH'}</span><strong>${pageTitle}</strong></div>
                 </div>
-                <div class="header-auth-section" id="headerAuthContainer">
-                    ${currentUser ? this.renderUserPill(currentUser) : this.renderAuthButtons()}
+                <div class="header-controls">
+                    ${isDoctor ? '' : '<a class="header-astro-link" href="ai.html"><span aria-hidden="true">✦</span> ASTRO AI</a>'}
+                    <div class="header-auth-section" id="headerAuthContainer">
+                        ${currentUser ? this.renderUserPill(currentUser) : this.renderAuthButtons()}
+                    </div>
                 </div>
             </header>
         `;
@@ -120,25 +119,31 @@ class GlobalHeader {
         if (this.isMedicalUser(currentUser)) roleDisplay = 'MEDIC';
         else if (roleDisplay === 'MISSION_COMMANDER') roleDisplay = 'Commander';
         else if (roleDisplay === 'ADMINISTRATOR') roleDisplay = 'Administrator';
+        const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[character]));
+        const displayName = escapeHTML(currentUser.fullName || currentUser.email || 'AstroHealth user');
+        const displayEmail = escapeHTML(currentUser.email || roleDisplay);
+        const safeRole = escapeHTML(roleDisplay);
+        const avatar = escapeHTML(currentUser.avatar || (this.isMedicalUser(currentUser) ? '⚕' : '◉'));
         const demoControls = window.apiService?.isApiMode ? '' : `
-                <button class="dropdown-item" id="openSwitchModalBtn" style="color: var(--accent-cyan); width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 8px 12px;">🔄 Switch Account</button>
-                <div class="dropdown-divider" style="height: 1px; background: var(--border-color); margin: 4px 0;"></div>`;
+                <button class="dropdown-item" id="openSwitchModalBtn" type="button"><span aria-hidden="true">⇄</span> Switch account</button>
+                <div class="dropdown-divider" role="separator"></div>`;
 
         return `
-            <div class="user-profile-pill" id="profilePillToggle">
-                <div class="user-meta">
-                    <span class="u-name">${currentUser.fullName || currentUser.email}</span>
-                    <span class="u-role">${roleDisplay}</span>
+            <div class="profile-control">
+                <button class="user-profile-pill" id="profilePillToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileDropdownMenu" aria-label="Profile and account settings for ${displayName}">
+                    <span class="user-avatar-icon" aria-hidden="true">${avatar}</span>
+                    <span class="user-meta">
+                        <span class="u-name">${displayName}</span>
+                        <span class="u-role">${safeRole}</span>
+                    </span>
+                    <span class="dropdown-arrow" aria-hidden="true">⌄</span>
+                </button>
+                <div class="profile-dropdown-menu" id="profileDropdownMenu" role="group" aria-label="Account settings">
+                    <div class="profile-menu-heading"><strong>${displayName}</strong><span>${displayEmail}</span><small>${safeRole}</small></div>
+                    ${demoControls}
+                    <a class="dropdown-item" href="settings.html"><span aria-hidden="true">⚙</span> Settings</a>
+                    <button class="dropdown-item logout-item" id="headerLogoutBtn" type="button"><span aria-hidden="true">↪</span> Log out</button>
                 </div>
-                <div class="user-avatar-icon">
-                    ${currentUser.avatar || '👨‍🚀'}
-                </div>
-                <span class="dropdown-arrow">▼</span>
-            </div>
-            <div class="profile-dropdown-menu" id="profileDropdownMenu">
-                ${demoControls}
-                <a href="settings.html" class="dropdown-item" style="display: block; padding: 8px 12px; color: var(--text-main); text-decoration: none;">⚙️ Settings</a>
-                <button class="dropdown-item logout-item" id="headerLogoutBtn" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 8px 12px; color: #ef4444;">🚪 Log out</button>
             </div>
         `;
     }
@@ -222,7 +227,11 @@ class GlobalHeader {
             existingHeader.replaceWith(newHeader);
         } else {
             const mainEl = document.querySelector('main') || document.body;
-            mainEl.insertBefore(newHeader, mainEl.firstChild);
+            if (document.body.classList.contains('medical-console') && mainEl.parentElement === document.body) {
+                document.body.insertBefore(newHeader, mainEl);
+            } else {
+                mainEl.insertBefore(newHeader, mainEl.firstChild);
+            }
         }
 
         if (newModal) {
@@ -274,10 +283,12 @@ class GlobalHeader {
     renderRoleNavigation() {
         const user = window.authService?.getCurrentUser();
         const doctor = this.isMedicalUser(user);
+        document.body.dataset.appShell = "true";
         document.body.dataset.role = doctor ? "medical" : "astronaut";
         const astronautLinks = [
             ["index.html", "📊 Dashboard"], ["twin.html", "🧬 Digital Twin"], ["telemetry.html", "📈 Telemetry"],
             ["ai.html", "✦ ASTRO AI"], ["insights.html", "🛡️ Insights & Risks"], ["assessment.html", "📝 Self-Assessment"],
+            ["nasa.html", "🛰️ NASA Data Center"], ["environment-monitoring.html", "🌍 Environment Monitoring"],
             ["exercise.html", "💪 Exercise"], ["procedures.html", "🩺 Guided Procedures"],
             ["records.html", "📋 Medical Records"], ["offline.html", "🛰️ Mission Autonomy"], ["emergency.html", "🚨 Emergency Center"],
             ["alerts.html", "🔔 Smart Alerts"], ["messages.html", "💬 Crew Communications"]
@@ -289,6 +300,26 @@ class GlobalHeader {
         ];
         const links = doctor ? doctorLinks : astronautLinks;
         const page = window.location.pathname.split("/").pop() || (doctor ? "medical-center.html" : "index.html");
+        document.querySelectorAll("body > aside").forEach((sidebar, index) => {
+            sidebar.id ||= index === 0 ? "app-sidebar" : `app-sidebar-${index + 1}`;
+            sidebar.setAttribute("aria-label", doctor ? "Medical navigation" : "Astronaut navigation");
+            sidebar.querySelectorAll(".logo-area").forEach(logo => logo.remove());
+            const list = sidebar.querySelector(".nav-links");
+            if (list && list.parentElement?.tagName !== "NAV") {
+                const nav = document.createElement("nav");
+                nav.className = "app-sidebar-nav";
+                nav.setAttribute("aria-label", doctor ? "Medical navigation" : "Astronaut navigation");
+                list.before(nav);
+                nav.append(list);
+            }
+            if (!sidebar.querySelector(".sidebar-brand")) {
+                const brand = document.createElement("a");
+                brand.className = "sidebar-brand";
+                brand.href = doctor ? "medical-center.html" : "index.html";
+                brand.innerHTML = '<span class="sidebar-brand-mark" aria-hidden="true">⚡</span><span><strong>ASTRA Health</strong><small>MISSION HEALTH SYSTEM</small></span>';
+                sidebar.prepend(brand);
+            }
+        });
         document.querySelectorAll("aside .nav-links").forEach(list => {
             list.setAttribute("aria-label", doctor ? "Medical navigation" : "Astronaut navigation");
             list.innerHTML = links.map(([href, label]) => `<li${page === href ? ' class="active"' : ''}><a href="${href}"${page === href ? ' aria-current="page"' : ''}>${label}</a></li>`).join("");
@@ -315,16 +346,55 @@ class GlobalHeader {
             if (document.body.classList.contains("medical-console")) window.location.reload();
         });
 
+        document.addEventListener("click", event => {
+            const toggle = event.target.closest("#sidebarToggle");
+            const sidebar = document.getElementById("app-sidebar");
+            if (toggle && sidebar) {
+                const open = document.body.classList.toggle("sidebar-open");
+                toggle.setAttribute("aria-expanded", String(open));
+                toggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+                sidebar.inert = !open && window.matchMedia("(max-width: 980px)").matches;
+                return;
+            }
+            if (document.body.classList.contains("sidebar-open") && (event.target.closest("#app-sidebar a") || !event.target.closest("#app-sidebar"))) {
+                document.body.classList.remove("sidebar-open");
+                document.getElementById("sidebarToggle")?.setAttribute("aria-expanded", "false");
+                if (sidebar && window.matchMedia("(max-width: 980px)").matches) sidebar.inert = true;
+            }
+        });
+        document.addEventListener("keydown", event => {
+            if (event.key !== "Escape" || !document.body.classList.contains("sidebar-open")) return;
+            document.body.classList.remove("sidebar-open");
+            const toggle = document.getElementById("sidebarToggle");
+            toggle?.setAttribute("aria-expanded", "false");
+            toggle?.focus();
+            const sidebar = document.getElementById("app-sidebar");
+            if (sidebar && window.matchMedia("(max-width: 980px)").matches) sidebar.inert = true;
+        });
+        window.addEventListener("resize", () => this.syncSidebarState());
+
         document.addEventListener('click', (e) => {
             const pill = document.getElementById('profilePillToggle');
             const menu = document.getElementById('profileDropdownMenu');
             if (!menu) return;
 
             if (pill && (pill === e.target || pill.contains(e.target))) {
-                menu.classList.toggle('show');
+                const open = !menu.classList.contains('show');
+                menu.classList.toggle('show', open);
+                pill.setAttribute('aria-expanded', String(open));
             } else if (!menu.contains(e.target)) {
                 menu.classList.remove('show');
+                pill?.setAttribute('aria-expanded', 'false');
             }
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape') return;
+            const menu = document.getElementById('profileDropdownMenu');
+            if (!menu?.classList.contains('show')) return;
+            menu.classList.remove('show');
+            const pill = document.getElementById('profilePillToggle');
+            pill?.setAttribute('aria-expanded', 'false');
+            pill?.focus();
         });
 
         // Deschidere / Închidere Modal Switch folosind .closest() pentru a prinde și click-urile pe text/iconițe
@@ -433,6 +503,17 @@ class GlobalHeader {
         window.addEventListener('storage', () => {
             this.mount();
         });
+    }
+
+    syncSidebarState() {
+        const sidebar = document.getElementById("app-sidebar");
+        if (!sidebar) return;
+        const mobile = window.matchMedia("(max-width: 980px)").matches;
+        if (!mobile) {
+            document.body.classList.remove("sidebar-open");
+            document.getElementById("sidebarToggle")?.setAttribute("aria-expanded", "false");
+        }
+        sidebar.inert = mobile && !document.body.classList.contains("sidebar-open");
     }
 }
 
