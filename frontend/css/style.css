@@ -77,6 +77,11 @@ aside {
     border-left: 3px solid var(--accent-cyan);
 }
 
+/* Keep server-authenticated role menus from flashing in their static template state. */
+body:not([data-role]) aside .nav-links {
+    visibility: hidden;
+}
+
 .mode-toggle-box {
     background: var(--bg-card);
     padding: 12px;

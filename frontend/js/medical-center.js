@@ -1,451 +1,128 @@
-/**
- * ASTRA Health - Medical Operations Center & Crew Health Management Module
- */
 class MedicalOperationsCenter {
     constructor() {
-        if (!this.checkAccess()) return;
-        this.storageKeyNotes = "astra_medical_officer_notes";
-        this.apiCrew = null;
-        this.apiMetricsByAstronaut = {};
-        this.apiAlerts = null;
-        this.apiError = "";
-        this.init();
+        this.data = new MedicalPortalData();
+        this.crew = [];
+        this.alerts = [];
+        this.activities = [];
+        this.source = "REAL";
+        this.bind();
+        this.load();
     }
 
-    checkAccess() {
-        const currentUser = window.authService?.getCurrentUser();
-        const allowedRoles = window.apiService?.isApiMode ? ["DOCTOR"] : ["MEDICAL_OFFICER", "ADMINISTRATOR"];
-        if (!currentUser || !allowedRoles.includes(currentUser.role)) {
-            alert("ACCES RESTRICȚIONAT: Acest modul este destinat exclusiv personalului medical autorizat și administratorilor.");
-            window.location.href = "index.html";
-            return false;
-        }
-        return true;
+    bind() {
+        document.getElementById("rosterSearch").addEventListener("input", () => this.renderRoster());
+        document.getElementById("rosterFilterStatus").addEventListener("change", () => this.renderRoster());
+        window.addEventListener("astra:modechange", () => this.load());
     }
 
-    async init() {
-        document.getElementById("rosterSearch")?.addEventListener("input", () => this.renderRoster());
-        document.getElementById("rosterFilterStatus")?.addEventListener("change", () => this.renderRoster());
-
-        if (window.apiService?.isApiMode) {
-            try {
-                this.apiCrew = await window.apiService.getCrewAstronauts();
-                const results = await Promise.allSettled(this.apiCrew.map(astronaut => window.apiService.getMetrics(astronaut.id)));
-                results.forEach((result, index) => {
-                    if (result.status === "fulfilled") this.apiMetricsByAstronaut[this.apiCrew[index].id] = result.value;
-                    else {
-                        this.apiMetricsByAstronaut[this.apiCrew[index].id] = [];
-                        this.apiError = result.reason?.message || "Nu s-au putut încărca metricile echipajului.";
-                    }
-                });
-                try { this.apiAlerts = await window.apiService.getDoctorAlerts(); }
-                catch (error) { this.apiAlerts = null; this.apiError = error.message; }
-            } catch (error) {
-                this.apiError = error.message;
-                this.apiCrew = [];
-            }
+    async load() {
+        const status = document.getElementById("medicalStatusMessage");
+        status.className = "medical-notice"; status.textContent = "Loading authorized crew, alerts, and recent activity…";
+        document.getElementById("medicalSourceBadge").textContent = "LOADING";
+        try {
+            const result = await this.data.loadCrewData();
+            this.crew = result.crew; this.alerts = result.alerts; this.source = result.source;
+            this.activities = await this.data.loadRecentCrewActivity(this.crew, 30);
+            document.getElementById("medicalSourceBadge").textContent = this.source;
+            const hasFailures = this.crew.some(person => person.metricLoadError);
+            status.className = `medical-notice${hasFailures ? " warning" : ""}`;
+            status.textContent = this.source === "DEMO"
+                ? "DEMO DATA · roster and sample measurements are simulated. No backend alerts, activity, or clinical status are represented as real."
+                : hasFailures ? "Crew roster is loaded; some metric records could not be loaded. Missing values are shown as Not available." : "Live crew records loaded from authorized backend endpoints. RED/YELLOW/GREEN are operational summaries, not diagnoses.";
+            this.renderAll();
+        } catch (error) {
+            this.crew = []; this.alerts = []; this.activities = [];
+            document.getElementById("medicalSourceBadge").textContent = this.data.isApi ? "REAL · ERROR" : "DEMO";
+            status.className = "medical-notice warning";
+            status.textContent = `Crew monitoring could not load: ${error.message}`;
+            this.renderAll();
         }
-        this.renderAll();
     }
 
-    getCrewMembers() {
-        if (window.apiService?.isApiMode) return (this.apiCrew || []).map(ast => ({
-            ...ast,
-            name: ast.fullName,
-            role: "Astronaut",
-            mission: ast.missionName || "Mission"
-        }));
-        // Returnează lista completă de astronauți din demo-data sau stocare
-        return DEMO_DATA.astronauts || [
-            {id: "ast-01", name: "Cmdr. Elena Vance", role: "Commander", mission: "ARTEMIS-IV"},
-            {id: "ast-02", name: "Dr. Marcus Thorne", role: "Medical Specialist", mission: "ARTEMIS-IV"},
-            {id: "ast-03", name: "Eng. Sarah Jenkins", role: "Flight Engineer", mission: "ARTEMIS-IV"}
-        ];
-    }
-
-    evaluateAstronautStatus(astId) {
-        if (window.apiService?.isApiMode) {
-            const activeAlerts = (this.apiAlerts || []).filter(alert => String(alert.astronautId) === String(astId) && alert.status !== "RESOLVED");
-            return {status:"GRAY",label:activeAlerts.length ? "Alerte backend active; clasificare generală indisponibilă" : "Backend-ul nu furnizează o clasificare clinică generală",badgeClass:"badge-gray",activeAlerts};
-        }
-        // Reguli de Clasificare Medicală: RED, YELLOW, GREEN, GRAY
-        const alerts = JSON.parse(localStorage.getItem(`astra_smart_alerts_${astId}`)) || [];
-        const activeAlerts = alerts.filter(a => a.status !== "RESOLVED");
-
-        const hasCritical = activeAlerts.some(a => a.severity === "CRITICAL" || a.severity === "HIGH");
-        const hasMedium = activeAlerts.some(a => a.severity === "MEDIUM" || a.severity === "LOW");
-
-        const vitals = DEMO_DATA.vitals?.[astId];
-        if (!vitals) {
-            return {status: "GRAY", label: "Insufficient Data", badgeClass: "badge-gray", activeAlerts};
-        }
-
-        if (hasCritical || vitals.boneDensity?.status === "critical") {
-            return {status: "RED", label: "Urgent Attention", badgeClass: "badge-red", activeAlerts};
-        }
-
-        if (hasMedium || vitals.heartRate?.status === "warning" || vitals.bloodPressure?.status === "warning") {
-            return {status: "YELLOW", label: "Monitoring Required", badgeClass: "badge-yellow", activeAlerts};
-        }
-
-        return {status: "GREEN", label: "Stable / Nominal", badgeClass: "badge-green", activeAlerts};
-    }
-
-    renderAll() {
-        this.renderStats();
-        this.renderRoster();
-        this.renderAlertsFeed();
-        this.renderAnalyticsCharts();
-    }
+    renderAll() { this.renderStats(); this.renderRoster(); this.renderAlerts(); this.renderActivity(); }
 
     renderStats() {
-        const crew = this.getCrewMembers();
-        let green = 0, yellow = 0, red = 0, gray = 0;
-        let totalUnack = 0;
+        const counts = {RED: 0, YELLOW: 0, GREEN: 0, GRAY: 0};
+        this.crew.forEach(person => { counts[this.data.status(person, this.alerts).code] += 1; });
+        document.getElementById("statTotalCrew").textContent = this.crew.length || (this.data.isApi ? "0" : "—");
+        document.getElementById("statRed").textContent = this.crew.length ? counts.RED : "—";
+        document.getElementById("statYellow").textContent = this.crew.length ? counts.YELLOW : "—";
+        document.getElementById("statGreen").textContent = this.crew.length ? counts.GREEN : "—";
+        document.getElementById("statGray").textContent = this.crew.length ? counts.GRAY : "—";
+        const alerts = this.data.isApi ? this.data.activeAlerts(this.alerts).length : null;
+        document.getElementById("statAlerts").textContent = alerts === null ? "DEMO" : alerts;
+    }
 
-        crew.forEach(ast => {
-            const evalRes = this.evaluateAstronautStatus(ast.id);
-            if (evalRes.status === "GREEN") green++;
-            else if (evalRes.status === "YELLOW") yellow++;
-            else if (evalRes.status === "RED") red++;
-            else gray++;
-
-            totalUnack += evalRes.activeAlerts.filter(a => window.apiService?.isApiMode ? a.status === "ACTIVE" : a.status === "NEW").length;
+    visibleCrew() {
+        const query = document.getElementById("rosterSearch").value.trim().toLowerCase();
+        const filter = document.getElementById("rosterFilterStatus").value;
+        return [...this.crew].filter(person => {
+            const status = this.data.status(person, this.alerts).code;
+            const name = `${person.fullName || person.name || ""} ${person.astronautId || person.id || ""}`.toLowerCase();
+            return (!query || name.includes(query)) && (filter === "ALL" || status === filter);
+        }).sort((a, b) => {
+            const priority = {RED: 0, YELLOW: 1, GREEN: 2, GRAY: 3};
+            const score = priority[this.data.status(a, this.alerts).code] - priority[this.data.status(b, this.alerts).code];
+            if (score) return score;
+            const aTime = Date.parse(a.lastActivityAt || this.data.latestMetrics(a.metrics).values().next().value?.measuredAt || "") || 0;
+            const bTime = Date.parse(b.lastActivityAt || this.data.latestMetrics(b.metrics).values().next().value?.measuredAt || "") || 0;
+            return bTime - aTime;
         });
-
-        document.getElementById("statTotalCrew").textContent = crew.length;
-        document.getElementById("statGreen").textContent = green;
-        document.getElementById("statYellow").textContent = yellow;
-        document.getElementById("statRed").textContent = red;
-        document.getElementById("statGray").textContent = gray;
-        document.getElementById("statUnack").textContent = totalUnack;
     }
 
     renderRoster() {
         const tbody = document.getElementById("rosterTableBody");
-        const search = document.getElementById("rosterSearch")?.value.toLowerCase() || "";
-        const filterStatus = document.getElementById("rosterFilterStatus")?.value || "ALL";
-        if (!tbody) return;
-
-        let crew = this.getCrewMembers().map(ast => {
-            const evalRes = this.evaluateAstronautStatus(ast.id);
-            return {...ast, classification: evalRes};
-        });
-
-        // Sortează implicit: RED primul
-        crew.sort((a, b) => {
-            const priority = {"RED": 1, "YELLOW": 2, "GREEN": 3, "GRAY": 4};
-            return priority[a.classification.status] - priority[b.classification.status];
-        });
-
-        // Filtrare
-        if (search) {
-            crew = crew.filter(c => String(c.name || "").toLowerCase().includes(search) || String(c.id).toLowerCase().includes(search));
-        }
-        if (filterStatus !== "ALL") {
-            crew = crew.filter(c => c.classification.status === filterStatus);
-        }
-
-        tbody.innerHTML = "";
-        if (crew.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Niciun membru al echipajului găsit.</td></tr>`;
-            return;
-        }
-
-        crew.forEach(ast => {
-            const vitals = window.apiService?.isApiMode ? this.summarizeMetrics(this.apiMetricsByAstronaut[ast.id] || []) : (DEMO_DATA.vitals?.[ast.id] || {});
-            const tr = document.createElement("tr");
-            tr.className = "roster-row";
-            tr.innerHTML = `
-                <td><span class="classification-badge ${ast.classification.badgeClass}">${ast.classification.status}</span></td>
-                <td><strong>${escapeHtml(ast.name)}</strong><div style="font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(ast.id)} | ${escapeHtml(ast.role)}</div></td>
-                <td>${vitals.heartRate?.value || 'N/A'} bpm / ${vitals.spo2?.value || 'N/A'}%</td>
-                <td>${vitals.bloodPressure?.value || 'N/A'}</td>
-                <td>${window.apiService?.isApiMode ? "N/A" : "7.8h (Demo)"}</td>
-                <td><span style="color: ${ast.classification.activeAlerts.length > 0 ? 'var(--accent-orange)' : 'var(--text-muted)'}; font-weight: bold;">${ast.classification.activeAlerts.length} active</span></td>
-                <td>${window.apiService?.isApiMode ? (this.apiMetricsByAstronaut[ast.id]?.[0]?.measuredAt ? escapeHtml(new Date(this.apiMetricsByAstronaut[ast.id][0].measuredAt).toLocaleString("ro-RO")) : "Nicio valoare") : "Acum 12 min · DEMO"}</td>
-            `;
-            tr.addEventListener("click", () => this.openMedicalProfile(ast));
-            tbody.appendChild(tr);
-        });
+        const crew = this.visibleCrew();
+        if (!crew.length) { tbody.innerHTML = `<tr><td colspan="9" class="medical-muted">${this.crew.length ? "No crew members match these filters." : "No authorized crew data returned."}</td></tr>`; return; }
+        tbody.innerHTML = crew.map(person => {
+            const id = person.astronautId || person.id, name = person.fullName || person.name || `Astronaut ${id}`;
+            const latest = this.data.latestMetrics(person.metrics);
+            const pulse = latest.get("HEART_RATE"), sys = latest.get("BLOOD_PRESSURE_SYSTOLIC"), dia = latest.get("BLOOD_PRESSURE_DIASTOLIC"), stress = latest.get("STRESS_LEVEL");
+            const pressure = sys && dia ? `${sys.value}/${dia.value} ${this.data.escape(sys.unit || dia.unit || "")}` : null;
+            const status = this.data.status(person, this.alerts), lastUpdate = this.data.isApi ? this.data.lastDataAt(person) : null;
+            return `<tr><td><span class="medical-status ${status.code}" title="${this.data.escape(status.reason)}">${status.code} · ${this.data.escape(status.label)}</span></td><td><strong>${this.data.escape(name)}</strong><div class="medical-muted">ID ${this.data.escape(id)} · ${this.data.escape(person.missionName || "Mission not available")}</div></td><td>${pulse ? this.data.value(pulse.value, pulse.unit) : "Not available"}</td><td>${pressure || "Not available"}</td><td>Not available</td><td>${stress ? this.data.value(stress.value, stress.unit) : "Not available"}</td><td>${this.data.date(person.latestCheckInAt)}</td><td><span title="${this.data.escape(status.reason)}">${this.data.date(lastUpdate)}</span>${lastUpdate && Date.now() - Date.parse(lastUpdate) > 86400000 ? '<div class="medical-muted">Stale · &gt;24h</div>' : ""}</td><td><div class="medical-actions"><a class="medical-button" href="medical-profiles.html?id=${encodeURIComponent(id)}">Profile</a><button type="button" data-message-astronaut="${this.data.escape(id)}">Message</button></div></td></tr>`;
+        }).join("");
+        tbody.querySelectorAll("[data-message-astronaut]").forEach(button => button.addEventListener("click", () => this.openConversation(button.dataset.messageAstronaut)));
     }
 
-    renderAlertsFeed() {
+    async openConversation(astronautId) {
+        const select = document.getElementById("chatAstronautSelect");
+        if (select) select.value = astronautId;
+        if (!window.crewMessages) { document.getElementById("messagesStatus").textContent = "Chatul comun nu s-a inițializat încă; deschide Crew Communications."; return; }
+        await window.crewMessages.openSelectedConversation();
+        document.getElementById("conversationTitle").scrollIntoView({behavior: "smooth", block: "center"});
+    }
+
+    renderAlerts() {
         const container = document.getElementById("medicalAlertsFeed");
-        if (!container) return;
-        if (window.apiService?.isApiMode) {
-            container.innerHTML = "";
-            if (!Array.isArray(this.apiAlerts)) { container.textContent = `Alertele nu s-au putut încărca: ${this.apiError || "endpoint indisponibil"}`; return; }
-            const alerts = this.apiAlerts || [];
-            if (!alerts.length) { container.textContent = "Backend-ul nu raportează alerte pentru echipajul autorizat."; return; }
-            alerts.forEach(alert => {
-                const card = document.createElement("article");
-                card.className = "alert-feed-item";
-                card.innerHTML = `<strong style="color:var(--accent-red)">${escapeHtml(alert.severity)} · ${escapeHtml(alert.title)}</strong><div>${escapeHtml(alert.astronautName || alert.astronautId)} · ${escapeHtml(alert.metricType || "Indicator")} ${escapeHtml(alert.metricValue ?? "")} ${escapeHtml(alert.metricUnit || "")}</div><p>${escapeHtml(alert.description)}</p><small>${escapeHtml(alert.status)} · ${escapeHtml(alert.createdAt)}</small>`;
-                if (alert.status !== "RESOLVED") {
-                    const actions = document.createElement("div");
-                    actions.innerHTML = `${alert.status === "ACTIVE" ? '<button type="button" class="btn-action mc-ack">Confirmă primirea</button>' : ""} <button type="button" class="btn-action mc-resolve">Rezolvată</button>`;
-                    actions.querySelector(".mc-ack")?.addEventListener("click", () => this.acknowledgeAlert(alert.id));
-                    actions.querySelector(".mc-resolve")?.addEventListener("click", () => this.resolveAlert(alert.id));
-                    card.appendChild(actions);
-                }
-                container.appendChild(card);
-            });
-            return;
-        }
-
-        let allAlerts = [];
-        const crew = this.getCrewMembers();
-        crew.forEach(ast => {
-            const alerts = JSON.parse(localStorage.getItem(`astra_smart_alerts_${ast.id}`)) || [];
-            alerts.forEach(alt => {
-                allAlerts.push({...alt, astronautName: ast.name, astronautId: ast.id});
-            });
-        });
-
-        container.innerHTML = "";
-        if (allAlerts.length === 0) {
-            container.innerHTML = `<div style="font-size: 0.85rem; color: var(--text-muted);">Nicio alertă medicală înregistrată.</div>`;
-            return;
-        }
-
-        allAlerts.forEach(alt => {
-            const div = document.createElement("div");
-            div.className = "alert-feed-item";
-            div.innerHTML = `
-                <div style="display: flex; justify-content: space-between;">
-                    <strong style="color: var(--accent-red);">${escapeHtml(alt.severity)} – ${escapeHtml(alt.title)}</strong>
-                    <span style="font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(alt.timestamp)}</span>
-                </div>
-                <div style="font-size: 0.8rem; color: var(--text-main);">Astronaut: <strong>${escapeHtml(alt.astronautName)}</strong> (${escapeHtml(alt.astronautId)})</div>
-                <p style="color: var(--text-muted);">${escapeHtml(alt.description)}</p>
-                <div style="display: flex; gap: 10px; margin-top: 5px;">
-                    <button class="btn-action ack-alert-btn" type="button" style="padding: 4px 10px; font-size: 0.75rem; background: var(--accent-yellow); color: var(--bg-primary);">Ack</button>
-                    <button class="btn-action resolve-alert-btn" type="button" style="padding: 4px 10px; font-size: 0.75rem; background: var(--accent-green); color: var(--bg-primary);">Rezolvat</button>
-                </div>
-            `;
-            div.querySelector(".ack-alert-btn").addEventListener("click", () => this.acknowledgeAlert(alt.id, alt.astronautId));
-            div.querySelector(".resolve-alert-btn").addEventListener("click", () => this.resolveAlert(alt.id, alt.astronautId));
-            container.appendChild(div);
-        });
+        if (!this.data.isApi) { container.innerHTML = `<div class="medical-state">DEMO · Priority alerts are not simulated or presented as medical events.</div>`; return; }
+        const priority = {CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3};
+        const alerts = this.data.activeAlerts(this.alerts).sort((a, b) => (priority[a.severity] ?? 4) - (priority[b.severity] ?? 4) || Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 8);
+        if (!alerts.length) { container.innerHTML = `<div class="medical-state">No active medical alerts returned by the backend.</div>`; return; }
+        container.innerHTML = alerts.map(alert => `<article class="medical-event ${["CRITICAL", "HIGH"].includes(alert.severity) ? "priority" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><strong>${this.data.escape(alert.severity)} · ${this.data.escape(alert.title)}</strong><span class="medical-activity-badge">${this.data.escape(alert.status)}</span></div><p>${this.data.escape(alert.astronautName || `Astronaut ${alert.astronautId}`)} · ${this.data.escape(alert.metricType || "Indicator")} ${this.data.value(alert.metricValue, alert.metricUnit)} · ${this.data.date(alert.createdAt)}</p><p>${this.data.escape(alert.description)}</p><div class="medical-actions">${alert.status === "ACTIVE" ? `<button type="button" data-alert-action="ack" data-alert-id="${this.data.escape(alert.id)}">Acknowledge</button>` : ""}<button type="button" data-alert-action="resolve" data-alert-id="${this.data.escape(alert.id)}">Resolve</button></div></article>`).join("");
+        container.querySelectorAll("[data-alert-action]").forEach(button => button.addEventListener("click", () => this.updateAlert(button.dataset.alertId, button.dataset.alertAction)));
     }
 
-    async acknowledgeAlert(alertId, astId) {
-        if (window.apiService?.isApiMode) {
-            try {
-                const updated = await window.apiService.acknowledgeDoctorAlert(alertId);
-                this.apiAlerts = this.apiAlerts.map(alert => alert.id === updated.id ? updated : alert);
-                this.renderAll();
-            } catch (error) { this.apiError = error.message; this.renderAlertsFeed(); }
-            return;
-        }
-        const key = `astra_smart_alerts_${astId}`;
-        let alerts = JSON.parse(localStorage.getItem(key)) || [];
-        const alt = alerts.find(a => a.id === alertId);
-        if (alt) {
-            alt.status = "ACKNOWLEDGED";
-            localStorage.setItem(key, JSON.stringify(alerts));
-            this.renderAll();
-        }
+    async updateAlert(id, action) {
+        const status = document.getElementById("medicalStatusMessage");
+        status.textContent = "Updating alert in backend…";
+        try {
+            const saved = action === "ack" ? await window.apiService.acknowledgeDoctorAlert(id) : await window.apiService.resolveDoctorAlert(id);
+            this.alerts = this.alerts.map(alert => String(alert.id) === String(saved.id) ? saved : alert);
+            this.renderAll(); status.textContent = "Alert status updated by backend.";
+        } catch (error) { status.textContent = `Alert update failed: ${error.message}`; }
     }
 
-    async resolveAlert(alertId, astId) {
-        if (window.apiService?.isApiMode) {
-            try {
-                const updated = await window.apiService.resolveDoctorAlert(alertId);
-                this.apiAlerts = this.apiAlerts.map(alert => alert.id === updated.id ? updated : alert);
-                this.renderAll();
-            } catch (error) { this.apiError = error.message; this.renderAlertsFeed(); }
-            return;
-        }
-        const key = `astra_smart_alerts_${astId}`;
-        let alerts = JSON.parse(localStorage.getItem(key)) || [];
-        const alt = alerts.find(a => a.id === alertId);
-        if (alt) {
-            alt.status = "RESOLVED";
-            alt.resolvedAt = new Date().toISOString().replace('T', ' ').substring(0, 19) + " UTC";
-            localStorage.setItem(key, JSON.stringify(alerts));
-            this.renderAll();
-        }
-    }
-
-    openMedicalProfile(ast) {
-        const modal = document.getElementById("medicalProfileModal");
-        const container = document.getElementById("modalContainer");
-        const vitals = window.apiService?.isApiMode ? this.summarizeMetrics(this.apiMetricsByAstronaut[ast.id] || []) : (DEMO_DATA.vitals?.[ast.id] || {});
-        const evalRes = this.evaluateAstronautStatus(ast.id);
-        const notesKey = `${this.storageKeyNotes}_${ast.id}`;
-        const notes = JSON.parse(localStorage.getItem(notesKey)) || [];
-
-        container.innerHTML = `
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
-                <div>
-                    <h2 style="color: var(--accent-cyan); font-size: 1.3rem;">${escapeHtml(ast.name)} (${escapeHtml(ast.id)})</h2>
-                    <span style="font-size: 0.85rem; color: var(--text-muted);">Misiune: ${escapeHtml(ast.mission)} | Rol: ${escapeHtml(ast.role)}</span>
-                </div>
-                <button type="button" class="btn-action" id="closeMedicalProfile" style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); padding: 5px 12px;">✕ Închide</button>
-            </div>
-
-            <div style="display: flex; gap: 10px; align-items: center;">
-                <strong>Status Medical Curent:</strong>
-                <span class="classification-badge ${evalRes.badgeClass}">${evalRes.status} – ${evalRes.label}</span>
-            </div>
-
-            <div class="panel-box" style="margin: 0;">
-                <div class="panel-title">Semne Vitale & Telemetrie Curentă</div>
-                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 0.85rem;">
-                    <div style="background: var(--bg-card); padding: 10px; border-radius: 6px;">Puls: <strong>${vitals.heartRate?.value || 'N/A'} bpm</strong></div>
-                    <div style="background: var(--bg-card); padding: 10px; border-radius: 6px;">SpO2: <strong>${vitals.spo2?.value || 'N/A'}%</strong></div>
-                    <div style="background: var(--bg-card); padding: 10px; border-radius: 6px;">Tensiune: <strong>${vitals.bloodPressure?.value || 'N/A'}</strong></div>
-                    <div style="background: var(--bg-card); padding: 10px; border-radius: 6px;">Temperatură: <strong>${window.apiService?.isApiMode ? 'Indisponibilă' : `${vitals.temperature?.value || 'N/A'} °C`}</strong></div>
-                    <div style="background: var(--bg-card); padding: 10px; border-radius: 6px;">Densitate Os.: <strong>${window.apiService?.isApiMode ? 'Indisponibilă' : `${vitals.boneDensity?.value || 'N/A'}%`}</strong></div>
-                    <div style="background: var(--bg-card); padding: 10px; border-radius: 6px;">Ritm Resp.: <strong>${window.apiService?.isApiMode ? 'Indisponibil' : `${vitals.respiratoryRate?.value || 'N/A'} rpm`}</strong></div>
-                </div>
-            </div>
-
-            <div class="panel-box" style="margin: 0;">
-                <div class="panel-title">Note Clinice & Observații Medicale (Medical Notes)</div>
-                <div style="display: flex; flex-direction: column; gap: 10px; max-height: 160px; overflow-y: auto;" id="notesListContainer">
-                    ${window.apiService?.isApiMode ? '<div style="font-size:.85rem;color:var(--text-muted)">Backend-ul nu expune un endpoint pentru notele clinice. Notele locale nu sunt afișate aici.</div>' : notes.length === 0 ? '<div style="font-size:0.85rem; color:var(--text-muted);">Nicio notă medicală adăugată pentru acest membru.</div>' : notes.map(n => `
-                        <div style="background: var(--bg-card); padding: 8px 12px; border-radius: 4px; font-size: 0.85rem; border-left: 3px solid var(--accent-cyan);">
-                            <div>${escapeHtml(n.text)}</div>
-                            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Autor: ${escapeHtml(n.author)} | Data: ${escapeHtml(n.timestamp)}</div>
-                        </div>
-                    `).join('')}
-                </div>
-                ${window.apiService?.isApiMode ? "" : `<div style="display: flex; gap: 10px; margin-top: 5px;">
-                    <input type="text" id="newMedicalNoteInput" placeholder="Adaugă observație clinică sau recomandare..." style="flex-grow: 1; background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px; border-radius: 4px; font-size: 0.85rem;">
-                    <button type="button" class="btn-action" id="addMedicalNoteButton" data-astronaut-id="${escapeHtml(ast.id)}" style="padding: 8px 15px; font-size: 0.85rem;">Adaugă Notă</button>
-                </div>`}
-            </div>
-        `;
-
-        modal.style.display = "flex";
-        document.getElementById("closeMedicalProfile")?.addEventListener("click", () => { modal.style.display = "none"; });
-        document.getElementById("addMedicalNoteButton")?.addEventListener("click", event => this.addMedicalNote(event.currentTarget.dataset.astronautId));
-    }
-
-    addMedicalNote(astId) {
-        const input = document.getElementById("newMedicalNoteInput");
-        if (!input || !input.value.trim()) return;
-
-        const currentUser = window.authService?.getCurrentUser();
-        const noteText = input.value.trim();
-        const notesKey = `${this.storageKeyNotes}_${astId}`;
-        const notes = JSON.parse(localStorage.getItem(notesKey)) || [];
-
-        notes.unshift({
-            id: "note-" + Date.now(),
-            text: noteText,
-            author: currentUser?.fullName || "Medical Officer",
-            authorRole: currentUser?.role || "MEDICAL_OFFICER",
-            timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19) + " UTC"
-        });
-
-        localStorage.setItem(notesKey, JSON.stringify(notes));
-        input.value = "";
-        this.openMedicalProfile(this.getCrewMembers().find(c => c.id === astId));
-    }
-
-    renderAnalyticsCharts() {
-        if (window.apiService?.isApiMode) {
-            ["classificationChart", "alertsAnalyticsChart"].forEach(id => {
-                const canvas = document.getElementById(id);
-                if (!canvas) return;
-                const note = document.createElement("p");
-                note.className = "no-data-message";
-                note.textContent = id === "classificationChart"
-                    ? "API-ul nu furnizează o clasificare clinică generală; valorile și alertele backend sunt afișate separat."
-                    : "Nu există endpoint backend pentru agregări analitice ale alertelor.";
-                canvas.replaceWith(note);
-            });
-            return;
-        }
-        if (typeof Chart === "undefined") {
-            ["classificationChart", "alertsAnalyticsChart"].forEach((id) => {
-                const canvas = document.getElementById(id);
-                if (canvas) canvas.parentElement.textContent = "Grafic indisponibil offline.";
-            });
-            return;
-        }
-        // Grafic Distribuție Clasificare
-        const classificationCanvas = document.getElementById("classificationChart");
-        if (window.apiService?.isApiMode && !this.getCrewMembers().length && classificationCanvas) {
-            const message = document.createElement("p");
-            message.className = "no-data-message";
-            message.textContent = "No data available — rosterul nu a returnat membri.";
-            classificationCanvas.replaceWith(message);
-        }
-        const ctx1 = document.getElementById("classificationChart")?.getContext("2d");
-        if (ctx1) {
-            if (window.myClassChart) window.myClassChart.destroy();
-            window.myClassChart = new Chart(ctx1, {
-                type: "doughnut",
-                data: {
-                    labels: ["Green (Stable)", "Yellow (Monitor)", "Red (Urgent)", "Gray (No Data)"],
-                    datasets: [{
-                        data: window.apiService?.isApiMode ? [0, 0, 0, this.getCrewMembers().length] : [1, 1, 1, 0],
-                        backgroundColor: ["#10b981", "#f59e0b", "#ef4444", "#8892b0"]
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {legend: {position: 'bottom', labels: {color: '#e2e8f0', font: {size: 10}}}}
-                }
-            });
-        }
-
-        // Grafic Alerte
-        const ctx2 = document.getElementById("alertsAnalyticsChart")?.getContext("2d");
-        if (ctx2) {
-            if (window.myAlertsChart) window.myAlertsChart.destroy();
-            if (window.apiService?.isApiMode) {
-                const canvas = document.getElementById("alertsAnalyticsChart");
-                const message = document.createElement("p");
-                message.className = "no-data-message";
-                message.textContent = "No data available — alertele nu sunt expuse prin API.";
-                canvas.replaceWith(message);
-                return;
-            }
-            window.myAlertsChart = new Chart(ctx2, {
-                type: "bar",
-                data: {
-                    labels: ["Critical", "High", "Medium", "Low", "Info"],
-                    datasets: [{
-                        label: "Alerte Misiune",
-                        data: [1, 2, 1, 0, 1],
-                        backgroundColor: "#00f0ff"
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        x: {ticks: {color: "#8892b0"}, grid: {color: "#233554"}},
-                        y: {ticks: {color: "#8892b0"}, grid: {color: "#233554"}}
-                    },
-                    plugins: {legend: {display: false}}
-                }
-            });
-        }
-    }
-
-    summarizeMetrics(metrics) {
-        const latest = {};
-        metrics.forEach(metric => {
-            if (!latest[metric.metricType]) latest[metric.metricType] = metric;
-        });
-        const value = type => latest[type] ? {value: latest[type].value, unit: latest[type].unit} : null;
-        const systolic = latest.BLOOD_PRESSURE_SYSTOLIC?.value, diastolic = latest.BLOOD_PRESSURE_DIASTOLIC?.value;
-        return {
-            heartRate: value("HEART_RATE"),
-            spo2: value("SPO2"),
-            bloodPressure: systolic != null && diastolic != null ? {value: `${systolic}/${diastolic}`} : null
-        };
+    renderActivity() {
+        const container = document.getElementById("recentMedicalActivity");
+        if (!this.data.isApi) { container.innerHTML = `<div class="medical-state">DEMO · No fictitious medical activity is generated.</div>`; return; }
+        const activity = [...this.activities].sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp)).slice(0, 8);
+        if (!activity.length) { container.innerHTML = `<div class="medical-state">No timeline activity returned for the last 30 days.</div>`; return; }
+        container.innerHTML = activity.map(item => {
+            const metrics = (item.metrics || []).map(metric => `${metric.metricType}: ${metric.value} ${metric.unit}`).join(" · ");
+            const alertText = item.alert ? `${item.alert.title || item.alert.type}: ${item.alert.description || ""}` : "";
+            return `<article class="medical-event"><strong>${this.data.escape(item.astronautName || `Astronaut ${item.astronautId}`)}</strong><p>${this.data.escape(item.eventType || "Recorded medical event")} · ${this.data.date(item.timestamp)}</p><p>${this.data.escape(metrics || alertText || "Recorded timeline event")}</p></article>`;
+        }).join("");
     }
 }
-
-document.addEventListener("DOMContentLoaded", () => {
-    window.medicalCenter = new MedicalOperationsCenter();
-});
+document.addEventListener("DOMContentLoaded", () => { window.medicalCenter = new MedicalOperationsCenter(); });

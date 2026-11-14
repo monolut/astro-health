@@ -51,11 +51,12 @@ class GlobalHeader {
 
     render() {
         const currentUser = window.authService ? window.authService.getCurrentUser() : JSON.parse(localStorage.getItem('astra_current_user') || 'null');
+        const isDoctor = this.isMedicalUser(currentUser);
 
         return `
             <header class="astra-global-header">
                 <div style="display: flex; align-items: center; gap: 24px;">
-                    <a href="index.html" class="header-brand">
+                    <a href="${isDoctor ? 'medical-center.html' : 'index.html'}" class="header-brand">
                         <div class="brand-logo-box">⚡</div>
                         <div class="brand-text">
                             <h1>ASTRA Health</h1>
@@ -75,7 +76,7 @@ class GlobalHeader {
 
     renderUserPill(currentUser) {
         let roleDisplay = currentUser.role || 'Astronaut';
-        if (roleDisplay === 'DOCTOR' || roleDisplay === 'MEDICAL_OFFICER') roleDisplay = 'Medical Staff';
+        if (this.isMedicalUser(currentUser)) roleDisplay = 'MEDIC';
         else if (roleDisplay === 'MISSION_COMMANDER') roleDisplay = 'Commander';
         else if (roleDisplay === 'ADMINISTRATOR') roleDisplay = 'Administrator';
         const demoControls = window.apiService?.isApiMode ? '' : `
@@ -159,6 +160,7 @@ class GlobalHeader {
     }
 
     mount() {
+        this.renderRoleNavigation();
         document.querySelectorAll('header:not(.astra-global-header), .mission-info, .astronaut-selector').forEach(el => {
             if (!el.closest('aside')) {
                 el.remove();
@@ -186,15 +188,31 @@ class GlobalHeader {
             document.body.appendChild(newModal);
         }
 
+    }
+
+    isMedicalUser(user) { return ["DOCTOR", "MEDICAL_OFFICER", "ADMINISTRATOR"].includes(user?.role); }
+
+    renderRoleNavigation() {
+        const user = window.authService?.getCurrentUser();
+        const doctor = this.isMedicalUser(user);
+        document.body.dataset.role = doctor ? "medical" : "astronaut";
+        const astronautLinks = [
+            ["index.html", "📊 Dashboard"], ["twin.html", "🧬 Digital Twin"], ["telemetry.html", "📈 Telemetry"],
+            ["ai.html", "🤖 AI Companion"], ["insights.html", "🛡️ Insights & Risks"], ["assessment.html", "📝 Self-Assessment"],
+            ["exercise.html", "💪 Exercise"], ["procedures.html", "🩺 Guided Procedures"],
+            ["records.html", "📋 Medical Records"], ["offline.html", "🛰️ Mission Autonomy"], ["emergency.html", "🚨 Emergency Center"],
+            ["alerts.html", "🔔 Smart Alerts"], ["messages.html", "💬 Crew Communications"]
+        ];
+        const doctorLinks = [
+            ["medical-center.html", "⌂ Medical Operations"], ["crew-monitoring.html", "◉ Crew Monitoring"],
+            ["medical-profiles.html", "▤ Medical Profiles"], ["alerts.html", "⚑ Medical Alerts"],
+            ["messages.html", "✉ Crew Communications"], ["medical-activity.html", "◷ Medical Activity Log"]
+        ];
+        const links = doctor ? doctorLinks : astronautLinks;
+        const page = window.location.pathname.split("/").pop() || (doctor ? "medical-center.html" : "index.html");
         document.querySelectorAll("aside .nav-links").forEach(list => {
-            if (list.querySelector('a[href="messages.html"]')) return;
-            const item = document.createElement("li");
-            const link = document.createElement("a");
-            link.href = "messages.html";
-            link.textContent = "💬 Mesaje echipaj";
-            if (window.location.pathname.endsWith("messages.html")) item.classList.add("active");
-            item.appendChild(link);
-            list.appendChild(item);
+            list.setAttribute("aria-label", doctor ? "Medical navigation" : "Astronaut navigation");
+            list.innerHTML = links.map(([href, label]) => `<li${page === href ? ' class="active"' : ''}><a href="${href}"${page === href ? ' aria-current="page"' : ''}>${label}</a></li>`).join("");
         });
     }
 

@@ -168,7 +168,7 @@
 
         try {
             await window.authService.login(email, password);
-            window.location.href = "index.html";
+            window.location.href = window.authService.landingPage();
         } catch (err) {
             errBox.textContent = err.message;
             errBox.style.display = "block";

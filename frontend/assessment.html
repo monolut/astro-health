@@ -3,193 +3,269 @@
 <head>
     <meta charset="UTF-8">
     <title>ASTRA Health - Self-Assessment Center</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
     <style>
-        :root {
-            --bg-primary: #0a0f1d;
-            --bg-secondary: #111a2e;
-            --bg-card: #16223f;
-            --border-color: #233554;
-            --text-main: #e2e8f0;
-            --text-muted: #8892b0;
-            --accent-cyan: #00f0ff;
-            --accent-green: #10b981;
-            --accent-yellow: #f59e0b;
-            --accent-orange: #f97316;
-            --accent-red: #ef4444;
-            --font-tech: 'Courier New', Courier, monospace;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background-color: var(--bg-primary);
-            color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            overflow-x: hidden;
-        }
-
-        aside {
-            width: 260px;
-            background-color: var(--bg-secondary);
-            border-right: 1px solid var(--border-color);
+        /* Layout optimizat fără scroll pentru Self-Assessment */
+        .assessment-wrapper {
+            padding: 20px 28px;
+            max-width: 1240px;
+            margin: 0 auto;
+            width: 100%;
             display: flex;
             flex-direction: column;
-            padding: 20px;
-            flex-shrink: 0;
+            gap: 18px;
         }
 
-        .logo-area {
+        /* Bara superioară compactă */
+        .top-mission-bar {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px 20px;
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            gap: 10px;
-            margin-bottom: 30px;
-        }
-
-        .logo-area h1 {
-            font-size: 1.2rem;
-            letter-spacing: 1px;
-            color: var(--accent-cyan);
-            font-family: var(--font-tech);
-        }
-
-        .nav-links {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            flex-grow: 1;
-        }
-
-        .nav-links li a {
-            display: flex;
-            align-items: center;
+            flex-wrap: wrap;
             gap: 12px;
-            padding: 12px 15px;
-            color: var(--text-muted);
-            text-decoration: none;
-            border-radius: 6px;
-            transition: all 0.3s ease;
-            font-size: 0.95rem;
         }
 
-        .nav-links li.active a, .nav-links li a:hover {
-            background-color: var(--bg-card);
-            color: var(--accent-cyan);
-            border-left: 3px solid var(--accent-cyan);
-        }
-
-        .mode-toggle-box {
-            background: var(--bg-card);
-            padding: 12px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            border: 1px solid var(--border-color);
-        }
-
-        .mode-toggle-box label {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-            color: var(--text-muted);
-        }
-
-        main {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-            overflow-y: auto;
-        }
-
-        header {
-            background-color: var(--bg-secondary);
-            padding: 15px 30px;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .mission-info span {
+        .top-mission-bar h2 {
+            font-size: 1.25rem;
             color: var(--accent-cyan);
             font-family: var(--font-tech);
+            margin: 0;
         }
 
-        .astronaut-selector select {
+        .top-controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .top-controls select {
             background: var(--bg-card);
             color: var(--text-main);
             border: 1px solid var(--border-color);
-            padding: 8px 12px;
-            border-radius: 4px;
+            padding: 9px 14px;
+            border-radius: 6px;
+            font-size: 0.95rem;
             outline: none;
         }
 
-        .dashboard-container {
-            padding: 25px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            max-width: 1200px;
-            margin: 0 auto;
-            width: 100%;
-        }
-
-        .local-storage-notice {
-            background: rgba(0, 240, 255, 0.08);
-            border: 1px solid var(--accent-cyan);
-            color: var(--accent-cyan);
-            padding: 10px 15px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            font-family: var(--font-tech);
-            display: flex;
+        /* Alerte deadline & urgență */
+        .deadline-alert-banner {
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid var(--accent-yellow);
+            border-left: 5px solid var(--accent-yellow);
+            color: #fde68a;
+            padding: 14px 18px;
+            border-radius: 8px;
+            display: none;
             justify-content: space-between;
             align-items: center;
+            gap: 15px;
+            font-size: 0.95rem;
+            animation: pulseWarning 2.2s infinite;
+        }
+
+        .deadline-alert-banner.overdue {
+            background: rgba(239, 68, 68, 0.16);
+            border-color: var(--accent-red);
+            color: #fecaca;
+        }
+
+        @keyframes pulseWarning {
+            0%, 100% { box-shadow: 0 0 0 rgba(245, 158, 11, 0); }
+            50% { box-shadow: 0 0 16px rgba(245, 158, 11, 0.25); }
         }
 
         .emergency-banner {
-            background: rgba(239, 68, 68, 0.15);
+            background: rgba(239, 68, 68, 0.18);
             border: 1px solid var(--accent-red);
-            color: var(--accent-red);
-            padding: 12px 15px;
-            border-radius: 6px;
-            font-size: 0.9rem;
+            color: #fca5a5;
+            padding: 12px 18px;
+            border-radius: 8px;
             font-weight: bold;
             display: none;
         }
 
-        .panel-box {
-            background-color: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
+        /* Carduri Check-in-uri Zilnice Obligatorii */
+        .checkin-slots-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
         }
 
-        .panel-title {
-            font-size: 1rem;
-            font-weight: bold;
-            color: var(--text-main);
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 8px;
+        @media (max-width: 900px) {
+            .checkin-slots-grid { grid-template-columns: 1fr; }
+        }
+
+        .slot-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .slot-card.active-now {
+            border: 2px solid var(--accent-cyan);
+            background: rgba(0, 240, 255, 0.06);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.12);
+        }
+
+        .slot-card.due-soon {
+            border: 2px solid var(--accent-yellow);
+            background: rgba(245, 158, 11, 0.08);
+        }
+
+        .slot-card.overdue {
+            border: 2px solid var(--accent-red);
+            background: rgba(239, 68, 68, 0.08);
+        }
+
+        .slot-card.completed {
+            border-color: rgba(16, 185, 129, 0.45);
+            opacity: 0.85;
+        }
+
+        .slot-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
-        .form-grid {
+        .slot-title {
+            font-family: var(--font-tech);
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .slot-badge {
+            font-size: 0.72rem;
+            font-family: var(--font-tech);
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .badge-done { background: rgba(16, 185, 129, 0.2); color: var(--accent-green); }
+        .badge-active { background: rgba(0, 240, 255, 0.2); color: var(--accent-cyan); }
+        .badge-soon { background: rgba(245, 158, 11, 0.25); color: var(--accent-yellow); }
+        .badge-overdue { background: rgba(239, 68, 68, 0.25); color: var(--accent-red); }
+        .badge-upcoming { background: rgba(136, 146, 176, 0.15); color: var(--text-muted); }
+
+        .slot-time {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .slot-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 7px;
+            border: none;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            background: var(--accent-cyan);
+            color: var(--bg-primary);
+            transition: transform 0.15s, opacity 0.15s;
+        }
+
+        .slot-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            opacity: 0.92;
+        }
+
+        .slot-btn:disabled {
+            background: var(--bg-secondary);
+            color: var(--accent-green);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            cursor: default;
+        }
+
+        /* Wizard fără scroll */
+        .wizard-container {
+            background: var(--bg-secondary);
+            border: 1px solid var(--accent-cyan);
+            border-radius: 12px;
+            padding: 22px 26px;
+            display: none;
+            flex-direction: column;
+            gap: 18px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+        }
+
+        .wizard-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .wizard-steps-indicator {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .step-pill {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-family: var(--font-tech);
+            background: var(--bg-card);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .step-pill.active {
+            background: rgba(0, 240, 255, 0.15);
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            font-weight: bold;
+        }
+
+        .step-pill.done {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-green);
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+
+        .wizard-step {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .wizard-step.active {
+            display: flex;
+        }
+
+        .wizard-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 15px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        @media (max-width: 950px) {
+            .wizard-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 600px) {
+            .wizard-grid { grid-template-columns: 1fr; }
         }
 
         .form-group {
@@ -197,122 +273,116 @@
             flex-direction: column;
             gap: 6px;
             background: var(--bg-card);
-            padding: 12px;
-            border-radius: 6px;
+            padding: 14px 16px;
+            border-radius: 8px;
             border: 1px solid var(--border-color);
         }
 
-        .form-group label {
-            font-size: 0.85rem;
-            color: var(--text-main);
-            font-weight: 600;
+        .form-group:focus-within {
+            border-color: var(--accent-cyan);
         }
 
-        .form-group span.help {
-            font-size: 0.75rem;
-            color: var(--text-muted);
+        .form-group label {
+            font-size: 0.9rem;
+            color: var(--text-main);
+            font-weight: 600;
         }
 
         .form-group input, .form-group select, .form-group textarea {
             background: var(--bg-primary);
             border: 1px solid var(--border-color);
             color: var(--text-main);
-            padding: 8px;
-            border-radius: 4px;
-            font-size: 0.9rem;
+            padding: 11px 14px;
+            border-radius: 6px;
+            font-size: 1.1rem;
             outline: none;
         }
 
-        .symptom-category h4 {
-            font-size: 0.85rem;
-            color: var(--accent-cyan);
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            font-family: var(--font-tech);
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--accent-cyan);
         }
 
-        .symptoms-grid {
+        /* Checkbox-uri mari pentru simptome */
+        .symptoms-compact-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 8px;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 10px;
         }
 
         .symptom-checkbox {
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 0.85rem;
-            background: var(--bg-primary);
-            padding: 8px;
-            border-radius: 4px;
+            gap: 10px;
+            font-size: 0.92rem;
+            background: var(--bg-card);
+            padding: 11px 14px;
+            border-radius: 8px;
             cursor: pointer;
             border: 1px solid var(--border-color);
         }
 
         .symptom-checkbox input {
             accent-color: var(--accent-cyan);
-            width: 16px;
-            height: 16px;
+            width: 20px;
+            height: 20px;
         }
 
-        .btn-action {
-            background: var(--accent-cyan);
-            color: var(--bg-primary);
-            border: none;
-            padding: 10px 20px;
-            border-radius: 6px;
+        /* Butoane navigare Wizard */
+        .wizard-nav-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-color);
+            gap: 12px;
+        }
+
+        .btn-wizard {
+            padding: 13px 26px;
+            border-radius: 8px;
             font-weight: bold;
+            font-size: 1rem;
             cursor: pointer;
-            font-size: 0.95rem;
-            transition: opacity 0.2s;
-            width: fit-content;
+            border: none;
+            transition: opacity 0.2s, transform 0.15s;
         }
 
-        .btn-action:hover {
-            opacity: 0.85;
-        }
-
-        .summary-card {
-            background: var(--bg-card);
-            padding: 15px;
-            border-radius: 6px;
-            border: 1px solid var(--border-color);
-        }
+        .btn-wizard:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-prev { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); }
+        .btn-cancel { background: transparent; color: var(--text-muted); border: 1px solid var(--border-color); }
+        .btn-next { background: var(--accent-cyan); color: var(--bg-primary); }
+        .btn-done { background: var(--accent-green); color: var(--bg-primary); }
 
         .history-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
             background: var(--bg-card);
-            padding: 12px 15px;
-            border-radius: 6px;
+            padding: 13px 18px;
+            border-radius: 8px;
             border: 1px solid var(--border-color);
-            font-size: 0.85rem;
-            transition: border-color 0.2s;
+            font-size: 0.9rem;
             cursor: pointer;
+            transition: border-color 0.2s;
         }
 
-        .history-row:hover {
-            border-color: var(--accent-cyan);
-        }
+        .history-row:hover { border-color: var(--accent-cyan); }
     </style>
-    <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
 <aside>
-
+    <div class="logo-area">
+        <h1>ASTRA HEALTH</h1>
+    </div>
     <ul class="nav-links">
         <li><a href="index.html">📊 Dashboard</a></li>
         <li><a href="twin.html">🧬 Digital Twin</a></li>
         <li><a href="telemetry.html">📈 Telemetry</a></li>
         <li><a href="ai.html">🤖 AI Companion</a></li>
         <li><a href="insights.html">🛡️ Insights & Risks</a></li>
-        <li class="active"><a href="assessment.html">📝 Self-Assessment</a></li>
-
+        <li class="active"><a href="assessment.html">📝 Self-Assessment</a></li
         <li><a href="exercise.html">💪 Exercise & Countermeasures</a></li>
-
         <li><a href="procedures.html">🩺 Guided Procedures</a></li>
-
         <li><a href="records.html">📋 Medical Records</a></li>
         <li><a href="offline.html">🛰️ Mission Autonomy</a></li>
         <li><a href="emergency.html">🚨 Emergency Center</a></li>
@@ -325,63 +395,63 @@
 </aside>
 
 <main>
-    <header>
-        <div class="mission-info">Misiune: <span>ARTEMIS-IV LUNAR BASE</span> | Self-Assessment Center</div>
-        <div class="astronaut-selector"><select id="astronautSelect"></select></div>
-    </header>
-
-    <div class="dashboard-container">
-        <!-- Stocare Locală Notificare -->
-        <div class="local-storage-notice" id="assessmentStorageNotice">
-            <span>💾 PERSISTENȚĂ LOCALĂ: Evaluările sunt salvate local pe acest dispozitiv în browser (`localStorage`) și nu sunt sincronizate cu niciun server extern.</span>
-            <span id="storageCountBadge" style="font-weight: bold;">0 salvate</span>
+    <div class="assessment-wrapper">
+        <!-- BARA MISIUNE & CONTROL -->
+        <div class="top-mission-bar">
+            <div>
+                <h2>SELF-ASSESSMENT & DAILY CHECK-INS</h2>
+                <span style="font-size: 0.82rem; color: var(--text-muted);">
+                    Misiune: <strong style="color: var(--accent-cyan); font-family: var(--font-tech);">ARTEMIS-IV</strong> ·
+                    Ultima evaluare: <strong id="lastAssessmentTime" style="color: var(--text-main);">Niciuna</strong>
+                </span>
+            </div>
+            <div class="top-controls">
+                <button type="button" id="enableNotifBtn" class="btn-wizard btn-prev" style="padding: 8px 14px; font-size: 0.82rem;">🔔 Activează Alerte</button>
+                <select id="astronautSelect"></select>
+                <span id="storageCountBadge" style="font-size: 0.8rem; font-family: var(--font-tech); color: var(--accent-cyan); background: rgba(0,240,255,0.1); padding: 7px 12px; border-radius: 6px;">0 salvate</span>
+            </div>
         </div>
 
-        <section class="panel-box" id="scheduledCheckinsPanel" hidden aria-labelledby="checkinsTitle">
-            <div class="panel-title" id="checkinsTitle">Check-in-uri zilnice</div>
-            <p style="color:var(--text-muted);margin-bottom:12px">Backend-ul permite un singur check-in MORNING, AFTERNOON și EVENING pe zi. Valorile check-in-ului se salvează separat de Quick Updates.</p>
-            <div id="scheduledCheckinsList" aria-live="polite">Se încarcă statusul check-in-urilor…</div>
-            <div id="scheduledCheckinsMessage" role="status" style="margin-top:10px;color:var(--text-muted)"></div>
-        </section>
+        <!-- ALERTĂ DEADLINE CHECK-IN -->
+        <div class="deadline-alert-banner" id="deadlineAlertBanner" role="alert">
+            <div id="deadlineAlertText">⏰ Se apropie ora limită pentru check-in!</div>
+            <button type="button" class="btn-wizard btn-next" id="deadlineQuickStartBtn" style="padding: 8px 16px; font-size: 0.85rem;">Completează Acum</button>
+        </div>
 
         <div class="emergency-banner" id="emergencyBanner">
             🚨 ATENȚIE: Ați selectat simptome cu potențial critic. Urmați protocolul medical al misiunii!
         </div>
 
-        <!-- OVERVIEW -->
-        <div class="panel-box"
-             style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
-            <div>
-                <h2 style="font-size: 1.3rem; color: var(--accent-cyan); font-family: var(--font-tech);">SELF-ASSESSMENT
-                    CENTER</h2>
-                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Monitor your health.
-                    Understand your body. Take action.</p>
+        <!-- PROGRAM ZILNIC OBLIGATORIU (MORNING / AFTERNOON / EVENING) -->
+        <section class="panel-box" id="scheduledCheckinsPanel" style="padding: 18px 22px; gap: 14px;">
+            <div class="panel-title" style="padding-bottom: 8px;">
+                <span>📅 Check-in-uri Zilnice Obligatorii</span>
+                <span id="scheduledCheckinsMessage" style="font-size: 0.8rem; font-weight: normal; color: var(--text-muted);">Verificare program...</span>
             </div>
-            <div style="display: flex; gap: 20px; align-items: center;">
-                <div style="font-size: 0.85rem;">Ultima evaluare: <strong id="lastAssessmentTime"
-                                                                          style="color: var(--text-main);">Niciuna</strong>
-                </div>
-                <button class="btn-action" id="startNewBtn">START NEW ASSESSMENT</button>
-            </div>
-        </div>
+            <div id="scheduledCheckinsList" class="checkin-slots-grid" aria-live="polite"></div>
+        </section>
 
-        <!-- FORMULAR -->
-        <div class="panel-box" id="assessmentFormContainer" style="display: none;">
-            <div class="panel-title"><span id="assessmentFormTitle">Formular Nou de Autoevaluare</span></div>
-
-            <form id="selfAssessmentForm" style="display: flex; flex-direction: column; gap: 20px;">
-                <div class="form-group" id="checkinTypeGroup" hidden>
-                    <label for="checkinType">Tip check-in</label>
-                    <select id="checkinType">
-                        <option value="MORNING">Morning</option>
-                        <option value="AFTERNOON">Afternoon</option>
-                        <option value="EVENING">Evening</option>
-                    </select>
-                </div>
+        <!-- FORMULAR WIZARD FĂRĂ SCROLL -->
+        <div class="wizard-container" id="assessmentFormContainer">
+            <div class="wizard-top">
                 <div>
-                    <h3 style="font-size: 0.95rem; color: var(--accent-cyan); margin-bottom: 10px;">1. Parametri
-                        Fiziologici (Vital Signs)</h3>
-                    <div class="form-grid">
+                    <strong id="assessmentFormTitle" style="font-size: 1.1rem; color: var(--accent-cyan); font-family: var(--font-tech);">CHECK-IN ZILNIC</strong>
+                    <span id="activeSlotBadge" style="margin-left: 10px; font-size: 0.8rem; padding: 3px 8px; border-radius: 4px; background: rgba(0,240,255,0.15); color: var(--accent-cyan); font-family: var(--font-tech);">MORNING</span>
+                </div>
+                <div class="wizard-steps-indicator" id="wizardStepsIndicator">
+                    <span class="step-pill active" data-step="0">1. Semne Vitale</span>
+                    <span class="step-pill" data-step="1">2. Somn</span>
+                    <span class="step-pill" data-step="2">3. Stare Psihică</span>
+                    <span class="step-pill" data-step="3" id="stepPillSymptoms">4. Simptome</span>
+                </div>
+            </div>
+
+            <form id="selfAssessmentForm">
+                <input type="hidden" id="checkinType" value="MORNING">
+
+                <!-- PASUL 1: SEMNE VITALE -->
+                <div class="wizard-step active" data-step="0">
+                    <div class="wizard-grid">
                         <div class="form-group">
                             <label for="inputHeartRate">Heart Rate (BPM)</label>
                             <input type="number" id="inputHeartRate" placeholder="ex: 72" min="30" max="220">
@@ -391,28 +461,27 @@
                             <input type="number" id="inputSpO2" placeholder="ex: 98" min="50" max="100">
                         </div>
                         <div class="form-group">
-                            <label for="inputSysBP">Blood Pressure - Systolic (mmHg)</label>
+                            <label for="inputSysBP">Tensiune Sistolică (mmHg)</label>
                             <input type="number" id="inputSysBP" placeholder="ex: 120" min="60" max="250">
                         </div>
                         <div class="form-group">
-                            <label for="inputDiaBP">Blood Pressure - Diastolic (mmHg)</label>
+                            <label for="inputDiaBP">Tensiune Diastolică (mmHg)</label>
                             <input type="number" id="inputDiaBP" placeholder="ex: 80" min="40" max="150">
                         </div>
-                        <div class="form-group">
-                            <label for="inputTemp">Body Temperature (°C)</label>
+                        <div class="form-group" id="groupTemp">
+                            <label for="inputTemp">Temperatură Corp (°C)</label>
                             <input type="number" step="0.1" id="inputTemp" placeholder="ex: 36.6" min="34" max="42">
                         </div>
-                        <div class="form-group">
-                            <label for="inputGlucose">Blood Glucose (mg/dL) - Opțional</label>
+                        <div class="form-group" id="groupGlucose">
+                            <label for="inputGlucose">Glicemie (mg/dL) - Opțional</label>
                             <input type="number" id="inputGlucose" placeholder="ex: 95" min="40" max="500">
                         </div>
                     </div>
                 </div>
 
-                <div>
-                    <h3 style="font-size: 0.95rem; color: var(--accent-cyan); margin-bottom: 10px;">2. Somn și
-                        Recuperare</h3>
-                    <div class="form-grid">
+                <!-- PASUL 2: SOMN & RECUPERARE -->
+                <div class="wizard-step" data-step="1">
+                    <div class="wizard-grid">
                         <div class="form-group">
                             <label for="inputSleepHours">Durată Somn (Ore)</label>
                             <input type="number" step="0.5" id="inputSleepHours" placeholder="ex: 7.5" min="0" max="24">
@@ -428,10 +497,6 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="inputSleepInterruptions">Întreruperi</label>
-                            <input type="number" id="inputSleepInterruptions" placeholder="ex: 1" min="0" max="20">
-                        </div>
-                        <div class="form-group">
                             <label for="inputFatigue">Nivel Oboseală</label>
                             <select id="inputFatigue">
                                 <option value="Low" selected>Low</option>
@@ -440,13 +505,16 @@
                                 <option value="Very High">Very High</option>
                             </select>
                         </div>
+                        <div class="form-group" id="groupInterruptions">
+                            <label for="inputSleepInterruptions">Întreruperi Somn</label>
+                            <input type="number" id="inputSleepInterruptions" placeholder="ex: 1" min="0" max="20">
+                        </div>
                     </div>
                 </div>
 
-                <div>
-                    <h3 style="font-size: 0.95rem; color: var(--accent-cyan); margin-bottom: 10px;">3. Stare Emoțională
-                        & Psihologică</h3>
-                    <div class="form-grid">
+                <!-- PASUL 3: STARE EMOȚIONALĂ -->
+                <div class="wizard-step" data-step="2">
+                    <div class="wizard-grid">
                         <div class="form-group">
                             <label for="inputMood">Dispoziție Curentă</label>
                             <select id="inputMood">
@@ -474,18 +542,18 @@
                                 <option value="High" selected>High</option>
                             </select>
                         </div>
-                        <div class="form-group">
-                            <label for="inputNotes">Observații Personale</label>
-                            <textarea id="inputNotes" rows="2" placeholder="Note..."></textarea>
+                        <div class="form-group" id="groupNotes" style="grid-column: 1 / -1;">
+                            <label for="inputNotes">Observații Personale (Opțional)</label>
+                            <input type="text" id="inputNotes" placeholder="Note scurte despre starea ta...">
                         </div>
                     </div>
                 </div>
 
-                <div id="unsupportedSymptomsSection">
-                    <h3 style="font-size: 0.95rem; color: var(--accent-cyan); margin-bottom: 10px;">4. Simptome</h3>
-                    <div style="display: flex; gap: 15px; margin-bottom: 10px;">
-                        <div class="form-group" style="flex: 1;">
-                            <label for="inputSeverity">Severitate</label>
+                <!-- PASUL 4: SIMPTOME -->
+                <div class="wizard-step" data-step="3" id="unsupportedSymptomsSection">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                        <div class="form-group">
+                            <label for="inputSeverity">Severitate Simptome</label>
                             <select id="inputSeverity">
                                 <option value="None" selected>Niciun simptom / Normal</option>
                                 <option value="Mild">Mild</option>
@@ -493,83 +561,56 @@
                                 <option value="Severe">Severe</option>
                             </select>
                         </div>
-                        <div class="form-group" style="flex: 1;">
+                        <div class="form-group">
                             <label for="inputDuration">Durată</label>
                             <input type="text" id="inputDuration" placeholder="ex: de 2 ore">
                         </div>
                     </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px;">
-                        <div class="symptom-category">
-                            <h4>Cardiovascular</h4>
-                            <div class="symptoms-grid">
-                                <label class="symptom-checkbox"><input type="checkbox" name="symptom"
-                                                                       value="Chest discomfort"> Chest
-                                    discomfort</label>
-                                <label class="symptom-checkbox"><input type="checkbox" name="symptom"
-                                                                       value="Palpitations"> Palpitations</label>
-                                <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Dizziness">
-                                    Dizziness</label>
-                            </div>
-                        </div>
-                        <div class="symptom-category">
-                            <h4>Neurological</h4>
-                            <div class="symptoms-grid">
-                                <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Headache">
-                                    Headache</label>
-                                <label class="symptom-checkbox"><input type="checkbox" name="symptom"
-                                                                       value="Difficulty concentrating"> Difficulty
-                                    concentrating</label>
-                            </div>
-                        </div>
-                        <div class="symptom-category">
-                            <h4>Musculoskeletal</h4>
-                            <div class="symptoms-grid">
-                                <label class="symptom-checkbox"><input type="checkbox" name="symptom"
-                                                                       value="Muscle pain"> Muscle pain</label>
-                                <label class="symptom-checkbox"><input type="checkbox" name="symptom"
-                                                                       value="Joint pain"> Joint pain</label>
-                            </div>
-                        </div>
-                        <div class="symptom-category">
-                            <h4>General</h4>
-                            <div class="symptoms-grid">
-                                <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Nausea">
-                                    Nausea</label>
-                                <label class="symptom-checkbox"><input type="checkbox" name="symptom"
-                                                                       value="Shortness of breath"> Shortness of breath</label>
-                            </div>
-                        </div>
+                    <div class="symptoms-compact-grid">
+                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Chest discomfort"> Chest discomfort</label>
+                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Palpitations"> Palpitations</label>
+                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Dizziness"> Dizziness</label>
+                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Headache"> Headache</label>
+                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Difficulty concentrating"> Difficulty concentrating</label>
+                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Muscle pain"> Muscle pain</label>
+                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Joint pain"> Joint pain</label>
+                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Nausea"> Nausea</label>
+                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Shortness of breath"> Shortness of breath</label>
                     </div>
                 </div>
 
-                <button type="submit" class="btn-action"
-                        style="background: var(--accent-green); color: var(--bg-primary);">SUBMIT ASSESSMENT
-                </button>
+                <!-- BUTOANE WIZARD -->
+                <div class="wizard-nav-footer">
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn-wizard btn-cancel" id="wizardCancelBtn">✕ Anulează</button>
+                        <button type="button" class="btn-wizard btn-prev" id="wizardPrevBtn" style="display: none;">← Înapoi</button>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn-wizard btn-next" id="wizardNextBtn">Următorul →</button>
+                        <button type="submit" class="btn-wizard btn-done" id="wizardDoneBtn" style="display: none;">✓ DONE (Salvează)</button>
+                    </div>
+                </div>
             </form>
         </div>
 
         <!-- REZUMAT -->
         <div class="panel-box" id="assessmentSummaryContainer" style="display: none;">
-            <div class="panel-title"><span>Detalii / Rezumat Evaluare</span><strong id="summaryStatusBadge"
-                                                                                    style="color: var(--accent-green);">NORMAL</strong>
+            <div class="panel-title">
+                <span>Detalii / Rezumat Evaluare</span>
+                <strong id="summaryStatusBadge" style="color: var(--accent-green);">NORMAL</strong>
             </div>
-            <div id="summaryContentBody" style="display: flex; flex-direction: column; gap: 15px;"></div>
-            <button class="btn-action" id="backToAssessmentListBtn"
-                    style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color);">
-                Închide Detalii
-            </button>
+            <div id="summaryContentBody" style="display: flex; flex-direction: column; gap: 12px;"></div>
+            <button class="btn-wizard btn-prev" id="backToAssessmentListBtn" style="width: fit-content;">Închide Detalii</button>
         </div>
 
         <!-- ISTORIC -->
-        <div class="panel-box">
-            <div class="panel-title" id="assessmentHistoryTitle">Istoric Evaluări Salvate Local (LocalStorage)</div>
+        <div class="panel-box" id="historyPanelBox">
+            <div class="panel-title" id="assessmentHistoryTitle">Istoric Evaluări Salvate</div>
             <div style="display: flex; flex-direction: column; gap: 10px;" id="historyListContainer"></div>
         </div>
-
     </div>
 </main>
 
-<!-- JS Scripts -->
 <script src="js/demo-data.js"></script>
 <script src="js/api.js"></script>
 <script src="js/storage.js"></script>
