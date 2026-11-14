@@ -10,9 +10,16 @@ class AICompanion {
             const draft = sessionStorage.getItem("astro_ai_draft");
             if (draft && this.input) { this.input.value = draft; this.hasTransferredDraft = true; sessionStorage.removeItem("astro_ai_draft"); }
         } catch (_) { /* Draft transfer is optional; server history remains shared. */ }
+        this.shouldOpenConversation = window.location.hash === "#astro-chat" || this.hasTransferredDraft;
         this.bind();
         this.updateSendButton();
         this.mountRobot();
+        const restoreChatLocation = () => {
+            if (window.location.hash === "#astro-chat") this.scrollToConversation(true);
+        };
+        window.addEventListener("hashchange", restoreChatLocation);
+        window.addEventListener("popstate", restoreChatLocation);
+        window.addEventListener("pageshow", event => { if (event.persisted) restoreChatLocation(); });
         this.init();
     }
 
@@ -22,7 +29,7 @@ class AICompanion {
         this.input?.addEventListener("keydown", event => {
             if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); this.handleSend(); }
         });
-        document.getElementById("askAstro")?.addEventListener("click", () => { this.input?.focus(); document.getElementById("chatTitle")?.scrollIntoView({behavior:"smooth", block:"center"}); });
+        document.getElementById("askAstro")?.addEventListener("click", () => this.scrollToConversation(true));
         document.getElementById("refreshDailySummary")?.addEventListener("click", () => this.refreshDailySummary());
     }
 
@@ -31,7 +38,19 @@ class AICompanion {
         if (mount && window.AstroCharacter) mount.innerHTML = window.AstroCharacter.markup();
     }
 
+    scrollToConversation(focusInput = false) {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            const section = document.getElementById("astro-chat");
+            if (!section) return;
+            const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+            section.scrollIntoView({behavior: reducedMotion ? "auto" : "smooth", block: "start"});
+            const desktopPointer = window.matchMedia?.("(pointer: fine) and (min-width: 701px)").matches;
+            if (focusInput && desktopPointer && !this.input?.disabled) this.input.focus({preventScroll: true});
+        }));
+    }
+
     async init() {
+        if (this.shouldOpenConversation) this.scrollToConversation(true);
         const user = window.authService?.getCurrentUser();
         if (!window.apiService?.isApiMode || user?.role !== "ASTRONAUT") {
             this.setAvailability(!window.apiService?.isApiMode
@@ -44,7 +63,6 @@ class AICompanion {
         const name = user.firstName || user.name || user.fullName || user.email?.split("@")[0];
         this.updateSendButton();
         if (name) document.getElementById("heroGreeting").textContent = `BUN VENIT, ${String(name).toLocaleUpperCase("ro-RO")}`;
-        if (this.hasTransferredDraft) document.getElementById("chatTitle")?.scrollIntoView({behavior:"smooth", block:"center"});
         this.setAvailability("Sesiune de astronaut confirmată · verificăm serviciul AI");
         await Promise.allSettled([this.loadHistory(), this.loadIntelligence(), this.loadOverview()]);
     }
