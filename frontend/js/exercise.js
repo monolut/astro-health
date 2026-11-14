@@ -11,6 +11,10 @@ class ExerciseManager {
         this.notice = document.getElementById("exerciseDataNotice");
         document.getElementById("logStartedAt").value = this.toLocalDateTimeValue(new Date());
         document.getElementById("logType").addEventListener("change", () => this.updateConditionalFields());
+        document.querySelectorAll("[data-exercise-type]").forEach(link => link.addEventListener("click", () => {
+            document.getElementById("logType").value = link.dataset.exerciseType;
+            this.updateConditionalFields();
+        }));
         this.updateConditionalFields();
         this.form.addEventListener("submit", event => {
             event.preventDefault();
@@ -139,10 +143,10 @@ class ExerciseManager {
 
     renderStatistics(stats) {
         const items = [
-            ["Astăzi · sesiuni (UTC)", `${stats.todaySessionCount} sesiuni`],
-            ["Astăzi · durată (UTC)", `${stats.todayDurationMinutes} min`],
-            ["Ultimele 7 zile · durată", `${stats.sevenDayDurationMinutes} min · ${stats.sevenDaySessionCount} sesiuni`],
-            ["Cardio / ARED · 7 zile", `${stats.sevenDayCardioMinutes} / ${stats.sevenDayResistanceMinutes} min`]
+            ["Sesiuni înregistrate azi · UTC", `${stats.todaySessionCount ?? 0} sesiuni`],
+            ["Timp înregistrat azi · UTC", `${stats.todayDurationMinutes ?? 0} min`],
+            ["Total în ultimele 7 zile", `${stats.sevenDayDurationMinutes ?? 0} min · ${stats.sevenDaySessionCount ?? 0} sesiuni`],
+            ["Cardio / rezistență · 7 zile", `${stats.sevenDayCardioMinutes ?? 0} / ${stats.sevenDayResistanceMinutes ?? 0} min`]
         ];
         document.getElementById("dailyOverviewGrid").replaceChildren(...items.map(([label, value]) => {
             const card = document.createElement("div");
@@ -172,8 +176,8 @@ class ExerciseManager {
             week.push({label: date.toLocaleDateString("ro-RO", {weekday: "short", day: "2-digit", timeZone: "UTC"}), cardio: minutes("TREADMILL") + minutes("CYCLE_ERGOMETER"), resistance: minutes("RESISTANCE_DEVICE"), other: minutes("OTHER")});
         }
         const hasData = week.some(day => day.cardio || day.resistance || day.other);
-        canvas.hidden = !hasData;
-        empty.hidden = hasData;
+        canvas.hidden = !hasData || typeof Chart === "undefined";
+        empty.hidden = hasData && typeof Chart !== "undefined";
         if (!hasData || typeof Chart === "undefined") return;
         this.chart = new Chart(canvas, {
             type: "bar",
@@ -218,7 +222,8 @@ class ExerciseManager {
             container.innerHTML = '<div class="subtle">Nu există sesiuni înregistrate pentru perioada selectată.</div>';
             return;
         }
-        const labels = {TREADMILL: "Treadmill · T2 / COLBERT", CYCLE_ERGOMETER: "Cycle Ergometer · CEVIS", RESISTANCE_DEVICE: "Resistance · ARED", OTHER: "Alt exercițiu"};
+        const labels = {TREADMILL: "Treadmill · T2 / COLBERT", CYCLE_ERGOMETER: "Cicluergometru · CEVIS", RESISTANCE_DEVICE: "Rezistență · ARED", OTHER: "Alt exercițiu"};
+        const intensities = {LOW: "scăzut", MODERATE: "moderat", HIGH: "ridicat"};
         container.replaceChildren(...sessions.map(session => {
             const row = document.createElement("details");
             row.className = "workout-row";
@@ -235,7 +240,7 @@ class ExerciseManager {
             details.style.marginTop = "8px";
             const parts = [
                 new Date(session.startedAt).toLocaleString("ro-RO"),
-                session.intensity ? `Efort raportat: ${session.intensity.toLowerCase()}` : null,
+                session.intensity ? `Efort raportat: ${intensities[session.intensity] || session.intensity.toLowerCase()}` : null,
                 session.averageHeartRate != null ? `Puls mediu: ${session.averageHeartRate} bpm` : null,
                 session.maximumHeartRate != null ? `Puls maxim: ${session.maximumHeartRate} bpm` : null,
                 session.distanceKm != null ? `Distanță: ${session.distanceKm} km` : null,
