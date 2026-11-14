@@ -45,6 +45,7 @@ class DigitalTwinManager {
         this.scanPhase = 0;
         this.hoveredMesh = null;
         this.hoveredMeshMaterial = null;
+        this.toonGradient = null;
         this.cameraTween = null;
         this.frameId = null;
         this.loadToken = 0;
@@ -121,7 +122,7 @@ class DigitalTwinManager {
                 node.frustumCulled = false;
                 node.castShadow = false;
                 node.receiveShadow = false;
-                // Preserve the GLB's textured PBR materials; selection uses a separate marker.
+                if (modelId === 'anatomy') this.applyAnatomyStyle(node);
             });
             this.modelBox = this.computeVisualBounds(this.model);
             this.modelSize = this.modelBox.getSize(new THREE.Vector3());
@@ -138,6 +139,7 @@ class DigitalTwinManager {
             this.controls.update();
             this.isModelLoading = false;
             this.loadedModelId = modelId;
+            this.container.classList.toggle('is-anatomy', modelId === 'anatomy');
             document.querySelectorAll('[data-model]').forEach(button => { button.disabled = false; });
             this.container.classList.add('is-loaded');
             if (overlay) { overlay.style.opacity = '0'; window.setTimeout(() => { if (overlay) overlay.hidden = true; }, 380); }
@@ -178,6 +180,62 @@ class DigitalTwinManager {
             document.getElementById('twinModelStatus').closest('.twin-live-indicator')?.classList.add('error');
             document.getElementById('twinModelError').textContent = `Check that the frontend server is serving ${config.url}, then retry.`;
         });
+    }
+
+    getToonGradient() {
+        if (this.toonGradient) return this.toonGradient;
+        // A small stepped ramp turns the anatomy lighting into soft cel shading.
+        this.toonGradient = new THREE.DataTexture(new Uint8Array([74, 126, 184, 242]), 4, 1, THREE.RedFormat);
+        this.toonGradient.magFilter = THREE.NearestFilter;
+        this.toonGradient.minFilter = THREE.NearestFilter;
+        this.toonGradient.generateMipmaps = false;
+        this.toonGradient.needsUpdate = true;
+        return this.toonGradient;
+    }
+
+    applyAnatomyStyle(mesh) {
+        const original = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        const isBone = original.some(material => material?.name?.includes('Material01')) || mesh.name?.includes('Part09');
+        const gradientMap = this.getToonGradient();
+        const stylize = source => {
+            const material = new THREE.MeshToonMaterial({
+                map: isBone ? null : (source?.map || null),
+                alphaMap: source?.alphaMap || null,
+                color: isBone ? 0xd9e5d8 : 0xffffff,
+                gradientMap,
+                side: source?.side ?? THREE.DoubleSide,
+                transparent: source?.transparent ?? false,
+                opacity: source?.opacity ?? 1,
+                alphaTest: source?.alphaTest ?? 0,
+                vertexColors: source?.vertexColors ?? false
+            });
+            material.emissive.set(isBone ? 0x163744 : 0x171421);
+            material.emissiveIntensity = isBone ? .13 : .07;
+            material.name = isBone ? 'ASTRA soft ceramic bone' : 'ASTRA soft anatomy';
+            return material;
+        };
+        mesh.material = Array.isArray(mesh.material) ? original.map(stylize) : stylize(original[0]);
+        mesh.userData.astraBoneMesh = isBone;
+        if (isBone) this.addBoneOutline(mesh);
+    }
+
+    addBoneOutline(mesh) {
+        const outline = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({
+            color: 0x276477,
+            side: THREE.BackSide,
+            transparent: true,
+            opacity: .42,
+            depthWrite: false,
+            toneMapped: false
+        }));
+        outline.name = `${mesh.name || 'bone'} · fine outline`;
+        outline.userData.astraOutline = true;
+        outline.frustumCulled = false;
+        outline.position.copy(mesh.position);
+        outline.quaternion.copy(mesh.quaternion);
+        outline.scale.copy(mesh.scale).multiplyScalar(1.012);
+        outline.renderOrder = mesh.renderOrder - 1;
+        mesh.parent.add(outline);
     }
 
     getFitDistance() {
@@ -263,7 +321,7 @@ class DigitalTwinManager {
             node.geometry?.dispose();
             for (const material of (Array.isArray(node.material) ? node.material : [node.material])) {
                 if (!material) continue;
-                for (const value of Object.values(material)) if (value?.isTexture) value.dispose();
+                for (const value of Object.values(material)) if (value?.isTexture && value !== this.toonGradient) value.dispose();
                 material.dispose();
             }
         });
@@ -477,7 +535,7 @@ class DigitalTwinManager {
         if (!rect.width || !rect.height || event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) return null;
         this.pointer.set(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
         this.raycaster.setFromCamera(this.pointer,this.camera);
-        return this.raycaster.intersectObject(this.model,true).find(item=>item.object.isMesh) || null;
+        return this.raycaster.intersectObject(this.model,true).find(item=>item.object.isMesh && !item.object.userData.astraOutline) || null;
     }
 
     getPointerRegion(event) {
@@ -577,6 +635,8 @@ class DigitalTwinManager {
         this.controls?.dispose();
         this.renderer?.dispose();
         this.disposeCurrentModel();
+        this.toonGradient?.dispose();
+        this.toonGradient = null;
     }
 }
 
