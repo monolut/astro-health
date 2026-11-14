@@ -19,6 +19,7 @@ body.auth-page {
     isolation: isolate;
     min-width: 320px;
     min-height: 100vh;
+    min-height: 100dvh;
     margin: 0;
     overflow-x: hidden;
     background: radial-gradient(ellipse at 50% 104%, #102c46 0, #0b1a2d 34%, transparent 69%), #080f1d;
@@ -30,7 +31,7 @@ body.auth-page {
 /* A shared layered space vista: distinct stars, a soft nebula band, and a distant planetary limb. */
 .auth-space { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 74% 30%, rgba(19, 86, 132, .15), transparent 40%), radial-gradient(ellipse at 5% 78%, rgba(18, 86, 133, .17), transparent 36%); }
 .auth-space::before { content: ""; position: absolute; inset: -12%; opacity: .8; background: radial-gradient(ellipse at 23% 27%, rgba(24, 96, 145, .19), transparent 27%), radial-gradient(ellipse at 79% 66%, rgba(10, 79, 131, .2), transparent 31%), radial-gradient(ellipse at 53% 12%, rgba(39, 88, 138, .12), transparent 29%); filter: blur(34px); animation: auth-nebula-drift 34s ease-in-out infinite alternate; }
-.auth-space::after { content: ""; position: absolute; top: 78vh; bottom: auto; left: 50%; width: 108vw; height: 55vw; min-width: 980px; min-height: 510px; transform: translateX(-50%); border: 1px solid rgba(91, 170, 218, .24); border-radius: 50%; background: radial-gradient(ellipse at 50% 0%, rgba(23, 107, 154, .24), rgba(9, 23, 40, .78) 37%, rgba(8, 15, 29, .98) 75%); box-shadow: 0 -20px 110px rgba(24, 120, 183, .12), inset 0 24px 50px rgba(70, 157, 213, .08); }
+.auth-space::after { content: ""; position: absolute; top: 68vh; bottom: auto; left: 50%; width: 108vw; height: 55vw; min-width: 980px; min-height: 510px; transform: translateX(-50%); border: 1px solid rgba(91, 170, 218, .24); border-radius: 50%; background: radial-gradient(ellipse at 50% 0%, rgba(23, 107, 154, .24), rgba(9, 23, 40, .78) 37%, rgba(8, 15, 29, .98) 75%); box-shadow: 0 -20px 110px rgba(24, 120, 183, .12), inset 0 24px 50px rgba(70, 157, 213, .08); }
 .auth-stars { position: absolute; inset: 0; opacity: .72; background-image:
     radial-gradient(1px 1px at 7% 12%, rgba(223, 244, 255, .86) 98%, transparent),
     radial-gradient(1px 1px at 18% 71%, rgba(112, 204, 243, .78) 98%, transparent),
@@ -49,7 +50,7 @@ body.auth-page {
     animation: auth-star-drift 42s linear infinite alternate;
 }
 
-.auth-layout { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(370px, .92fr); align-items: center; gap: clamp(30px, 6vw, 96px); width: min(1180px, calc(100% - 64px)); min-height: 100vh; margin: 0 auto; padding: 48px 0; }
+.auth-layout { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(370px, .92fr); align-items: center; gap: clamp(30px, 6vw, 96px); width: min(1180px, calc(100% - 64px)); min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 48px 0; }
 .auth-branding { position: relative; display: flex; min-height: 590px; flex-direction: column; justify-content: center; padding: 32px 10px 32px 0; }
 .auth-brand-lockup { display: flex; align-items: center; gap: 12px; margin-bottom: clamp(42px, 7vh, 80px); }
 .auth-brand-mark { display: grid; width: 46px; height: 46px; place-items: center; border: 1px solid rgba(54, 201, 245, .58); border-radius: 13px; background: linear-gradient(145deg, rgba(23, 107, 154, .28), rgba(15, 35, 58, .86)); box-shadow: inset 0 0 20px rgba(54, 201, 245, .08), 0 0 34px rgba(39, 154, 209, .09); color: var(--auth-cyan); font-size: 22px; }
@@ -113,6 +114,10 @@ body.auth-page {
 .auth-brand-inline .auth-brand-mark { width: 29px; height: 29px; border-radius: 8px; font-size: 15px; }
 .auth-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
 .auth-form-grid .form-group { min-width: 0; }
+.auth-signup-heading-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, .62fr); align-items: end; gap: 16px; }
+.auth-signup-heading-row .auth-card-head { min-width: 0; margin: 0; }
+.auth-signup-heading-row .auth-card-head p { max-width: 440px; }
+.auth-signup-role { min-width: 0; }
 .auth-card--wide { max-width: 610px; justify-self: end; }
 .auth-layout--signup { grid-template-columns: minmax(0, .82fr) minmax(500px, 1.18fr); width: min(1260px, calc(100% - 56px)); gap: clamp(24px, 4vw, 66px); }
 .auth-layout--signup .auth-branding { min-height: 620px; }
@@ -148,6 +153,7 @@ body.auth-page {
     .auth-brand-footer { display: none; }
     .auth-card, .auth-layout--signup .auth-card { padding: 23px 20px; border-radius: 15px; }
     .auth-card-head { margin-bottom: 20px; }
+    .auth-signup-heading-row { grid-template-columns: 1fr; gap: 12px; }
     .auth-card h2 { font-size: 23px; }
     .auth-form { gap: 14px; }
     .auth-form-grid { grid-template-columns: 1fr; gap: 14px; }
@@ -236,6 +242,7 @@ body.auth-page {
     .auth-layout--signup .auth-card { padding: 14px clamp(18px, 2vw, 24px); }
     .auth-layout--signup .auth-brand-inline { min-height: 44px; margin-bottom: 7px; }
     .auth-layout--signup .auth-card-head { margin-bottom: 10px; }
+    .auth-layout--signup .auth-signup-heading-row .auth-card-head { margin-bottom: 0; }
     .auth-layout--signup .auth-card-head p { margin-top: 4px; }
     .auth-layout--signup .auth-form { gap: 8px; }
     .auth-layout--signup .auth-form-grid { gap: 6px 10px; }
