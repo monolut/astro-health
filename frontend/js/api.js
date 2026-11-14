@@ -190,6 +190,46 @@ class ApiService {
         return this.request(`/doctor/alerts${query}`);
     }
 
+    analyticsPath(resource, astronautId) {
+        const isDoctor = window.authService?.getSession()?.role === "DOCTOR";
+        return isDoctor
+            ? `/doctors/me/astronauts/${encodeURIComponent(astronautId)}/${resource}`
+            : `/astronauts/me/${resource}`;
+    }
+
+    async getHealthTrends(astronautId, {from, to, metricType, pageSize = 100} = {}) {
+        const params = new URLSearchParams({range: "custom", from, to, page: "0", size: String(Math.min(100, pageSize))});
+        if (metricType) params.set("metricType", metricType);
+        const path = this.analyticsPath("health-trends", astronautId);
+        const first = await this.request(`${path}?${params}`);
+        const history = [...(first?.history || [])];
+        for (let page = 1; page < (Number(first?.totalPages) || 1); page += 1) {
+            params.set("page", String(page));
+            const next = await this.request(`${path}?${params}`);
+            history.push(...(next?.history || []));
+        }
+        return {...first, history};
+    }
+
+    getHealthPatterns(astronautId) {
+        return this.request(this.analyticsPath("health-patterns", astronautId));
+    }
+
+    async getHealthTimeline(astronautId, {from, to, pageSize = 100} = {}) {
+        const path = this.analyticsPath("health-timeline", astronautId);
+        const params = new URLSearchParams({page: "0", size: String(Math.min(100, pageSize))});
+        if (from) params.set("from", from);
+        if (to) params.set("to", to);
+        const first = await this.request(`${path}?${params}`);
+        const items = [...(first?.items || [])];
+        for (let page = 1; page < (Number(first?.totalPages) || 1); page += 1) {
+            params.set("page", String(page));
+            const next = await this.request(`${path}?${params}`);
+            items.push(...(next?.items || []));
+        }
+        return {...first, items};
+    }
+
     acknowledgeDoctorAlert(alertId) {
         return this.request(`/doctor/alerts/${encodeURIComponent(alertId)}/acknowledge`, {method: "PATCH"});
     }
