@@ -2,236 +2,26 @@
 <html lang="ro">
 <head>
     <meta charset="UTF-8">
-    <title>ASTRA Health - Interactive 3D Digital Twin</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07111f">
+    <title>ASTRA Health — Digital Twin</title>
     <link rel="stylesheet" href="css/style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <!-- ImportMap pentru Three.js (Modern ES Module approach) -->
+    <link rel="stylesheet" href="css/digital-twin.css">
     <script type="importmap">
-        {
-            "imports": {
-                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-            }
-        }
+        {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
     </script>
-
-    <style>
-        /* Asigură pagină statică absolută, fără scroll */
-        html, body {
-            height: 100vh;
-            margin: 0;
-            overflow: hidden !important;
-        }
-
-        /* Layout fix pe 2 coloane, fără depășiri */
-        .twin-layout {
-            display: flex;
-            gap: 20px;
-            height: calc(100vh - 100px);
-            overflow: hidden !important;
-            width: 100%;
-            box-sizing: border-box;
-        }
-
-        .panel-right {
-            flex: 0 0 450px;
-            display: flex;
-            flex-direction: column;
-            overflow-y: auto;
-            height: 100%;
-            box-sizing: border-box;
-        }
-
-        .panel-center {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            height: 100%;
-            position: relative;
-            background: radial-gradient(ellipse at center, rgba(0, 20, 40, 0.8) 0%, var(--bg-primary) 80%);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            overflow: hidden;
-            box-sizing: border-box;
-        }
-
-        @media (max-width: 1200px) {
-            .twin-layout {
-                flex-direction: column;
-                height: auto;
-                overflow: visible;
-            }
-
-            .panel-right {
-                flex: none;
-                width: 100%;
-                height: auto;
-            }
-
-            .panel-center {
-                height: 600px;
-            }
-        }
-
-        /* 3D Container & Overlays */
-        #twin-3d-container {
-            width: 100%;
-            height: 100%;
-            position: absolute;
-            top: 0;
-            left: 0;
-            cursor: crosshair;
-        }
-
-        .loading-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: var(--bg-primary);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 20;
-            color: var(--accent-cyan);
-            font-family: var(--font-tech, monospace);
-            transition: opacity 0.5s;
-        }
-
-        .placeholder-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(10, 15, 29, 0.9);
-            display: none;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 15;
-            color: var(--text-muted);
-            text-align: center;
-            padding: 20px;
-        }
-
-        /* Linia de scanare holografică animată */
-        .scan-line {
-            position: absolute;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
-            box-shadow: 0 0 10px var(--accent-cyan), 0 0 20px var(--accent-cyan);
-            z-index: 5;
-            pointer-events: none;
-            animation: scanAnimation 4s ease-in-out infinite alternate;
-        }
-
-        @keyframes scanAnimation {
-            0% {
-                top: 5%;
-                opacity: 0.3;
-            }
-            50% {
-                opacity: 0.9;
-            }
-            100% {
-                top: 95%;
-                opacity: 0.3;
-            }
-        }
-
-        /* Controale de cameră mutate sus în loc de butoanele vechi */
-        .top-cam-controls {
-            position: absolute;
-            top: 15px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 8px;
-            background: rgba(10, 15, 29, 0.85);
-            padding: 6px 12px;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            z-index: 10;
-            backdrop-filter: blur(4px);
-        }
-
-        .btn-view {
-            background: transparent;
-            color: var(--text-muted);
-            border: 1px solid transparent;
-            padding: 6px 12px;
-            border-radius: 4px;
-            font-size: 0.8rem;
-            cursor: pointer;
-            transition: 0.2s;
-            font-family: var(--font-tech, monospace);
-        }
-
-        .btn-view.active, .btn-view:hover {
-            background: rgba(0, 240, 255, 0.1);
-            color: var(--accent-cyan);
-            border-color: var(--accent-cyan);
-        }
-
-        /* Tabs */
-        .twin-tabs {
-            display: flex;
-            gap: 5px;
-            border-bottom: 1px solid var(--border-color);
-            margin-bottom: 15px;
-        }
-
-        .twin-tab {
-            padding: 8px 10px;
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            cursor: pointer;
-            border-bottom: 2px solid transparent;
-            font-family: var(--font-tech, monospace);
-        }
-
-        .twin-tab.active {
-            color: var(--accent-cyan);
-            border-bottom-color: var(--accent-cyan);
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        .data-card {
-            background: rgba(0, 0, 0, 0.2);
-            border: 1px solid var(--border-color);
-            padding: 12px;
-            border-radius: 6px;
-            margin-bottom: 10px;
-        }
-    </style>
 </head>
-<body>
+<body class="digital-twin-page">
 <aside>
     <ul class="nav-links">
         <li><a href="index.html">📊 Dashboard</a></li>
         <li class="active"><a href="twin.html">🧬 Digital Twin</a></li>
         <li><a href="telemetry.html">📈 Telemetry</a></li>
         <li><a href="ai.html">👤 AI Companion</a></li>
-        <li><a href="insights.html">🛡️ Insights & Risks</a></li>
+        <li><a href="insights.html">🛡️ Insights &amp; Risks</a></li>
         <li><a href="assessment.html">📝 Self-Assessment</a></li>
-
-        <li><a href="exercise.html">💪 Exercise & Countermeasures</a></li>
-
+        <li><a href="exercise.html">💪 Exercise &amp; Countermeasures</a></li>
         <li><a href="procedures.html">🩺 Guided Procedures</a></li>
-
         <li><a href="records.html">📋 Medical Records</a></li>
         <li><a href="offline.html">🛰️ Mission Autonomy</a></li>
         <li><a href="emergency.html">🚨 Emergency Center</a></li>
@@ -239,107 +29,56 @@
         <li><a href="medical-center.html">🩺 Medical Operations</a></li>
     </ul>
 </aside>
-
-<main style="display: flex; flex-direction: column; height: 100vh; overflow: hidden;">
-    <header style="flex-shrink: 0;">
-        <div class="mission-info">Misiune: <span>ARTEMIS-IV</span> | Interactive 3D Medical Twin</div>
-        <div class="astronaut-selector"><select id="astronautSelect"></select></div>
-    </header>
-
-    <div class="dashboard-container"
-         style="padding: 15px 20px; flex-grow: 1; overflow: hidden; box-sizing: border-box;">
-        <div class="twin-layout">
-
-            <!-- CENTER PANEL: 3D HOLOGRAPHIC SCANNER (Cu controale sus și scan line) -->
-            <div class="panel-center">
-                <!-- Linia de scanare holografică -->
-                <div class="scan-line"></div>
-
-                <!-- Controale Cameră mutate sus -->
-                <div class="top-cam-controls">
-                    <button class="btn-view" id="cam-front">Front</button>
-                    <button class="btn-view" id="cam-side">Side</button>
-                    <button class="btn-view" id="cam-back">Back</button>
-                    <div style="width:1px; background:var(--border-color); margin: 0 3px;"></div>
-                    <button class="btn-view" id="cam-reset">Reset View</button>
-                </div>
-
-                <!-- Elemente Vizuale Sci-Fi HUD -->
-                <div class="holo-platform"></div>
-                <div class="hud-tag hud-tag-left">
-                    SYS: OSTEOSKELETAL<br>
-                    DENSITY: MONITORING<br>
-                    GRAVITY: 0.16G (LUNAR)
-                </div>
-                <div class="hud-tag hud-tag-right">
-                    STATUS: ACTIVE SCAN<br>
-                    MESH: GLB_SKELETON_01<br>
-                    STREAM: SECURE
-                </div>
-
-                <div id="loadingOverlay" class="loading-overlay">
-                    <div>⟳ INIȚIALIZARE SCANER 3D...</div>
-                    <div style="font-size: 0.7rem; margin-top:10px; color:var(--text-muted);">Încărcare model GLB:
-                        assets/models/astronaut-skeleton.glb
-                    </div>
-                </div>
-
-                <div id="placeholderOverlay" class="placeholder-overlay">
-                    <div style="font-size: 2rem; margin-bottom: 10px;">⚠️</div>
-                    <h3>Model Indisponibil</h3>
-                    <p style="font-size: 0.85rem;">Acest modul anatomic este în curs de dezvoltare.</p>
-                </div>
-
-                <!-- Three.js Container -->
-                <div id="twin-3d-container"></div>
-            </div>
-
-            <!-- RIGHT PANEL (Optimizat static, fără scroll pe pagină) -->
-            <div class="panel-box panel-right">
-                <div style="display: flex; gap: 15px; align-items: center; margin-bottom: 15px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color); flex-shrink: 0;">
-                    <div id="dt-sys-icon" style="font-size: 2rem; line-height: 1;">🦴</div>
-                    <div>
-                        <h2 id="dt-sys-title" style="margin-bottom: 3px; font-size: 1.05rem; color: var(--text-main);">
-                            Osteo-Skeletal System</h2>
-                        <div id="dt-sys-status" style="font-size: 0.75rem; color: var(--text-muted);">Select a bone /
-                            region.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="twin-tabs" style="flex-shrink: 0;">
-                    <div class="twin-tab active" data-tab="overview">Overview</div>
-                    <div class="twin-tab" data-tab="trends">Trends</div>
-                    <div class="twin-tab" data-tab="risks">Risks</div>
-                    <div class="twin-tab" data-tab="recs">Recommendations</div>
-                </div>
-
-                <div style="flex-grow: 1; overflow-y: auto;">
-                    <div class="tab-content active" id="tab-overview">
-                        <div id="dt-content-overview"></div>
-                    </div>
-                    <div class="tab-content" id="tab-trends">
-                        <div style="position: relative; height: 180px; width: 100%;">
-                            <canvas id="twinTrendChart"></canvas>
-                        </div>
-                        <div id="dt-content-trend-dir"
-                             style="margin-top: 10px; font-size: 0.8rem; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 4px;">
-                            -
-                        </div>
-                    </div>
-                    <div class="tab-content" id="tab-risks">
-                        <div id="dt-content-risks"></div>
-                    </div>
-                    <div class="tab-content" id="tab-recs">
-                        <div id="dt-content-recs"></div>
-                        <div id="dt-module-links" style="margin-top: 15px;"></div>
-                    </div>
-                </div>
-            </div>
+<main class="twin-main">
+    <div class="twin-page-header">
+        <div>
+            <div class="twin-eyebrow">ASTRA HEALTH · CREW BIOMETRICS</div>
+            <h1>Digital Twin</h1>
+            <p>Interactive 3D models · Medical data from your ASTRA record</p>
+        </div>
+        <div class="twin-header-status">
+            <span class="twin-live-indicator"><i></i><span id="twinModelStatus">Loading 3D model</span></span>
+            <span class="twin-data-origin" id="twinDataStatus">Connecting to health records</span>
         </div>
     </div>
+    <section class="twin-dashboard">
+        <div class="twin-layout">
+            <section class="twin-viewer" aria-label="Interactive 3D digital twin models">
+                <div class="twin-viewer-heading">
+                    <div><span class="twin-eyebrow" id="twinViewerEyebrow">SUIT TELEMETRY · 3D VIEW</span><h2 id="twinSelectedLabel">Full body overview</h2></div>
+                    <span class="twin-mode-chip" id="twinSelectionMode">MODEL REGIONS</span>
+                </div>
+                <div class="twin-viewport" id="twin-3d-container">
+                    <div class="twin-loading" id="loadingOverlay"><span class="twin-loader"></span><strong>Preparing astronaut model</strong><small>Loading textured GLB asset…</small></div>
+                    <div class="twin-model-error" id="placeholderOverlay" hidden><strong>3D model unavailable</strong><p id="twinModelError">Could not load the astronaut model.</p><button type="button" id="retryModel">Retry loading</button></div>
+                    <div class="twin-hud twin-hud-left"><span>ASTRA / CREW MODEL</span><strong>INTERACTIVE REGION MAP</strong></div>
+                    <div class="twin-hud twin-hud-right"><span>MODEL SOURCE</span><strong id="twinModelSourceLabel">ASTRONAUT SUIT · GLB</strong></div>
+                    <div class="twin-controls" aria-label="Camera controls">
+                        <button type="button" data-camera="front" aria-label="Front view">Front</button>
+                        <button type="button" data-camera="side" aria-label="Side view">Side</button>
+                        <button type="button" data-camera="back" aria-label="Back view">Back</button>
+                        <button type="button" data-camera="reset" aria-label="Reset camera">↺ Reset</button>
+                    </div>
+                    <div class="twin-model-switch" role="group" aria-label="Choose 3D model">
+                        <button type="button" class="active" data-model="suit" aria-label="Return to astronaut suit" aria-pressed="true">↩ Astronaut</button>
+                        <button type="button" data-model="anatomy" aria-label="Open 3D skeleton model" aria-pressed="false">3D Skeleton</button>
+                    </div>
+                    <div class="twin-view-modes" role="group" aria-label="Model view modes">
+                        <button type="button" class="active" data-mode="full">Full body</button>
+                    </div>
+                    <div class="twin-viewer-footer"><span id="twinInteractionHint">Drag to rotate · Scroll to zoom · Select a body region</span><span>Medical values remain in the side panel</span></div>
+                </div>
+            </section>
+            <aside class="twin-info-panel panel-box" aria-live="polite">
+                <div class="twin-panel-top"><div><span class="twin-eyebrow">ASTRONAUT HEALTH RECORD</span><h2 id="dt-sys-title">Body systems</h2><p id="dt-sys-status">Select a body region to review relevant measurements.</p></div><span class="twin-data-badge" id="twinSourceBadge">LOADING</span></div>
+                <div class="twin-selection-banner" id="twinRegionNotice">Selections map to approximate suit regions; this GLB contains no separate organ or bone geometry.</div>
+                <div class="twin-region-list" id="twinRegionList" aria-label="Selectable body regions"></div>
+                <div class="twin-metric-area" id="twinMetricPanel"></div>
+                <div class="twin-panel-footer" id="twinLastUpdated">Waiting for measurements…</div>
+            </aside>
+        </div>
+    </section>
 </main>
-
 <script src="js/demo-data.js"></script>
 <script src="js/api.js"></script>
 <script src="js/storage.js"></script>

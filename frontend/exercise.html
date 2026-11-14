@@ -42,12 +42,14 @@
             border: 1px solid var(--border-color);
         }
 
+        .exercise-field[hidden] { display: none; }
+
         .form-group label {
             font-size: .85rem;
             font-weight: 600;
         }
 
-        .form-group input, .form-group select {
+        .form-group input, .form-group select, .form-group textarea {
             background: var(--bg-primary);
             border: 1px solid var(--border-color);
             color: var(--text-main);
@@ -171,93 +173,58 @@
         <div class="astronaut-selector"><select id="astronautSelect" aria-label="Selectează astronautul"></select></div>
     </header>
     <div class="dashboard-container exercise-page">
-        <div class="disclaimer-banner" id="exerciseDataNotice">⚠️ Jurnalul de antrenamente și simularea BMD sunt date locale demonstrative și nu reprezintă evaluări clinice.
-        </div>
-        <section class="panel-box"
-                 style="border-left:4px solid var(--accent-cyan);background:linear-gradient(135deg,var(--bg-secondary),rgba(0,240,255,.03))">
-            <div class="panel-title" style="color:var(--accent-cyan)">Microgravity Impact & Gravity Fields (Hazard
-                NASA)
-            </div>
-            <p class="subtle">În microgravitație, reducerea încărcării mecanice poate contribui la pierderea masei
-                musculare și a densității minerale osoase. Exercițiile de rezistență și cardio sunt contramăsuri
-                monitorizate în cadrul programelor de sănătate spațială. Datele afișate aici sunt demonstrative.</p>
+        <div class="disclaimer-banner" id="exerciseDataNotice" role="status" aria-live="polite">Se încarcă jurnalul exercițiilor…</div>
+        <section class="panel-box" style="border-left:4px solid var(--accent-cyan);background:linear-gradient(135deg,var(--bg-secondary),rgba(0,240,255,.03))">
+            <div class="panel-title" style="color:var(--accent-cyan)">Exerciții ca măsură de contracarare în microgravitație</div>
+            <p class="subtle">NASA folosește treadmill T2/COLBERT, cicloergometrul CEVIS și Advanced Resistive Exercise Device (ARED). Aceste sesiuni susțin monitorizarea capacității aerobe și a forței. Jurnalul înregistrează valorile furnizate de astronaut și nu înlocuiește planul individual aprobat de echipa medicală.</p>
+            <p class="subtle">NASA descrie 2,5 ore de exercițiu planificat zilnic; acesta nu este obiectiv individual sau recomandare medicală. <a href="https://www.nasa.gov/missions/station/faq-the-real-story-about-astronaut-health-care-in-space/" target="_blank" rel="noopener">Sursa NASA</a> · detalii și alte surse în documentația proiectului.</p>
         </section>
         <section class="panel-box">
-            <div class="panel-title">Daily Exercise Overview (Obiectiv zilnic)</div>
+            <div class="panel-title">Activitate înregistrată</div>
             <div class="overview-grid" id="dailyOverviewGrid" aria-live="polite"></div>
         </section>
         <section class="panel-box">
-            <div class="panel-title">Înregistrare antrenament nou (Cardio / Resistance)</div>
+            <div class="panel-title">Înregistrează o sesiune</div>
             <form id="workoutLogForm" style="display:flex;flex-direction:column;gap:15px">
                 <div class="form-grid">
-                    <div class="form-group"><label for="logType">Tip antrenament</label><select id="logType">
-                        <option value="Resistance">Resistance Training (ARED)</option>
-                        <option value="Cardio">Cardio Training (T2 / Cycle)</option>
+                    <div class="form-group"><label for="logType">Aparat / tip</label><select id="logType" required>
+                        <option value="TREADMILL">Treadmill · T2 / COLBERT</option>
+                        <option value="CYCLE_ERGOMETER">Cycle Ergometer · CEVIS</option>
+                        <option value="RESISTANCE_DEVICE">Resistance · ARED</option>
+                        <option value="OTHER">Alt tip de exercițiu</option>
                     </select></div>
-                    <div class="form-group"><label for="logName">Nume exercițiu / rutină</label><input id="logName"
-                                                                                                       type="text"
-                                                                                                       maxlength="100"
-                                                                                                       placeholder="ex: Squats / Intervale T2"
-                                                                                                       required></div>
-                    <div class="form-group"><label for="logDuration">Durată (minute)</label><input id="logDuration"
-                                                                                                   type="number" min="5"
-                                                                                                   max="180" step="1"
-                                                                                                   placeholder="45"
-                                                                                                   required></div>
-                    <div class="form-group"><label for="logIntensity">Intensitate</label><select id="logIntensity">
-                        <option value="Low">Low (Scăzută)</option>
-                        <option value="Moderate" selected>Moderate (Medie)</option>
-                        <option value="High">High (Ridicată)</option>
-                        <option value="Max">Max (Maximă)</option>
-                    </select></div>
-                    <div class="form-group"><label for="logRecovery">Recuperare după sesiune · % (opțional)</label><input id="logRecovery" type="number" min="0" max="100" step="1" placeholder="ex: 82"></div>
-                    <div class="form-group"><label for="logDetails">Seturi / repetări sau puls mediu</label><input
-                            id="logDetails" type="text" maxlength="160"
-                            placeholder="ex: 4 seturi x 10 repetări / 145 bpm"></div>
+                    <div class="form-group"><label for="logName">Activitate / rutină</label><input id="logName" type="text" maxlength="100" placeholder="ex.: intervale, genuflexiuni" required></div>
+                    <div class="form-group"><label for="logStartedAt">Data și ora de început</label><input id="logStartedAt" type="datetime-local" required></div>
+                    <div class="form-group"><label for="logDuration">Durată (minute)</label><input id="logDuration" type="number" min="1" max="1440" step="1" required></div>
+                    <div class="form-group"><label for="logIntensity">Efort perceput (opțional)</label><select id="logIntensity"><option value="">Nespecificat</option><option value="LOW">Scăzut</option><option value="MODERATE">Moderat</option><option value="HIGH">Ridicat</option></select></div>
+                    <div class="form-group"><label for="logAverageHeartRate">Puls mediu (bpm)</label><input id="logAverageHeartRate" type="number" min="1" max="250"></div>
+                    <div class="form-group"><label for="logMaximumHeartRate">Puls maxim (bpm)</label><input id="logMaximumHeartRate" type="number" min="1" max="250"></div>
+                    <div class="form-group exercise-field" data-for="TREADMILL"><label for="logDistance">Distanță (km)</label><input id="logDistance" type="number" min="0" max="99999" step="0.001"></div>
+                    <div class="form-group exercise-field" data-for="TREADMILL"><label for="logSpeed">Viteză (km/h)</label><input id="logSpeed" type="number" min="0" max="9999" step="0.01"></div>
+                    <div class="form-group exercise-field" data-for="CYCLE_ERGOMETER"><label for="logWorkload">Putere / workload (W)</label><input id="logWorkload" type="number" min="0" max="5000"></div>
+                    <div class="form-group exercise-field" data-for="RESISTANCE_DEVICE"><label for="logResistance">Încărcare raportată (kg)</label><input id="logResistance" type="number" min="0" max="99999" step="0.01"></div>
+                    <div class="form-group exercise-field" data-for="RESISTANCE_DEVICE"><label for="logSets">Seturi</label><input id="logSets" type="number" min="1" max="1000"></div>
+                    <div class="form-group exercise-field" data-for="RESISTANCE_DEVICE"><label for="logReps">Repetări / set</label><input id="logReps" type="number" min="1" max="1000"></div>
+                    <div class="form-group" style="grid-column:1/-1"><label for="logNotes">Note (opțional)</label><textarea id="logNotes" maxlength="1000" rows="3"></textarea></div>
                 </div>
-                <button type="submit" class="btn-action">ADAUGĂ ANTRENAMENTUL</button>
+                <p class="subtle">Valorile sunt opționale dacă nu au fost măsurate. Limitele formularului sunt verificări de introducere a datelor, nu praguri de siguranță medicală.</p>
+                <div id="exerciseFormMessage" class="subtle" role="status" aria-live="polite"></div>
+                <button type="submit" class="btn-action">SALVEAZĂ SESIUNEA</button>
             </form>
         </section>
-        <div class="exercise-columns">
-            <section class="panel-box">
-                <div class="panel-title">Muscle Health Monitoring</div>
-                <p class="subtle">Indicator demonstrativ al tonusului muscular, separat de măsurători clinice reale.</p>
-                <div class="metric-card">
-                    <div class="metric-title">Forță relativă membre inferioare</div>
-                    <div class="metric-val">94.5% din baseline terestru</div>
-                </div>
-                <div class="chart-wrapper" style="height:190px">
-                    <canvas id="muscleChart" aria-label="Grafic demonstrativ al tonusului muscular"></canvas>
-                </div>
-            </section>
-            <section class="panel-box">
-                <div class="panel-title">Bone Health Monitoring (BMD)</div>
-                <p class="subtle">Înregistrările de mai jos sunt simulate; evaluarea BMD necesită măsurători și
-                    interpretare medicală.</p>
-                <div class="metric-card">
-                    <div class="metric-title">Status măsurători osoase</div>
-                    <div id="boneDensityVal" class="metric-val" style="font-size:1rem;color:var(--accent-yellow)">Nicio
-                        măsurătoare BMD disponibilă
-                    </div>
-                </div>
-                <button type="button" class="btn-action" id="simulateBoneScanBtn">Simulează scanare BMD</button>
-            </section>
-        </div>
         <section class="panel-box">
-            <div class="panel-title">Istoric antrenamente & progres (ultimele 7 zile)</div>
-            <div class="chart-wrapper">
-                <canvas id="trainingHistoryChart"
-                        aria-label="Durata antrenamentelor pe categorii în ultimele șapte zile"></canvas>
+            <div class="panel-title">Durata sesiunilor · ultimele 7 zile</div>
+            <div class="chart-wrapper"><canvas id="trainingHistoryChart" aria-label="Durata sesiunilor înregistrate pe zi"></canvas></div>
+            <div id="exerciseChartEmpty" class="subtle" hidden>Graficul va apărea după înregistrarea sesiunilor.</div>
+        </section>
+        <section class="panel-box">
+            <div class="panel-title">Istoric sesiuni</div>
+            <div class="form-grid" style="margin-bottom:14px">
+                <div class="form-group"><label for="historyFrom">De la</label><input id="historyFrom" type="date"></div>
+                <div class="form-group"><label for="historyTo">Până la</label><input id="historyTo" type="date"></div>
+                <div class="form-group" style="justify-content:end"><button type="button" id="filterExerciseHistory" class="btn-action">APLICĂ FILTRUL</button></div>
             </div>
-        </section>
-        <section class="panel-box">
-            <div class="panel-title">Recomandări orientative de antrenament (HRP)</div>
-            <div id="exerciseRecommendationsList" style="display:flex;flex-direction:column;gap:10px"
-                 aria-live="polite"></div>
-        </section>
-        <section class="panel-box">
-            <div class="panel-title">Jurnal antrenamente salvate local</div>
-            <div id="workoutHistoryList" style="display:flex;flex-direction:column;gap:10px"></div>
+            <div id="workoutHistoryList" style="display:flex;flex-direction:column;gap:10px" aria-live="polite"></div>
         </section>
     </div>
 </main>

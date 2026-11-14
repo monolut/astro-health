@@ -307,6 +307,29 @@ class ApiService {
         return this.request(`/doctor/alerts/${encodeURIComponent(alertId)}/resolve`, {method: "PATCH"});
     }
 
+    getExerciseSessions({from, to} = {}) {
+        const params = new URLSearchParams();
+        if (from) params.set("from", from);
+        if (to) params.set("to", to);
+        const query = params.size ? `?${params.toString()}` : "";
+        return this.request(`/astronauts/me/exercise-sessions${query}`);
+    }
+
+    getExerciseStatistics() {
+        return this.request("/astronauts/me/exercise-sessions/statistics");
+    }
+
+    getExerciseSession(id) {
+        return this.request(`/astronauts/me/exercise-sessions/${encodeURIComponent(id)}`);
+    }
+
+    createExerciseSession(session) {
+        return this.request("/astronauts/me/exercise-sessions", {
+            method: "POST",
+            body: JSON.stringify(session)
+        });
+    }
+
     generateAIInsight(metricId) {
         return this.request(`/astronauts/me/metrics/${encodeURIComponent(metricId)}/ai-insight`, {method: "POST"});
     }
