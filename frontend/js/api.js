@@ -99,6 +99,26 @@ class ApiService {
         return this.request("/doctor/crew/astronauts");
     }
 
+    getDoctorMonitoring() {
+        return this.request("/doctors/me/monitoring");
+    }
+
+    getDoctorMetricPage(astronautId, {metricType, page = 0, size = 100, from, to} = {}) {
+        const params = new URLSearchParams({page: String(page), size: String(Math.min(100, size))});
+        if (metricType) params.set("metricType", metricType);
+        if (from) params.set("from", from);
+        if (to) params.set("to", to);
+        return this.request(`/doctor/astronauts/${encodeURIComponent(astronautId)}/metrics?${params}`);
+    }
+
+    getDoctorTimelinePage(astronautId, {from, to, page = 0, size = 50, eventType} = {}) {
+        const params = new URLSearchParams({page: String(page), size: String(Math.min(100, size))});
+        if (from) params.set("from", from);
+        if (to) params.set("to", to);
+        if (eventType) params.set("eventType", eventType);
+        return this.request(`/doctors/me/astronauts/${encodeURIComponent(astronautId)}/health-timeline?${params}`);
+    }
+
     getAstronauts() {
         return this.request("/astronauts");
     }

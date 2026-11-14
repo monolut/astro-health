@@ -51,6 +51,7 @@ class SmartAlertsManager {
         if (evaluate) evaluate.hidden = true;
         document.getElementById("filterSeverity")?.addEventListener("change", () => this.renderBackendAlerts());
         document.getElementById("filterSource")?.addEventListener("change", () => this.renderBackendAlerts());
+        document.getElementById("filterAstronaut")?.addEventListener("change", () => this.renderBackendAlerts());
         if (user?.role !== "DOCTOR") {
             status.textContent = "Lista alertelor astronautului nu este expusă de API-ul actual. Lipsa alertelor nu confirmă o stare nominală.";
             document.getElementById("overviewGrid").textContent = "Alerte disponibile exclusiv în interfața medicului prin endpoint-ul curent.";
@@ -60,8 +61,14 @@ class SmartAlertsManager {
         }
         status.textContent = "Se încarcă alertele echipajului din backend…";
         try {
-            this.backendAlerts = await window.apiService.getDoctorAlerts();
+            const [alertsResult, crewResult] = await Promise.allSettled([window.apiService.getDoctorAlerts(), window.apiService.getCrewAstronauts()]);
+            if (alertsResult.status === "rejected") throw alertsResult.reason;
+            this.backendAlerts = alertsResult.value;
             status.textContent = "Alertele și severitatea sunt furnizate de logica deterministă backend.";
+            const astronautFilter = document.getElementById("filterAstronaut");
+            if (astronautFilter && crewResult.status === "fulfilled") {
+                astronautFilter.innerHTML = '<option value="ALL">Tot echipajul</option>' + crewResult.value.map(person => `<option value="${escapeHtml(person.id)}">${escapeHtml(person.fullName)} · ${escapeHtml(person.id)}</option>`).join("");
+            }
             const source = document.getElementById("filterSource");
             if (source) {
                 const types = [...new Set(this.backendAlerts.map(alert => alert.metricType).filter(Boolean))];
@@ -77,7 +84,8 @@ class SmartAlertsManager {
         const alerts = this.backendAlerts || [];
         const severity = document.getElementById("filterSeverity")?.value || "ALL";
         const metricType = document.getElementById("filterSource")?.value || "ALL";
-        const filtered = alerts.filter(alert => (severity === "ALL" || alert.severity === severity) && (metricType === "ALL" || alert.metricType === metricType));
+        const astronautId = document.getElementById("filterAstronaut")?.value || "ALL";
+        const filtered = alerts.filter(alert => (severity === "ALL" || alert.severity === severity) && (metricType === "ALL" || alert.metricType === metricType) && (astronautId === "ALL" || String(alert.astronautId) === String(astronautId)));
         const active = filtered.filter(alert => alert.status !== "RESOLVED");
         const resolved = filtered.filter(alert => alert.status === "RESOLVED");
         const critical = active.filter(alert => ["CRITICAL", "HIGH"].includes(alert.severity)).length;

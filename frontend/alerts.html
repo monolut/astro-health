@@ -313,7 +313,7 @@
         <li><a href="ai.html">👤 AI Companion</a></li>
         <li><a href="insights.html">🛡️ Insights & Risks</a></li>
         <li><a href="assessment.html">📝 Self-Assessment</a></li>
-        <li><a href="sleep.html">🌙 Sleep & Recovery</a></li>
+
         <li><a href="exercise.html">💪 Exercise & Countermeasures</a></li>
 
         <li><a href="procedures.html">🩺 Guided Procedures</a></li>
@@ -361,7 +361,7 @@
                 </select>
 
                 <label style="font-size: 0.85rem; color: var(--text-muted); margin-left: 15px;">Filtrează după
-                    Modul:</label>
+                    indicator:</label>
                 <select id="filterSource">
                     <option value="ALL">Toate Modulele</option>
                     <option value="Sleep">Sleep & Recovery</option>
@@ -370,6 +370,9 @@
                     <option value="Environment">Environment</option>
                     <option value="Telemetry">Telemetry</option>
                 </select>
+
+                <label for="filterAstronaut" style="font-size: 0.85rem; color: var(--text-muted); margin-left: 8px;">Astronaut:</label>
+                <select id="filterAstronaut"><option value="ALL">Tot echipajul</option></select>
 
                 <button class="btn-action" id="runEvaluationBtn"
                         style="margin-left: auto; background: var(--accent-green); color: var(--bg-primary);">Rulează

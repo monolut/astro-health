@@ -29,6 +29,20 @@ class CrewMessages {
         }
         if (this.role === "DOCTOR") await this.loadCrewChoices();
         await this.loadConversations();
+        if (this.role === "DOCTOR") {
+            const astronautId = new URLSearchParams(window.location.search).get("astronautId");
+            if (astronautId) {
+                const conversation = this.conversations.find(item => String(item.astronautId) === String(astronautId));
+                if (conversation) await this.selectConversation(conversation);
+                else {
+                    const select = document.getElementById("chatAstronautSelect");
+                    if (select && [...select.options].some(option => String(option.value) === String(astronautId))) {
+                        select.value = astronautId;
+                        await this.openSelectedConversation();
+                    }
+                }
+            }
+        }
     }
 
     async loadCrewChoices() {
@@ -124,10 +138,15 @@ class CrewMessages {
         if (!container) return;
         const oldHeight = container.scrollHeight;
         const oldTop = container.scrollTop;
+        const peer = this.role === "DOCTOR"
+            ? (this.currentConversation?.astronautName || `Astronaut ${this.currentConversation?.astronautId || ""}`)
+            : `Doctor ${this.currentConversation?.doctorId || ""}`;
         const nodes = messages.map(message => {
             const bubble = document.createElement("article");
             bubble.className = `message-bubble${message.senderRole === this.role ? " own" : ""}`;
-            bubble.innerHTML = `<div>${escapeHtml(message.content)}</div><div class="message-meta"><span>${escapeHtml(message.senderRole === this.role ? "Eu" : message.senderRole)}</span><time>${escapeHtml(new Date(message.createdAt).toLocaleString("ro-RO"))}</time><span>${message.readAt ? "Citit" : "Trimis"}</span></div>`;
+            const sender = message.senderRole === this.role ? `Eu · ${this.role}` : `${peer} · ${message.senderRole}`;
+            const recipient = message.senderRole === this.role ? peer : "Eu";
+            bubble.innerHTML = `<div>${escapeHtml(message.content)}</div><div class="message-meta"><span>De la: ${escapeHtml(sender)}<br>Către: ${escapeHtml(recipient)}</span><time>${escapeHtml(new Date(message.createdAt).toLocaleString("ro-RO"))}</time><span>${message.readAt ? "Citit" : "Trimis"}</span></div>`;
             return bubble;
         });
         if (prepend) {

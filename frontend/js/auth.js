@@ -6,6 +6,7 @@ class AuthService {
         this.demoUsersKey = "astra_demo_users";
         this.redirectingForExpiry = false;
         this.initDemoUsers();
+        window.addEventListener("astra:modechange", () => this.checkAuthGuard());
         this.checkAuthGuard();
     }
 
@@ -16,10 +17,24 @@ class AuthService {
 
     checkAuthGuard() {
         const user = this.getCurrentUser();
-        if (!user && !this.isPublicPage()) this.redirectToLogin();
-        else if (user && ["login.html", "signup.html"].includes(window.location.pathname.split("/").pop())) {
-            window.location.replace("index.html");
-        }
+        const page = window.location.pathname.split("/").pop() || "index.html";
+        if (!user && !this.isPublicPage()) { this.redirectToLogin(); return; }
+        if (!user) return;
+
+        const doctor = ["DOCTOR", "MEDICAL_OFFICER", "ADMINISTRATOR"].includes(user.role);
+        const doctorPages = new Set(["medical-center.html", "crew-monitoring.html", "medical-profiles.html", "medical-activity.html"]);
+        const doctorShellPages = new Set(["medical-center.html", "crew-monitoring.html", "medical-profiles.html", "medical-activity.html", "alerts.html", "messages.html", "settings.html"]);
+        if (doctorPages.has(page) && !doctor) { window.location.replace("index.html"); return; }
+        if (doctor && !doctorShellPages.has(page) && !this.isPublicPage()) { window.location.replace("medical-center.html"); return; }
+        if (["login.html", "signup.html"].includes(page)) window.location.replace(doctor ? "medical-center.html" : "index.html");
+    }
+
+    isDoctor(user = this.getCurrentUser()) {
+        return ["DOCTOR", "MEDICAL_OFFICER", "ADMINISTRATOR"].includes(user?.role);
+    }
+
+    landingPage(user = this.getCurrentUser()) {
+        return this.isDoctor(user) ? "medical-center.html" : "index.html";
     }
 
     initDemoUsers() {
