@@ -99,10 +99,10 @@ class GlobalHeader {
         const pageTitle = activeLink?.textContent?.trim() || document.title.split(/[—·|]/)[0].trim() || 'Mission workspace';
 
         return `
-            <header class="astra-global-header">
+            <header class="astra-global-header ${isDoctor ? 'is-medical-header' : 'is-astronaut-header'}">
                 <div class="header-leading">
                     <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Open navigation menu" aria-controls="app-sidebar" aria-expanded="false"><span aria-hidden="true">☰</span></button>
-                    <div class="header-page-context"><span class="header-kicker">ARTEMIS-IV · MISSION HEALTH</span><strong>${pageTitle}</strong></div>
+                    <div class="header-page-context"><span class="header-kicker">${isDoctor ? 'ARTEMIS-IV · CLINICAL CONSOLE' : 'ARTEMIS-IV · MISSION HEALTH'}</span><strong>${pageTitle}</strong></div>
                 </div>
                 <div class="header-controls">
                     ${isDoctor ? '' : '<a class="header-astro-link" href="ai.html"><span aria-hidden="true">✦</span> ASTRO AI</a>'}
@@ -119,25 +119,31 @@ class GlobalHeader {
         if (this.isMedicalUser(currentUser)) roleDisplay = 'MEDIC';
         else if (roleDisplay === 'MISSION_COMMANDER') roleDisplay = 'Commander';
         else if (roleDisplay === 'ADMINISTRATOR') roleDisplay = 'Administrator';
+        const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[character]));
+        const displayName = escapeHTML(currentUser.fullName || currentUser.email || 'AstroHealth user');
+        const displayEmail = escapeHTML(currentUser.email || roleDisplay);
+        const safeRole = escapeHTML(roleDisplay);
+        const avatar = escapeHTML(currentUser.avatar || (this.isMedicalUser(currentUser) ? '⚕' : '◉'));
         const demoControls = window.apiService?.isApiMode ? '' : `
-                <button class="dropdown-item" id="openSwitchModalBtn" style="color: var(--accent-cyan); width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 8px 12px;">🔄 Switch Account</button>
-                <div class="dropdown-divider" style="height: 1px; background: var(--border-color); margin: 4px 0;"></div>`;
+                <button class="dropdown-item" id="openSwitchModalBtn" type="button"><span aria-hidden="true">⇄</span> Switch account</button>
+                <div class="dropdown-divider" role="separator"></div>`;
 
         return `
-            <div class="user-profile-pill" id="profilePillToggle">
-                <div class="user-meta">
-                    <span class="u-name">${currentUser.fullName || currentUser.email}</span>
-                    <span class="u-role">${roleDisplay}</span>
+            <div class="profile-control">
+                <button class="user-profile-pill" id="profilePillToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileDropdownMenu" aria-label="Profile and account settings for ${displayName}">
+                    <span class="user-avatar-icon" aria-hidden="true">${avatar}</span>
+                    <span class="user-meta">
+                        <span class="u-name">${displayName}</span>
+                        <span class="u-role">${safeRole}</span>
+                    </span>
+                    <span class="dropdown-arrow" aria-hidden="true">⌄</span>
+                </button>
+                <div class="profile-dropdown-menu" id="profileDropdownMenu" role="group" aria-label="Account settings">
+                    <div class="profile-menu-heading"><strong>${displayName}</strong><span>${displayEmail}</span><small>${safeRole}</small></div>
+                    ${demoControls}
+                    <a class="dropdown-item" href="settings.html"><span aria-hidden="true">⚙</span> Settings</a>
+                    <button class="dropdown-item logout-item" id="headerLogoutBtn" type="button"><span aria-hidden="true">↪</span> Log out</button>
                 </div>
-                <div class="user-avatar-icon">
-                    ${currentUser.avatar || '👨‍🚀'}
-                </div>
-                <span class="dropdown-arrow">▼</span>
-            </div>
-            <div class="profile-dropdown-menu" id="profileDropdownMenu">
-                ${demoControls}
-                <a href="settings.html" class="dropdown-item" style="display: block; padding: 8px 12px; color: var(--text-main); text-decoration: none;">⚙️ Settings</a>
-                <button class="dropdown-item logout-item" id="headerLogoutBtn" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 8px 12px; color: #ef4444;">🚪 Log out</button>
             </div>
         `;
     }
@@ -369,10 +375,22 @@ class GlobalHeader {
             if (!menu) return;
 
             if (pill && (pill === e.target || pill.contains(e.target))) {
-                menu.classList.toggle('show');
+                const open = !menu.classList.contains('show');
+                menu.classList.toggle('show', open);
+                pill.setAttribute('aria-expanded', String(open));
             } else if (!menu.contains(e.target)) {
                 menu.classList.remove('show');
+                pill?.setAttribute('aria-expanded', 'false');
             }
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape') return;
+            const menu = document.getElementById('profileDropdownMenu');
+            if (!menu?.classList.contains('show')) return;
+            menu.classList.remove('show');
+            const pill = document.getElementById('profilePillToggle');
+            pill?.setAttribute('aria-expanded', 'false');
+            pill?.focus();
         });
 
         // Deschidere / Închidere Modal Switch folosind .closest() pentru a prinde și click-urile pe text/iconițe
