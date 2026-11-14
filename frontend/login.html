@@ -1,182 +1,78 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ro">
 <head>
     <meta charset="UTF-8">
-    <title>ASTRA Health - Login Portal</title>
-    <style>
-        :root {
-            --bg-primary: #0a0f1d;
-            --bg-secondary: #111a2e;
-            --bg-card: #16223f;
-            --border-color: #233554;
-            --text-main: #e2e8f0;
-            --text-muted: #8892b0;
-            --accent-cyan: #00f0ff;
-            --accent-green: #10b981;
-            --accent-red: #ef4444;
-            --font-tech: 'Courier New', Courier, monospace;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background-color: var(--bg-primary);
-            color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-
-        .login-card {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 30px;
-            width: 100%;
-            max-width: 420px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .logo-title {
-            font-family: var(--font-tech);
-            color: var(--accent-cyan);
-            font-size: 1.3rem;
-            text-align: center;
-            letter-spacing: 1px;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .form-group label {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-
-        .form-group input {
-            background: var(--bg-primary);
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            padding: 10px;
-            border-radius: 6px;
-            font-size: 0.95rem;
-            outline: none;
-        }
-
-        .btn-submit {
-            background: var(--accent-cyan);
-            color: var(--bg-primary);
-            border: none;
-            padding: 12px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 1rem;
-            transition: opacity 0.2s;
-        }
-
-        .btn-submit:hover {
-            opacity: 0.85;
-        }
-
-        .links-row {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.85rem;
-        }
-
-        .links-row a {
-            color: var(--accent-cyan);
-            text-decoration: none;
-        }
-
-        .error-msg {
-            background: rgba(239, 68, 68, 0.15);
-            color: var(--accent-red);
-            border: 1px solid var(--accent-red);
-            padding: 10px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            display: none;
-        }
-
-        .demo-creds {
-            background: var(--bg-card);
-            padding: 10px;
-            border-radius: 6px;
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            border: 1px dashed var(--border-color);
-        }
-    </style>
-    <link rel="stylesheet" href="css/responsive.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080f1d">
+    <title>Autentificare · AstroHealth</title>
+    <link rel="stylesheet" href="css/auth.css">
 </head>
-<body>
-<div class="login-card">
-    <div class="logo-title">⚡ ASTRA HEALTH ACCESS</div>
-    <div id="errorAlert" class="error-msg"></div>
-    <form id="loginForm" style="display: flex; flex-direction: column; gap: 15px;">
-        <div class="form-group">
-            <label for="email">Email Adresă</label>
-            <input type="email" id="email" required placeholder="ex: mihailertea@gmail.com">
+<body class="auth-page">
+<div class="auth-space" aria-hidden="true"><div class="auth-stars"></div></div>
+<main class="auth-layout auth-layout--login">
+    <section class="auth-branding" aria-labelledby="authBrandTitle">
+        <div class="auth-brand-lockup">
+            <span class="auth-brand-mark" aria-hidden="true">✦</span>
+            <span><span class="auth-brand-name">ASTROHEALTH</span><span class="auth-brand-caption">Inteligență medicală pentru misiune</span></span>
         </div>
-        <div class="form-group">
-            <label for="password">Parolă</label>
-            <input type="password" id="password" required placeholder="••••••••">
+        <p class="auth-eyebrow">Artemis-IV · inteligență medicală de bord</p>
+        <h1 id="authBrandTitle">YOUR HEALTH.<br><em>OUR MISSION.</em></h1>
+        <p class="auth-brand-intro">Sistemul tău personal de inteligență medicală pentru viața dincolo de Pământ. Conectează-te la spațiul de lucru al misiunii.</p>
+        <div class="auth-robot-stage" data-astro-character aria-label="ASTRO, robotul medical al misiunii"></div>
+        <p class="auth-brand-footer">Sisteme de misiune · sănătatea echipajului · acces securizat</p>
+    </section>
+
+    <section class="auth-card" aria-labelledby="loginTitle">
+        <div class="auth-card-head">
+            <span class="auth-card-kicker">Acces securizat la misiune</span>
+            <h2 id="loginTitle">Bine ai revenit</h2>
+            <p>Autentifică-te pentru a continua către spațiul tău AstroHealth.</p>
         </div>
-        <button type="submit" class="btn-submit">AUTENTIFICARE</button>
-        <div class="links-row">
-            <a href="forgot-password.html">Ai uitat parola?</a>
-            <a href="signup.html">Creează cont nou</a>
-        </div>
-    </form>
-    <div class="demo-creds">
-        <strong>Conturi demo locale</strong> (disponibile doar în Demo Mode; parola: <code>ASTRA-Demo-2026!</code>):<br>
-        - Astronaut: mihailertea@gmail.com<br>
-        - Medic: elena.vancea@astra.med<br>
-        - Comandant: john.miller@astra.cmd
-    </div>
-    <label style="font-size:.8rem;color:var(--text-muted);display:flex;gap:8px;align-items:center"><input
-            id="apiModeToggle" type="checkbox"> Conectare la backend Spring Boot (debifat = demo local)</label>
-</div>
+        <div id="errorAlert" class="auth-alert" aria-live="polite"></div>
+        <form id="loginForm" class="auth-form">
+            <div class="form-group">
+                <label for="email">Adresă de email</label>
+                <input type="email" id="email" name="email" required autocomplete="username" inputmode="email" placeholder="nume@misiune.space">
+            </div>
+            <div class="form-group">
+                <label for="password">Parolă</label>
+                <div class="auth-password-field">
+                    <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Introdu parola">
+                    <button class="auth-password-toggle" type="button" data-password-toggle="password" aria-label="Arată parola" aria-pressed="false">Arată</button>
+                </div>
+            </div>
+            <div class="auth-links"><span>Folosește contul atribuit misiunii</span><a href="forgot-password.html">Ai uitat parola?</a></div>
+            <button class="auth-submit" type="submit">Autentificare securizată <span aria-hidden="true">↗</span></button>
+            <div class="auth-divider">Ești nou în misiune?</div>
+            <p class="auth-links auth-links-center">Creează un cont <a href="signup.html">Înregistrează-te în AstroHealth</a></p>
+        </form>
+
+        <details class="auth-demo">
+            <summary>Conturi demo locale</summary>
+            <div class="auth-demo-content">Disponibile doar în modul demo local. Parolă: <code>ASTRA-Demo-2026!</code><br>• Astronaut: mihailertea@gmail.com<br>• Medic: elena.vancea@astra.med<br>• Comandant: john.miller@astra.cmd</div>
+        </details>
+        <label class="auth-mode" for="apiModeToggle"><input id="apiModeToggle" type="checkbox"><span><strong>Conectare la backend-ul activ</strong><br>Dacă opțiunea este dezactivată, autentificarea folosește conturile demo locale de mai sus.</span></label>
+        <p class="auth-footnote">✦ &nbsp; ASTROHEALTH · ARTEMIS-IV</p>
+    </section>
+</main>
 <script src="js/api.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/astro-character.js"></script>
+<script src="js/auth-ui.js"></script>
 <script>
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const email = document.getElementById("email").value;
-        const password = document.getElementById("password").value;
-        const errBox = document.getElementById("errorAlert");
-        const submitButton = e.currentTarget.querySelector("button[type='submit']");
-        if (submitButton) {
-            submitButton.disabled = true;
-            submitButton.textContent = "Se autentifică…";
-        }
-
+    document.getElementById("loginForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const errorBox = document.getElementById("errorAlert");
+        errorBox.classList.remove("is-visible");
+        window.authUI.setBusy(form, true, "Se autentifică…");
         try {
-            await window.authService.login(email, password);
+            await window.authService.login(document.getElementById("email").value, document.getElementById("password").value);
             window.location.href = window.authService.landingPage();
-        } catch (err) {
-            errBox.textContent = err.message;
-            errBox.style.display = "block";
+        } catch (error) {
+            window.authUI.showError(errorBox, error, "login");
         } finally {
-            if (submitButton) {
-                submitButton.disabled = false;
-                submitButton.textContent = "AUTENTIFICARE";
-            }
+            window.authUI.setBusy(form, false);
         }
     });
 </script>

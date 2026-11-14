@@ -1,196 +1,115 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ro">
 <head>
     <meta charset="UTF-8">
-    <title>ASTRA Health - Sign Up Portal</title>
-    <style>
-        :root {
-            --bg-primary: #0a0f1d;
-            --bg-secondary: #111a2e;
-            --bg-card: #16223f;
-            --border-color: #233554;
-            --text-main: #e2e8f0;
-            --text-muted: #8892b0;
-            --accent-cyan: #00f0ff;
-            --accent-green: #10b981;
-            --accent-red: #ef4444;
-            --font-tech: 'Courier New', Courier, monospace;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background-color: var(--bg-primary);
-            color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-
-        .signup-card {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 30px;
-            width: 100%;
-            max-width: 480px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .logo-title {
-            font-family: var(--font-tech);
-            color: var(--accent-cyan);
-            font-size: 1.2rem;
-            text-align: center;
-            letter-spacing: 1px;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .form-group label {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-
-        .form-group input, .form-group select {
-            background: var(--bg-primary);
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            padding: 9px;
-            border-radius: 6px;
-            font-size: 0.9rem;
-            outline: none;
-        }
-
-        .btn-submit {
-            background: var(--accent-green);
-            color: var(--bg-primary);
-            border: none;
-            padding: 12px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 0.95rem;
-            margin-top: 5px;
-            transition: opacity 0.2s;
-        }
-
-        .btn-submit:hover {
-            opacity: 0.85;
-        }
-
-        .links-row {
-            text-align: center;
-            font-size: 0.85rem;
-            margin-top: 5px;
-        }
-
-        .links-row a {
-            color: var(--accent-cyan);
-            text-decoration: none;
-        }
-
-        .error-msg {
-            background: rgba(239, 68, 68, 0.15);
-            color: var(--accent-red);
-            border: 1px solid var(--accent-red);
-            padding: 8px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            display: none;
-        }
-    </style>
-    <link rel="stylesheet" href="css/responsive.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080f1d">
+    <title>Creare cont · AstroHealth</title>
+    <link rel="stylesheet" href="css/auth.css">
 </head>
-<body>
-<div class="signup-card">
-    <div class="logo-title">⚡ ASTRA HEALTH - CREARE CONT</div>
-    <div id="errorAlert" class="error-msg"></div>
-    <form id="signupForm" style="display: flex; flex-direction: column; gap: 12px;">
-        <div class="form-group">
-            <label for="accountRole">Tip cont</label>
-            <select id="accountRole" required>
-                <option value="ASTRONAUT">Astronaut</option>
-                <option value="DOCTOR">Medic</option>
-            </select>
+<body class="auth-page">
+<div class="auth-space" aria-hidden="true"><div class="auth-stars"></div></div>
+<main class="auth-layout auth-layout--signup">
+    <section class="auth-branding" aria-labelledby="authBrandTitle">
+        <div class="auth-brand-lockup">
+            <span class="auth-brand-mark" aria-hidden="true">✦</span>
+            <span><span class="auth-brand-name">ASTROHEALTH</span><span class="auth-brand-caption">Inteligență medicală pentru misiune</span></span>
         </div>
-        <div class="form-group" id="fullNameGroup">
-            <label for="fullName">Nume Complet</label>
-            <input type="text" id="fullName" required placeholder="ex: John Doe">
+        <p class="auth-eyebrow">Înrolare echipaj · Artemis-IV</p>
+        <h1 id="authBrandTitle">ALĂTURĂ-TE<br><em>MISIUNII.</em></h1>
+        <p class="auth-brand-intro" id="roleDescription">Creează-ți profilul de astronaut pentru a accesa înregistrările medicale, evaluările și îndrumările misiunii.</p>
+        <div class="auth-robot-stage" data-astro-character aria-label="ASTRO, robotul medical al misiunii"></div>
+        <p class="auth-brand-footer">Identitatea echipajului · acces autorizat · sisteme de misiune</p>
+    </section>
+
+    <section class="auth-card auth-card--wide" aria-labelledby="signupTitle">
+        <a class="auth-brand-inline" href="login.html"><span class="auth-brand-mark" aria-hidden="true">✦</span> ASTROHEALTH <span aria-hidden="true">/</span> Înregistrare securizată</a>
+        <div class="auth-card-head">
+            <span class="auth-card-kicker">Cont nou pentru echipaj</span>
+            <h2 id="signupTitle">Creează-ți contul</h2>
+            <p>Folosește adresa de email și codul de acces al echipajului atribuite ție.</p>
         </div>
-        <div class="form-group">
-            <label for="email">Email Adresă</label>
-            <input type="email" id="email" required placeholder="ex: astronaut@astra.space">
-        </div>
-        <div class="form-group">
-            <label for="password">Parolă</label>
-            <input type="password" id="password" required minlength="12" autocomplete="new-password"
-                   placeholder="Minimum 12 caractere">
-        </div>
-        <div class="form-group">
-            <label for="crewId">Crew ID / Cod Astronaut</label>
-            <input type="text" id="crewId" required placeholder="ex: ART-AX4-09">
-        </div>
-        <div class="form-group" id="astronautDetailsGroup">
-            <label for="missionName">Numele misiunii (opțional)</label>
-            <input type="text" id="missionName" maxlength="150" placeholder="ARTEMIS-IV">
-            <label for="nationality">Naționalitate (opțional)</label>
-            <input type="text" id="nationality" maxlength="100" placeholder="">
-        </div>
-        <p style="font-size:.8rem;color:var(--text-muted)">Înregistrarea este trimisă backend-ului. Accesul medicului este limitat de backend la echipajul autorizat.</p>
-        <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem;">
-            <input type="checkbox" id="terms" required>
-            <label for="terms" style="color: var(--text-muted); cursor: pointer;">Accept termenii și protocoalele de
-                misiune</label>
-        </div>
-        <button type="submit" class="btn-submit">ÎNREGISTRARE CONT</button>
-        <div class="links-row">
-            Ai deja cont? <a href="login.html">Autentifică-te aici</a>
-        </div>
-    </form>
-    <label style="font-size:.8rem;color:var(--text-muted);display:flex;gap:8px;align-items:center"><input
-            id="apiModeToggle" type="checkbox"> Conectare la backend Spring Boot (debifat = demo local)</label>
-</div>
+        <div id="errorAlert" class="auth-alert" aria-live="polite"></div>
+        <form id="signupForm" class="auth-form">
+            <div class="auth-form-grid">
+                <div class="form-group">
+                    <label for="accountRole">Tipul contului</label>
+                    <select id="accountRole" class="auth-role-select" required>
+                        <option value="ASTRONAUT">Astronaut</option>
+                        <option value="DOCTOR">Medic</option>
+                    </select>
+                </div>
+                <div class="form-group" id="fullNameGroup">
+                    <label for="fullName">Nume complet</label>
+                    <input type="text" id="fullName" autocomplete="name" maxlength="150" placeholder="ex. Alex Rivera">
+                </div>
+                <div class="form-group">
+                    <label for="email">Adresă de email</label>
+                    <input type="email" id="email" required autocomplete="email" inputmode="email" maxlength="255" placeholder="nume@misiune.space">
+                </div>
+                <div class="form-group">
+                    <label for="password">Parolă</label>
+                    <div class="auth-password-field">
+                        <input type="password" id="password" required minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="passwordHint" placeholder="Minimum 12 caractere">
+                        <button class="auth-password-toggle" type="button" data-password-toggle="password" aria-label="Arată parola" aria-pressed="false">Arată</button>
+                    </div>
+                    <span class="auth-helper" id="passwordHint">Folosește între 12 și 72 de caractere.</span>
+                </div>
+                <div class="form-group">
+                    <label for="crewId" id="crewIdLabel">ID echipaj / cod de acces astronaut</label>
+                    <input type="text" id="crewId" required maxlength="100" autocomplete="off" placeholder="ex. ART-AX4-09">
+                </div>
+                <div class="form-group" id="missionNameGroup">
+                    <label for="missionName">Numele misiunii <span class="auth-helper-inline">Opțional</span></label>
+                    <input type="text" id="missionName" maxlength="150" autocomplete="organization-title" placeholder="ARTEMIS-IV">
+                </div>
+                <div class="form-group" id="nationalityGroup">
+                    <label for="nationality">Naționalitate <span class="auth-helper-inline">Opțional</span></label>
+                    <input type="text" id="nationality" maxlength="100" autocomplete="country-name" placeholder="">
+                </div>
+            </div>
+            <p class="auth-helper" id="registrationModeHint">Conturile de astronaut pot fi create în modul demo local. Înregistrarea medicilor necesită backend-ul activ și un cod de echipaj autorizat.</p>
+            <label class="auth-check" for="terms"><input type="checkbox" id="terms" required><span>Confirm că am autorizarea misiunii pentru a folosi acest cont.</span></label>
+            <button class="auth-submit" type="submit">Creează contul <span aria-hidden="true">↗</span></button>
+            <p class="auth-links auth-links-center">Ai deja un cont? <a href="login.html">Autentifică-te</a></p>
+        </form>
+        <label class="auth-mode" for="apiModeToggle"><input id="apiModeToggle" type="checkbox"><span><strong>Conectare la backend-ul activ</strong><br>Necesară pentru înregistrarea medicilor și conturile de echipaj autorizate.</span></label>
+    </section>
+</main>
 <script src="js/api.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/astro-character.js"></script>
+<script src="js/auth-ui.js"></script>
 <script>
     const roleSelect = document.getElementById("accountRole");
     const fullName = document.getElementById("fullName");
-    const astronautDetails = document.getElementById("astronautDetailsGroup");
+    const astronautDetails = document.getElementById("missionNameGroup");
+    const nationalityGroup = document.getElementById("nationalityGroup");
     function syncRoleFields() {
         const astronaut = roleSelect.value === "ASTRONAUT";
         document.getElementById("fullNameGroup").hidden = !astronaut;
-        fullName.required = astronaut;
         astronautDetails.hidden = !astronaut;
+        nationalityGroup.hidden = !astronaut;
+        fullName.required = astronaut;
+        document.getElementById("crewIdLabel").textContent = astronaut ? "ID echipaj / cod de acces astronaut" : "Cod de acces al echipajului medical";
+        document.getElementById("registrationModeHint").textContent = astronaut
+            ? "Conturile de astronaut pot fi create în modul demo local. Pentru utilizarea backend-ului, activează conectarea la backend."
+            : "Înregistrarea medicilor necesită backend-ul activ și un cod de echipaj autorizat.";
+        document.getElementById("roleDescription").textContent = astronaut
+            ? "Creează-ți profilul de astronaut pentru a accesa înregistrările medicale, evaluările și îndrumările misiunii."
+            : "Înregistrează-te ca medic folosind codul autorizat al echipajului, furnizat de administratorul misiunii.";
     }
     roleSelect.addEventListener("change", syncRoleFields);
     syncRoleFields();
 
-    document.getElementById("signupForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const errBox = document.getElementById("errorAlert");
-        const submitButton = e.currentTarget.querySelector("button[type='submit']");
-        if (submitButton) {
-            submitButton.disabled = true;
-            submitButton.textContent = "Se înregistrează…";
-        }
-
+    document.getElementById("signupForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const errorBox = document.getElementById("errorAlert");
+        errorBox.classList.remove("is-visible");
+        window.authUI.setBusy(form, true, "Se creează contul…");
         const userData = {
-            fullName: document.getElementById("fullName").value,
+            fullName: fullName.value,
             email: document.getElementById("email").value,
             password: document.getElementById("password").value,
             crewId: document.getElementById("crewId").value,
@@ -198,18 +117,13 @@
             missionName: document.getElementById("missionName").value,
             role: roleSelect.value
         };
-
         try {
-            await window.authService.signup(userData);
-            window.location.href = "index.html";
-        } catch (err) {
-            errBox.textContent = err.message;
-            errBox.style.display = "block";
+            const user = await window.authService.signup(userData);
+            window.location.href = window.authService.landingPage(user);
+        } catch (error) {
+            window.authUI.showError(errorBox, error, "signup");
         } finally {
-            if (submitButton) {
-                submitButton.disabled = false;
-                submitButton.textContent = "ÎNREGISTRARE CONT";
-            }
+            window.authUI.setBusy(form, false);
         }
     });
 </script>
