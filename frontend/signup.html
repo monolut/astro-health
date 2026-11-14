@@ -68,12 +68,11 @@
                     <input type="text" id="nationality" maxlength="100" autocomplete="country-name" placeholder="">
                 </div>
             </div>
-            <p class="auth-helper" id="registrationModeHint">Conturile de astronaut pot fi create în modul demo local. Înregistrarea medicilor necesită backend-ul activ și un cod de echipaj autorizat.</p>
             <label class="auth-check" for="terms"><input type="checkbox" id="terms" required><span>Confirm că am autorizarea misiunii pentru a folosi acest cont.</span></label>
             <button class="auth-submit" type="submit">Creează contul <span aria-hidden="true">↗</span></button>
             <p class="auth-links auth-links-center">Ai deja un cont? <a href="login.html">Autentifică-te</a></p>
         </form>
-        <label class="auth-mode" for="apiModeToggle"><input id="apiModeToggle" type="checkbox"><span><strong>Conectare la backend-ul activ</strong><br>Necesară pentru înregistrarea medicilor și conturile de echipaj autorizate.</span></label>
+        <label class="auth-mode" for="apiModeToggle"><input id="apiModeToggle" type="checkbox"><span><strong>Conectare la backend-ul activ</strong><br><span id="registrationModeHint">Conturile de astronaut pot fi create în modul demo local. Pentru utilizarea backend-ului, activează conectarea la backend.</span></span></label>
     </section>
 </main>
 <script src="js/api.js"></script>
