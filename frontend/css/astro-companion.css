@@ -1,0 +1,171 @@
+.astro-companion {
+    --astro-cyan: #53e5f4;
+    --astro-ink: #0d192a;
+    --astro-panel: #101c31;
+    --astro-border: #28415f;
+    position: fixed;
+    z-index: 99990;
+    top: 0;
+    left: 0;
+    width: 124px;
+    height: 150px;
+    transform: translate3d(0,0,0);
+    transition: transform 900ms cubic-bezier(.2,.75,.25,1);
+    pointer-events: none;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.astro-companion *, .astro-companion *::before, .astro-companion *::after { box-sizing: border-box; }
+.astro-trigger {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 116px;
+    height: 142px;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 24px;
+    padding: 0;
+    cursor: grab;
+    pointer-events: auto;
+    touch-action: none;
+    filter: drop-shadow(0 8px 18px rgba(0,0,0,.32));
+    transition: transform .25s ease, opacity .2s ease;
+}
+.astro-trigger:hover { transform: scale(1.035); }
+.astro-trigger:focus-visible { outline: 2px solid var(--astro-cyan); outline-offset: 3px; }
+.astro-robot { width: 100%; height: 100%; overflow: visible; animation: astro-float 4.6s ease-in-out infinite; transform-origin: 50% 70%; }
+.astro-trigger__pulse { position: absolute; inset: 28px 20px 20px; border: 1px solid rgba(83,229,244,.24); border-radius: 42%; opacity: 0; pointer-events: none; }
+.astro-eye { fill: #59e8f7; transform-box: fill-box; transform-origin: center; animation: astro-blink 6.5s ease-in-out infinite; }
+.astro-eye:nth-child(2) { animation-delay: .08s; }
+.astro-mouth { transform-box: fill-box; transform-origin: center; }
+.astro-wave-arm { transform-box: fill-box; transform-origin: 8% 20%; }
+.astro-bubble {
+    position: absolute;
+    z-index: 4;
+    right: 0;
+    bottom: calc(100% - 5px);
+    width: min(310px, calc(100vw - 32px));
+    max-height: min(230px, 35vh);
+    overflow: auto;
+    padding: 13px 35px 13px 15px;
+    color: #e6f2fb;
+    background: rgba(16,28,49,.97);
+    border: 1px solid var(--astro-border);
+    border-radius: 16px 16px 5px 16px;
+    box-shadow: 0 10px 32px rgba(0,0,0,.32);
+    line-height: 1.45;
+    font-size: .91rem;
+    animation: astro-bubble-in .24s ease-out both;
+    pointer-events: auto;
+}
+.astro-bubble[hidden] { display: none; }
+.astro-bubble[data-priority="important"] { border-color: #e9a936; }
+.astro-bubble[data-priority="critical"] { border-color: #f07869; box-shadow: 0 0 0 2px rgba(240,120,105,.18), 0 10px 32px rgba(0,0,0,.32); }
+.astro-bubble__close { position: absolute; top: 5px; right: 8px; width: 24px; height: 24px; border: 0; background: transparent; color: #aebbd0; font-size: 19px; cursor: pointer; }
+.astro-bubble__text { display: block; overflow-wrap: anywhere; }
+.astro-companion[data-side="left"] .astro-bubble { right: auto; left: 0; border-radius: 16px 16px 16px 5px; }
+.astro-companion[data-vertical="top"] .astro-bubble { top: calc(100% - 4px); bottom: auto; }
+.astro-panel {
+    position: fixed;
+    z-index: 5;
+    right: auto;
+    bottom: auto;
+    left: 12px;
+    top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    width: min(360px, calc(100vw - 24px));
+    max-height: min(570px, calc(100vh - 32px));
+    padding: 17px;
+    overflow: auto;
+    color: #e3edf8;
+    background: linear-gradient(145deg, #14243d, #0e192b 75%);
+    border: 1px solid #2b4566;
+    border-radius: 18px;
+    box-shadow: 0 18px 54px rgba(0,0,0,.5), 0 0 22px rgba(0,220,240,.08);
+    pointer-events: auto;
+    animation: astro-panel-in .22s ease-out both;
+}
+.astro-panel[hidden] { display: none; }
+.astro-panel__header { display: flex; align-items: center; gap: 7px; }
+.astro-panel__header > div { flex: 1; min-width: 0; }
+.astro-panel__header h2 { margin: 3px 0 0; font-size: 1.1rem; }
+.astro-eyebrow { color: var(--astro-cyan); letter-spacing: .12em; font: 600 .62rem/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.astro-panel__header button { flex: 0 0 30px; width: 30px; height: 30px; border: 1px solid #314865; border-radius: 8px; color: #c6d2e2; background: #172942; cursor: pointer; font-size: 18px; }
+.astro-panel__welcome { margin: 0; font-size: .9rem; line-height: 1.45; }
+.astro-panel__notice { margin: 0; padding: 8px 10px; border-left: 2px solid var(--astro-cyan); background: rgba(69,215,232,.06); color: #b3c5d8; font-size: .74rem; line-height: 1.4; }
+.astro-panel__quick { display: flex; gap: 7px; flex-wrap: wrap; }
+.astro-panel__quick button, .astro-panel__footer a, .astro-panel__preferences button { padding: 7px 10px; color: #bfeef2; text-decoration: none; background: #142a43; border: 1px solid #31506d; border-radius: 999px; font-size: .75rem; cursor: pointer; }
+.astro-panel__notifications { display: flex; flex-direction: column; gap: 6px; max-height: 110px; overflow: auto; padding-top: 3px; font-size: .76rem; color: #a8b8cc; }
+.astro-panel__notifications > strong { color: #e0e9f3; font-size: .78rem; }
+.astro-panel__notifications [data-astro-notifications] { display: flex; flex-direction: column; gap: 5px; }
+.astro-notification { border: 0; border-radius: 7px; text-align: left; padding: 6px 8px; color: #dce9f4; background: rgba(34,57,82,.65); cursor: pointer; }
+.astro-chat-line { margin: 0; padding: 8px 10px; border-radius: 10px; font-size: .8rem; line-height: 1.4; overflow-wrap: anywhere; }
+.astro-chat-line strong { display: block; margin-bottom: 3px; color: var(--astro-cyan); font-size: .68rem; letter-spacing: .04em; }
+.astro-chat-line.you { align-self: flex-end; max-width: 92%; background: #123247; }
+.astro-chat-line.astro { align-self: flex-start; max-width: 96%; background: #18243a; }
+.astro-panel__conversation { display: flex; flex-direction: column; gap: 6px; max-height: 150px; overflow-y: auto; }
+.astro-panel__form { display: flex; align-items: flex-end; gap: 7px; }
+.astro-panel__form textarea { flex: 1; min-width: 0; resize: vertical; min-height: 44px; max-height: 110px; padding: 9px 10px; border-radius: 10px; border: 1px solid #2c4561; outline: none; background: #0b1525; color: #e4edf7; font: inherit; font-size: .82rem; }
+.astro-panel__form textarea:focus { border-color: var(--astro-cyan); }
+.astro-panel__form button { width: 40px; height: 40px; border: 0; border-radius: 12px; color: #0a1827; background: #54e3ee; font-size: 1.3rem; cursor: pointer; }
+.astro-panel__footer { display: flex; align-items: center; justify-content: space-between; gap: 7px; padding-top: 3px; border-top: 1px solid #263c57; }
+.astro-panel__footer a { padding: 0; background: none; border: 0; border-radius: 0; font-size: .76rem; }
+.astro-panel__footer details { position: relative; font-size: .73rem; }
+.astro-panel__footer summary { cursor: pointer; color: #aebcd0; }
+.astro-panel__preferences { position: absolute; z-index: 10; right: 0; bottom: calc(100% + 9px); display: flex; flex-direction: column; gap: 9px; width: 225px; padding: 12px; border: 1px solid #314863; border-radius: 12px; background: #0e192a; box-shadow: 0 12px 32px rgba(0,0,0,.4); }
+.astro-panel__preferences label { display: flex; align-items: center; gap: 7px; }
+.astro-panel__preferences input { accent-color: #4bd8e9; }
+.astro-panel__preferences small { color: #8797ad; line-height: 1.4; }
+.astro-visually-hidden { position: absolute; width: 1px; height: 1px; clip: rect(0,0,0,0); overflow: hidden; white-space: nowrap; }
+.astro-companion.is-dragging { transition: none; }
+.astro-companion.is-dragging .astro-trigger { cursor: grabbing; }
+.astro-companion.is-disabled .astro-trigger { filter: grayscale(.35) drop-shadow(0 6px 14px rgba(0,0,0,.3)); }
+.astro-companion[data-state="idle"] .astro-robot { animation: astro-float 4.6s ease-in-out infinite; }
+.astro-companion[data-state="idle"] .astro-robot__face { animation: astro-look 12s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.astro-companion[data-state="greeting"] .astro-wave-arm { animation: astro-wave .65s ease-in-out 3; }
+.astro-companion[data-state="thinking"] .astro-robot__antenna { animation: astro-think .75s ease-in-out infinite alternate; }
+.astro-companion[data-state="thinking"] .astro-trigger__pulse { animation: astro-processing 1.8s ease-out infinite; opacity: 1; }
+.astro-companion[data-state="thinking"] .astro-eye { animation: astro-think-eyes 1.2s ease-in-out infinite alternate; }
+.astro-companion[data-state="listening"] .astro-eye { fill: #a5fbff; transform: scale(1.15); }
+.astro-companion[data-state="talking"] .astro-mouth { animation: astro-talk .22s ease-in-out infinite alternate; }
+.astro-companion[data-state="happy"] .astro-robot { animation: astro-happy .5s ease-in-out 2; }
+.astro-companion[data-state="happy"] .astro-mouth { stroke-width: 3.4; }
+.astro-companion[data-state="concerned"] .astro-eye { fill: #ffd484; }
+.astro-companion[data-state="concerned"] .astro-mouth { transform: scaleY(-.65); }
+.astro-companion[data-state="alert"] .astro-eye { fill: #ffd08b; }
+.astro-companion[data-state="alert"] .astro-mouth { d: path("M52 59h16"); stroke: #ffd08b; }
+.astro-companion[data-state="alert"] .astro-trigger__pulse { opacity: 1; border-color: rgba(255,181,100,.65); animation: astro-alert-pulse 2.2s ease-in-out infinite; }
+.astro-companion[data-state="sleeping"] .astro-eye { transform: scaleY(.16); animation: none; }
+.astro-companion[data-state="sleeping"] .astro-robot { animation: astro-float 7s ease-in-out infinite; opacity: .91; }
+.astro-companion.is-minimized { width: 68px; height: 78px; }
+.astro-companion.is-minimized .astro-trigger { width: 64px; height: 76px; }
+.astro-companion.is-minimized .astro-robot { width: 64px; height: 76px; }
+.astro-companion.astro-alert-active .astro-trigger { filter: drop-shadow(0 0 10px rgba(255,166,103,.45)); }
+@keyframes astro-float { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5px) rotate(.5deg); } }
+@keyframes astro-blink { 0%,46%,50%,100% { transform: scaleY(1); } 48% { transform: scaleY(.12); } }
+@keyframes astro-look { 0%,35%,100% { transform: translateX(0); } 40%,44% { transform: translateX(1px); } 48%,52% { transform: translateX(-1px); } }
+@keyframes astro-wave { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-48deg); } }
+@keyframes astro-think { to { transform: translateY(-4px) rotate(12deg); } }
+@keyframes astro-think-eyes { to { transform: translateY(-2px) scale(.8); } }
+@keyframes astro-processing { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(1.25); opacity: 0; } }
+@keyframes astro-talk { from { transform: scaleY(.65); } to { transform: scaleY(1.28); } }
+@keyframes astro-happy { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px) rotate(2deg); } }
+@keyframes astro-alert-pulse { 50% { transform: scale(1.08); opacity: .45; } }
+@keyframes astro-bubble-in { from { opacity: 0; transform: translateY(5px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes astro-panel-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 700px) {
+    .astro-companion { width: 94px; height: 116px; }
+    .astro-trigger { width: 88px; height: 108px; }
+    .astro-bubble { width: min(270px, calc(100vw - 24px)); font-size: .85rem; }
+    .astro-panel { width: min(360px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 14px; }
+    .astro-panel__conversation { max-height: 115px; }
+    .astro-companion.is-minimized { width: 58px; height: 68px; }
+    .astro-companion.is-minimized .astro-trigger, .astro-companion.is-minimized .astro-robot { width: 56px; height: 66px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .astro-companion, .astro-companion *, .astro-companion *::before, .astro-companion *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}

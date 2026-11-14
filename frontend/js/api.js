@@ -203,7 +203,10 @@ class ApiService {
     }
 
     createCheckIn(checkIn) {
-        return this.request("/astronauts/me/check-ins", {method: "POST", body: JSON.stringify(checkIn)});
+        return this.request("/astronauts/me/check-ins", {method: "POST", body: JSON.stringify(checkIn)}).then(saved => {
+            window.dispatchEvent(new CustomEvent("astro:app-event", {detail: {type: "check-in-saved", id: saved?.id}}));
+            return saved;
+        });
     }
 
     getQuickUpdates() {
@@ -220,6 +223,9 @@ class ApiService {
                 measuredAt: metric.measuredAt || new Date().toISOString(),
                 externalReference: metric.externalReference || null
             })
+        }).then(saved => {
+            window.dispatchEvent(new CustomEvent("astro:app-event", {detail: {type: "measurement-saved", id: saved?.id}}));
+            return saved;
         });
     }
 
@@ -327,6 +333,9 @@ class ApiService {
         return this.request("/astronauts/me/exercise-sessions", {
             method: "POST",
             body: JSON.stringify(session)
+        }).then(saved => {
+            window.dispatchEvent(new CustomEvent("astro:app-event", {detail: {type: "exercise-saved", id: saved?.id}}));
+            return saved;
         });
     }
 
