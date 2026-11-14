@@ -201,9 +201,9 @@ class DigitalTwinManager {
     applyAnatomyStyle(mesh) {
         const original = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
         const isBone = original.some(material => material?.name?.includes('Material01')) || mesh.name?.includes('Part09');
-        const organTint = mesh.name?.includes('Part07') ? 0xffa8c5
-            : mesh.name?.includes('Part06') ? 0xb5c5ff
-                : mesh.name?.includes('Part01') ? 0xaedcff
+        const organTint = mesh.name?.includes('Part07') ? 0xe85d78
+            : mesh.name?.includes('Part06') ? 0xf3a0b2
+                : mesh.name?.includes('Part01') ? 0xd97994
                     : 0xe2c5ff;
         const gradientMap = this.getToonGradient();
         const stylize = source => {
@@ -561,11 +561,11 @@ class DigitalTwinManager {
             const darken = material => {
                 const dimmed = material.clone();
                 if ('map' in dimmed) dimmed.map = null;
-                dimmed.color?.set(0x0a1521);
-                dimmed.emissive?.set(0x07111b);
-                dimmed.emissiveIntensity = 0;
+                dimmed.color?.set(0x53616b);
+                dimmed.emissive?.set(0x202a34);
+                dimmed.emissiveIntensity = .04;
                 dimmed.transparent = true;
-                dimmed.opacity = .9;
+                dimmed.opacity = .78;
                 dimmed.depthWrite = false;
                 dimmed.name = 'ASTRA muted inactive abdomen';
                 return dimmed;
