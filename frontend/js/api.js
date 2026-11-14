@@ -190,6 +190,10 @@ class ApiService {
         return this.request(`/doctor/alerts${query}`);
     }
 
+    getAstronautAlerts() {
+        return this.request("/astronauts/me/alerts");
+    }
+
     analyticsPath(resource, astronautId) {
         const isDoctor = window.authService?.getSession()?.role === "DOCTOR";
         return isDoctor

@@ -42,6 +42,8 @@ class SmartAlertsManager {
     async initBackendAlerts() {
         this.backendAlerts = [];
         const user = window.authService?.getCurrentUser();
+        this.backendRole = user?.role || "";
+        this.backendReadOnly = user?.role !== "DOCTOR";
         const status = document.createElement("div");
         status.id = "backendAlertsStatus";
         status.setAttribute("role", "status");
@@ -52,16 +54,14 @@ class SmartAlertsManager {
         document.getElementById("filterSeverity")?.addEventListener("change", () => this.renderBackendAlerts());
         document.getElementById("filterSource")?.addEventListener("change", () => this.renderBackendAlerts());
         if (user?.role !== "DOCTOR") {
-            status.textContent = "Lista alertelor astronautului nu este expusă de API-ul actual. Lipsa alertelor nu confirmă o stare nominală.";
-            document.getElementById("overviewGrid").textContent = "Alerte disponibile exclusiv în interfața medicului prin endpoint-ul curent.";
-            document.getElementById("activeAlertsContainer").textContent = "Niciun endpoint de listare a alertelor pentru rolul astronaut nu este implementat.";
-            document.getElementById("resolvedAlertsContainer").textContent = "—";
-            return;
+            status.textContent = "Se încarcă alertele asociate măsurătorilor tale din backend…";
         }
-        status.textContent = "Se încarcă alertele echipajului din backend…";
+        else status.textContent = "Se încarcă alertele echipajului din backend…";
         try {
-            this.backendAlerts = await window.apiService.getDoctorAlerts();
-            status.textContent = "Alertele și severitatea sunt furnizate de logica deterministă backend.";
+            this.backendAlerts = user?.role === "DOCTOR"
+                ? await window.apiService.getDoctorAlerts()
+                : await window.apiService.getAstronautAlerts();
+            status.textContent = "Alertele și severitatea sunt furnizate de logica backend; nu reprezintă un diagnostic.";
             const source = document.getElementById("filterSource");
             if (source) {
                 const types = [...new Set(this.backendAlerts.map(alert => alert.metricType).filter(Boolean))];
@@ -97,7 +97,7 @@ class SmartAlertsManager {
             card.className = "alert-card";
             const color = alert.severity === "CRITICAL" || alert.severity === "HIGH" ? "var(--accent-red)" : alert.severity === "MEDIUM" ? "var(--accent-yellow)" : "var(--accent-cyan)";
             card.innerHTML = `<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong style="color:${color}">${escapeHtml(alert.severity)} · ${escapeHtml(alert.title)}</strong><span>${escapeHtml(alert.status)}</span></div><p>${escapeHtml(alert.description)}</p><p style="color:var(--text-muted)">Astronaut: ${escapeHtml(alert.astronautName || alert.astronautId)} · ${escapeHtml(alert.metricType || "Indicator")}: ${escapeHtml(alert.metricValue ?? "—")} ${escapeHtml(alert.metricUnit || "")} · ${escapeHtml(alert.createdAt)}</p>`;
-            if (!resolved) {
+            if (!resolved && !this.backendReadOnly) {
                 const actions = document.createElement("div");
                 actions.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";
                 if (alert.status === "ACTIVE") actions.innerHTML += '<button type="button" class="btn-action backend-alert-ack">Confirmă primirea</button>';

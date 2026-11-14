@@ -18,6 +18,8 @@ public interface MedicalAlertRepository
 
     boolean existsByHealthMetric_Id(Long healthMetricId);
 
+    List<MedicalAlert> findAllByAstronaut_IdOrderByCreatedAtDesc(Long astronautId);
+
     boolean existsByHealthMetric_IdAndSeverityAndStatusIn(
             Long healthMetricId,
             com.astrohealth.alerts.enums.AlertSeverity severity,

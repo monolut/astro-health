@@ -59,8 +59,19 @@ class App {
                 this.renderAlerts(crewAlerts.map(alert => ({timestamp:alert.createdAt, level:alert.severity, message:`${alert.title} · ${alert.status}`})));
                 if (alertWidget) this.renderAlertWidget(crewAlerts);
             } else if (apiService.isApiMode) {
-                this.renderAlerts([{timestamp:"API",level:"info",message:"Lista alertelor pentru astronaut nu este expusă printr-un endpoint backend."}]);
-                if (alertWidget) alertWidget.textContent = "Endpointul pentru lista alertelor astronautului nu este disponibil. Lipsa alertelor nu confirmă o stare nominală.";
+                try {
+                    const alerts = await apiService.getAstronautAlerts();
+                    this.renderAlerts(alerts.map(alert => ({timestamp:alert.createdAt,level:alert.severity,message:`${alert.title} · ${alert.status}`})));
+                    if (alertWidget) {
+                        const active = alerts.filter(alert => alert.status !== "RESOLVED");
+                        alertWidget.innerHTML = active.length
+                            ? active.slice(0, 4).map(alert => `<div class="alert-item"><strong>${escapeHtml(alert.severity)} · ${escapeHtml(alert.title)}</strong><br><span>${escapeHtml(alert.status)} · ${escapeHtml(alert.createdAt)}</span></div>`).join("")
+                            : "Nu sunt alerte active returnate de backend. Lipsa alertelor nu confirmă o stare nominală.";
+                    }
+                } catch (error) {
+                    this.renderAlerts([{timestamp:"API",level:"warning",message:`Alertele nu s-au putut încărca: ${error.message}`}]);
+                    if (alertWidget) alertWidget.textContent = `Alertele nu s-au putut încărca: ${error.message}`;
+                }
             } else {
                 this.renderAlerts(DEMO_DATA.alerts);
             }
