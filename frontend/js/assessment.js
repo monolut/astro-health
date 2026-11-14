@@ -8,9 +8,9 @@ class SelfAssessmentManager {
 
         // Intervale orare obligatorii pentru fiecare astronaut
         this.scheduleConfig = [
-            { type: "MORNING", label: "Morning Check-in", startHour: 6, endHour: 10 },
-            { type: "AFTERNOON", label: "Afternoon Check-in", startHour: 12, endHour: 16 },
-            { type: "EVENING", label: "Evening Check-in", startHour: 18, endHour: 22 }
+            { type: "MORNING", label: "Verificarea de dimineață", startHour: 6, endHour: 10 },
+            { type: "AFTERNOON", label: "Verificarea de după-amiază", startHour: 12, endHour: 16 },
+            { type: "EVENING", label: "Verificarea de seară", startHour: 18, endHour: 22 }
         ];
 
         this.init();
@@ -18,6 +18,10 @@ class SelfAssessmentManager {
 
     async init() {
         const user = window.authService?.getCurrentUser();
+        const storageMode = document.getElementById("assessmentStorageMode");
+        if (storageMode) storageMode.textContent = window.apiService?.isApiMode
+            ? "Salvarea este în baza medicală când serverul răspunde."
+            : "Mod demo: check-in-urile rămân în acest browser.";
         if (window.apiService?.isApiMode) {
             if (user?.role !== "ASTRONAUT" || !user?.astronautId) {
                 const form = document.getElementById("selfAssessmentForm");
@@ -67,8 +71,8 @@ class SelfAssessmentManager {
         const historyTitle = document.getElementById("assessmentHistoryTitle");
         if (historyTitle) {
             historyTitle.textContent = window.apiService?.isApiMode
-                ? "Istoric măsurători confirmate de backend"
-                : "Istoric Evaluări Salvate Local";
+                ? "Check-in-uri înregistrate în baza medicală"
+                : "Check-in-uri salvate pe acest dispozitiv";
         }
 
         const form = document.getElementById("selfAssessmentForm");
@@ -81,6 +85,7 @@ class SelfAssessmentManager {
 
         document.getElementById("backToAssessmentListBtn")?.addEventListener("click", () => {
             document.getElementById("assessmentSummaryContainer").style.display = "none";
+            document.getElementById("scheduledCheckinsPanel")?.scrollIntoView({behavior:"smooth", block:"start"});
         });
 
         await this.refreshAll();
@@ -131,10 +136,16 @@ class SelfAssessmentManager {
     }
 
     openWizardForSlot(slotType) {
+        document.getElementById("selfAssessmentForm")?.reset();
+        this.explicitMetricSelections.clear();
+        const feedback = document.getElementById("assessmentFeedback");
+        if (feedback) feedback.textContent = "";
+        const submitButton = document.getElementById("wizardDoneBtn");
+        if (submitButton) { submitButton.disabled = false; submitButton.innerHTML = 'Salvează check-in <span aria-hidden="true">✓</span>'; }
         const checkinInput = document.getElementById("checkinType");
         const badge = document.getElementById("activeSlotBadge");
         if (checkinInput) checkinInput.value = slotType;
-        if (badge) badge.textContent = slotType;
+        if (badge) badge.textContent = ({MORNING:"DIMINEAȚĂ", AFTERNOON:"DUPĂ-AMIAZĂ", EVENING:"SEARĂ"})[slotType] || slotType;
 
         document.getElementById("assessmentSummaryContainer").style.display = "none";
         document.getElementById("historyPanelBox").style.display = "none";
@@ -142,12 +153,17 @@ class SelfAssessmentManager {
         document.getElementById("assessmentFormContainer").style.display = "flex";
 
         this.goToStep(0);
+        window.requestAnimationFrame(() => {
+            document.getElementById("assessmentFormContainer")?.scrollIntoView({behavior:"smooth", block:"start"});
+            document.querySelector(".wizard-step.active .wizard-step-intro h3")?.focus({preventScroll:true});
+        });
     }
 
     closeWizard() {
         document.getElementById("assessmentFormContainer").style.display = "none";
-        document.getElementById("historyPanelBox").style.display = "flex";
-        document.getElementById("scheduledCheckinsPanel").style.display = "flex";
+        document.getElementById("historyPanelBox").style.display = "grid";
+        document.getElementById("scheduledCheckinsPanel").style.display = "block";
+        document.getElementById("scheduledCheckinsPanel")?.scrollIntoView({behavior:"smooth", block:"start"});
     }
 
     goToStep(stepIndex) {
@@ -169,9 +185,18 @@ class SelfAssessmentManager {
         const nextBtn = document.getElementById("wizardNextBtn");
         const doneBtn = document.getElementById("wizardDoneBtn");
 
-        if (prevBtn) prevBtn.style.display = stepIndex > 0 ? "inline-block" : "none";
-        if (nextBtn) nextBtn.style.display = stepIndex < maxStep ? "inline-block" : "none";
-        if (doneBtn) doneBtn.style.display = stepIndex === maxStep ? "inline-block" : "none";
+        if (prevBtn) prevBtn.style.display = stepIndex > 0 ? "inline-flex" : "none";
+        if (nextBtn) nextBtn.style.display = stepIndex < maxStep ? "inline-flex" : "none";
+        if (doneBtn) doneBtn.style.display = stepIndex === maxStep ? "inline-flex" : "none";
+        const labels = ["Semne vitale", "Somn și recuperare", "Stare emoțională", "Simptome"];
+        const progressText = document.getElementById("wizardProgressText");
+        if (progressText) progressText.textContent = `Pasul ${stepIndex + 1} din ${maxStep + 1} · ${labels[stepIndex]}`;
+        const progressBar = document.getElementById("wizardProgressBar");
+        if (progressBar) progressBar.style.width = `${((stepIndex + 1) / (maxStep + 1)) * 100}%`;
+        window.requestAnimationFrame(() => {
+            document.getElementById("assessmentFormContainer")?.scrollIntoView({behavior:"smooth", block:"start"});
+            document.querySelector(".wizard-step.active .wizard-step-intro h3")?.focus({preventScroll:true});
+        });
     }
 
     setupNotificationsButton() {
@@ -192,6 +217,11 @@ class SelfAssessmentManager {
                 new Notification("ASTRA Health", { body: "Notificările pentru check-in-urile zilnice sunt active." });
             }
         });
+    }
+
+    formatTimestamp(value) {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? String(value || "Dată indisponibilă") : date.toLocaleString("ro-RO", {dateStyle:"medium", timeStyle:"short"});
     }
 
     getTodayDateString() {
@@ -233,6 +263,7 @@ class SelfAssessmentManager {
         let isOverdueAlert = false;
 
         const cardsHtml = this.scheduleConfig.map(slot => {
+            const slotName = ({MORNING:"Dimineață", AFTERNOON:"După-amiază", EVENING:"Seară"})[slot.type] || slot.type;
             const completedEntry = this.todayCheckIns.find(c => c.type === slot.type);
             const startMin = slot.startHour * 60;
             const endMin = slot.endHour * 60;
@@ -242,7 +273,7 @@ class SelfAssessmentManager {
             let badgeClass = "badge-upcoming";
             let badgeText = "Urmează";
             let statusDetail = `Interval: ${String(slot.startHour).padStart(2, "0")}:00 – ${String(slot.endHour).padStart(2, "0")}:00`;
-            let btnText = `Începe ${slot.type}`;
+            let btnText = "Începe check-in-ul";
             let disabled = false;
 
             if (completedEntry) {
@@ -259,8 +290,8 @@ class SelfAssessmentManager {
                 if (minsLeft <= 30) {
                     cardClass += " due-soon";
                     badgeClass = "badge-soon";
-                    badgeText = `⚠️ Expiră în ${minsLeft}m`;
-                    statusDetail = `Obligatoriu până la ${String(slot.endHour).padStart(2, "0")}:00!`;
+                    badgeText = `Expiră în ${minsLeft} min`;
+                    statusDetail = `Fereastra se încheie la ${String(slot.endHour).padStart(2, "0")}:00.`;
                     if (!urgentSlot) {
                         urgentSlot = slot.type;
                         urgentMessage = `⏰ ATENȚIE: Mai ai doar ${minsLeft} minute până la expirarea intervalului pentru ${slot.label}!`;
@@ -268,15 +299,15 @@ class SelfAssessmentManager {
                 } else {
                     cardClass += " active-now";
                     badgeClass = "badge-active";
-                    badgeText = "● Activ Acum";
-                    statusDetail = `Disponibil până la ${String(slot.endHour).padStart(2, "0")}:00 (${Math.floor(minsLeft / 60)}h ${minsLeft % 60}m rămase)`;
+                    badgeText = "Disponibil acum";
+                    statusDetail = `Poți completa până la ${String(slot.endHour).padStart(2, "0")}:00. Mai ai ${Math.floor(minsLeft / 60)} h și ${minsLeft % 60} min.`;
                 }
             } else if (currentMinutes >= endMin) {
                 cardClass += " overdue";
                 badgeClass = "badge-overdue";
-                badgeText = "🚨 Restant";
-                statusDetail = `Termen depășit (${String(slot.endHour).padStart(2, "0")}:00). Completează urgent!`;
-                btnText = `Completează Restant (${slot.type})`;
+                badgeText = "Necompletat";
+                statusDetail = `Intervalul s-a încheiat la ${String(slot.endHour).padStart(2, "0")}:00.`;
+                btnText = "Completează check-in-ul";
                 if (!urgentSlot) {
                     urgentSlot = slot.type;
                     isOverdueAlert = true;
@@ -288,7 +319,7 @@ class SelfAssessmentManager {
                 <div class="${cardClass}">
                     <div>
                         <div class="slot-header">
-                            <span class="slot-title">${slot.type}</span>
+                            <span class="slot-title">${slotName}</span>
                             <span class="slot-badge ${badgeClass}">${badgeText}</span>
                         </div>
                         <div class="slot-time" style="margin-top: 6px;">${statusDetail}</div>
@@ -333,10 +364,14 @@ class SelfAssessmentManager {
         const checked = Array.from(document.querySelectorAll("input[name='symptom']:checked")).map(cb => cb.value);
         const banner = document.getElementById("emergencyBanner");
         const hasEmergency = checked.includes("Chest discomfort") || checked.includes("Shortness of breath");
-        if (banner) banner.style.display = hasEmergency ? "block" : "none";
+        if (banner) banner.style.display = hasEmergency ? "flex" : "none";
     }
 
     async handleSubmitAssessment() {
+        const submitButton = document.getElementById("wizardDoneBtn");
+        const feedback = document.getElementById("assessmentFeedback");
+        if (submitButton) { submitButton.disabled = true; submitButton.textContent = "Se salvează…"; }
+        if (feedback) feedback.textContent = "Se salvează check-in-ul…";
         const checkinType = document.getElementById("checkinType")?.value || "MORNING";
         const todayStr = this.getTodayDateString();
 
@@ -370,11 +405,9 @@ class SelfAssessmentManager {
             }
         };
 
-        const evaluation = window.apiService?.isApiMode
-            ? { status: `Check-in ${checkinType} transmis backend-ului`, recommendations: [] }
-            : this.evaluateAssessment(formData);
-        formData.status = `[${checkinType}] ${evaluation.status}`;
-        formData.recommendations = evaluation.recommendations;
+        const slotName = ({MORNING:"dimineață", AFTERNOON:"după-amiază", EVENING:"seară"})[checkinType] || checkinType;
+        formData.status = `Check-in de ${slotName} · ${window.apiService?.isApiMode ? "trimis la backend" : "salvat pe dispozitiv"}`;
+        formData.recommendations = [];
 
         let result;
         if (window.apiService?.isApiMode) {
@@ -433,7 +466,8 @@ class SelfAssessmentManager {
                     }
                 };
             } catch (error) {
-                alert(`Trimiterea check-in-ului a eșuat: ${error.message}`);
+                if (feedback) feedback.textContent = `Trimiterea nu a reușit: ${error.message}. Datele nu au fost confirmate ca salvate.`;
+                if (submitButton) { submitButton.disabled = false; submitButton.innerHTML = 'Salvează check-in <span aria-hidden="true">✓</span>'; }
                 return;
             }
         } else {
@@ -447,28 +481,16 @@ class SelfAssessmentManager {
             this.explicitMetricSelections.clear();
             this.renderSummary(result.data);
             await this.refreshAll();
+            if (feedback) feedback.textContent = "";
+            window.requestAnimationFrame(() => document.getElementById("assessmentSummaryContainer")?.scrollIntoView({behavior:"smooth", block:"start"}));
         } else {
-            alert("Eroare la salvarea evaluării.");
+            if (feedback) feedback.textContent = "Salvarea check-in-ului nu a fost confirmată. Încearcă din nou.";
+            if (submitButton) { submitButton.disabled = false; submitButton.innerHTML = 'Salvează check-in <span aria-hidden="true">✓</span>'; }
         }
     }
 
     evaluateAssessment(data) {
-        let status = "Normal / No immediate concern";
-        const recs = [];
-        const hasEmergency = data.symptoms.list.includes("Chest discomfort") || data.symptoms.list.includes("Shortness of breath");
-        const highStress = data.wellbeing.stress === "High" || data.wellbeing.stress === "Very High";
-        const poorSleep = data.sleep.hours && parseFloat(data.sleep.hours) < 6;
-
-        if (hasEmergency || data.symptoms.severity === "Severe") {
-            status = "Urgent – Follow Mission Medical Protocol";
-            recs.push({ title: "Protocol Medical de Urgență", desc: "Contactați imediat chirurgul de zbor." });
-        } else if (highStress || poorSleep || data.symptoms.list.length > 0) {
-            status = "Attention Recommended";
-            recs.push({ title: "Optimizare Odihnă & Stres", desc: "Se recomandă sesiuni de relaxare și somn suplimentar." });
-        } else {
-            recs.push({ title: "Menținere Rutină", desc: "Parametri în limite nominale." });
-        }
-        return { status, recommendations: recs };
+        return {status: "Check-in înregistrat", recommendations: []};
     }
 
     renderSummary(data) {
@@ -477,40 +499,37 @@ class SelfAssessmentManager {
         const summaryBox = document.getElementById("assessmentSummaryContainer");
         if (!container || !summaryBox) return;
 
-        badge.textContent = data.status.toUpperCase();
-        badge.style.color = data.status.includes("Urgent") ? "var(--accent-red)" : data.status.includes("Attention") ? "var(--accent-yellow)" : "var(--accent-green)";
+        badge.textContent = data.persistedInBackend ? "TRIMIS LA BAZĂ" : "SALVAT LOCAL";
 
         if (data.persistedInBackend) {
             const metricList = (data.metrics || []).map(m => `<li>${escapeHtml(m.metricType)}: <strong>${escapeHtml(m.value)} ${escapeHtml(m.unit)}</strong></li>`).join("");
-            container.innerHTML = `<div style="font-size:.9rem;color:var(--accent-green);">✓ Check-in ${escapeHtml(data.checkinType)} salvat în backend.</div><ul>${metricList}</ul>`;
-            summaryBox.style.display = "flex";
+            container.innerHTML = `<p class="summary-save-note">✓ Check-in-ul a fost trimis la baza medicală.</p><h3>Valori incluse</h3>${metricList ? `<ul>${metricList}</ul>` : '<p>Nu ai introdus valori măsurate în acest check-in.</p>'}`;
+            summaryBox.style.display = "grid";
             return;
         }
 
-        const symptomsHtml = (data.symptoms.list && data.symptoms.list.length > 0) ? data.symptoms.list.join(", ") : "Niciun simptom.";
-        const recHtml = (data.recommendations || []).map(r => `
-            <div style="background: var(--bg-primary); padding: 10px; border-radius: 6px; border-left: 3px solid var(--accent-cyan);">
-                <strong>${escapeHtml(r.title)}</strong>
-                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2px;">${escapeHtml(r.desc)}</p>
-            </div>
-        `).join("");
+        const localTime = new Date(data.createdAt).toLocaleString("ro-RO", {dateStyle:"medium", timeStyle:"short"});
+        const symptoms = data.symptoms?.list || [];
+        const symptomLabels = {"Chest discomfort":"Disconfort în piept",Palpitations:"Palpitații",Dizziness:"Amețeală",Headache:"Durere de cap","Difficulty concentrating":"Dificultăți de concentrare","Muscle pain":"Durere musculară","Joint pain":"Durere articulară",Nausea:"Greață","Shortness of breath":"Dificultăți de respirație"};
+        const displayValue = value => ({"Very Poor":"Foarte prost",Poor:"Prost",Fair:"Acceptabil",Good:"Bine",Excellent:"Foarte bine",Low:"Scăzut",Moderate:"Moderat",High:"Ridicat","Very High":"Foarte ridicat","Very Bad":"Foarte rău",Bad:"Rău",Neutral:"Neutru"})[value] || value || "Nespecificat";
+        const values = [
+            ["Puls", data.vitals?.heartRate, "bătăi/min"], ["Oxigen în sânge", data.vitals?.spO2, "%"],
+            ["Tensiune", data.vitals?.sysBP && data.vitals?.diaBP ? `${data.vitals.sysBP}/${data.vitals.diaBP}` : null, "mmHg"],
+            ["Temperatură", data.vitals?.temperature, "°C"], ["Somn", data.sleep?.hours, "ore"],
+            ["Stare", displayValue(data.wellbeing?.mood), ""], ["Stres", displayValue(data.wellbeing?.stress), ""]
+        ].filter(([, value]) => value !== null && value !== undefined && value !== "");
+        const valueCards = values.map(([label,value,unit]) => `<div class="summary-value-card"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)} ${escapeHtml(unit)}</strong></div>`).join("");
+        const symptomSummary = symptoms.length ? symptoms.map(item => symptomLabels[item] || item).join(", ") : "Nu ai selectat simptome.";
 
         container.innerHTML = `
-            <div style="font-size: 0.85rem; color: var(--accent-cyan); font-family: var(--font-tech);">ID: ${escapeHtml(data.id)} | ${escapeHtml(data.createdAt)}</div>
-            <div class="wizard-grid" style="grid-template-columns: 1fr 1fr;">
-                <div style="background: var(--bg-card); padding: 12px; border-radius: 6px;">
-                    <div style="font-size: 0.78rem; color: var(--text-muted);">Semne Vitale</div>
-                    <div style="margin-top: 4px;">Puls: <strong>${escapeHtml(data.vitals.heartRate || "-")}</strong> BPM | SpO₂: <strong>${escapeHtml(data.vitals.spO2 || "-")}%</strong> | TA: <strong>${escapeHtml(data.vitals.sysBP || "-")}/${escapeHtml(data.vitals.diaBP || "-")}</strong></div>
-                </div>
-                <div style="background: var(--bg-card); padding: 12px; border-radius: 6px;">
-                    <div style="font-size: 0.78rem; color: var(--text-muted);">Somn & Stres</div>
-                    <div style="margin-top: 4px;">Somn: <strong>${escapeHtml(data.sleep.hours || "-")}h</strong> (${escapeHtml(data.sleep.quality || "-")}) | Stres: <strong>${escapeHtml(data.wellbeing.stress || "-")}</strong></div>
-                </div>
-            </div>
-            <div style="font-size: 0.88rem; color: var(--accent-yellow);">Simptome: ${escapeHtml(symptomsHtml)}</div>
-            ${recHtml}
+            <p class="summary-save-note">✓ Check-in-ul a fost salvat pe acest dispozitiv. Aceste răspunsuri nu au fost trimise echipei medicale.</p>
+            <p class="summary-date">${escapeHtml(localTime)} · ${escapeHtml(data.checkinType || "Check-in")}</p>
+            <div class="summary-value-grid">${valueCards || '<p>Nu au fost introduse valori măsurate. Răspunsurile despre stare și somn au fost păstrate.</p>'}</div>
+            <div class="summary-detail-card"><strong>Simptome</strong><p>${escapeHtml(symptomSummary)}${data.symptoms?.duration ? ` · Durată: ${escapeHtml(data.symptoms.duration)}` : ""}</p></div>
+            ${data.wellbeing?.notes ? `<div class="summary-detail-card"><strong>Observație personală</strong><p>${escapeHtml(data.wellbeing.notes)}</p></div>` : ""}
+            ${symptoms.some(item => ["Chest discomfort", "Shortness of breath"].includes(item)) ? '<div class="summary-emergency-note">Ai indicat un simptom care necesită atenție imediată. <a href="emergency.html">Deschide Centrul de Urgență ↗</a></div>' : ""}
         `;
-        summaryBox.style.display = "flex";
+        summaryBox.style.display = "grid";
     }
 
     async renderHistory(activeId = null) {
@@ -538,8 +557,8 @@ class SelfAssessmentManager {
         const timeEl = document.getElementById("lastAssessmentTime");
         const badgeCount = document.getElementById("storageCountBadge");
 
-        if (badgeCount) badgeCount.textContent = `${assessments.length} ${window.apiService?.isApiMode ? "backend" : "salvate"}`;
-        if (timeEl) timeEl.textContent = assessments.length > 0 ? assessments[0].createdAt : "Niciuna";
+        if (badgeCount) badgeCount.textContent = `${assessments.length} ${window.apiService?.isApiMode ? "înregistrate" : "salvate"}`;
+        if (timeEl) timeEl.textContent = assessments.length > 0 ? this.formatTimestamp(assessments[0].createdAt) : "Niciunul încă";
         if (!container) return;
 
         if (assessments.length === 0) {
@@ -558,8 +577,8 @@ class SelfAssessmentManager {
             }
             row.innerHTML = `
                 <div>
-                    <strong>#${assessments.length - idx} – ${escapeHtml(item.createdAt)}</strong>
-                    <span style="margin-left: 10px; font-size: 0.82rem; color: var(--accent-cyan);">${escapeHtml(item.status)}</span>
+                    <strong>#${assessments.length - idx} · ${escapeHtml(this.formatTimestamp(item.createdAt))}</strong>
+                    <span class="history-source-label">${escapeHtml(item.checkinType || "Check-in")} · ${item.persistedInBackend || window.apiService?.isApiMode ? "baza medicală" : "salvat local"}</span>
                 </div>
                 <div style="font-size: 0.85rem; font-weight: bold; color: ${isActive ? "var(--accent-cyan)" : "var(--text-muted)"};">
                     ${isActive ? "Închide ▲" : "Detalii →"}
@@ -567,7 +586,7 @@ class SelfAssessmentManager {
             `;
             row.addEventListener("click", () => {
                 const summaryBox = document.getElementById("assessmentSummaryContainer");
-                if (isActive && summaryBox.style.display === "flex") {
+                if (isActive && summaryBox.style.display !== "none") {
                     summaryBox.style.display = "none";
                     this.renderHistory(null);
                 } else {
