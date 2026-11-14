@@ -180,6 +180,13 @@ class ApiService {
         return this.request(`/astronauts/me/check-ins?${params}`);
     }
 
+    getRecentCheckIns({from, to} = {}) {
+        const params = new URLSearchParams({page: "0", size: "100"});
+        if (from) params.set("from", from);
+        if (to) params.set("to", to);
+        return this.request(`/astronauts/me/check-ins?${params}`);
+    }
+
     getAstronautCheckIns(astronautId) {
         if (window.authService?.getSession()?.role === "DOCTOR") {
             return this.request(`/doctors/me/astronauts/${encodeURIComponent(astronautId)}/check-ins`);
@@ -203,11 +210,17 @@ class ApiService {
     }
 
     createCheckIn(checkIn) {
-        return this.request("/astronauts/me/check-ins", {method: "POST", body: JSON.stringify(checkIn)});
+        return this.request("/astronauts/me/check-ins", {method: "POST", body: JSON.stringify(checkIn)}).then(saved => {
+            window.dispatchEvent(new CustomEvent("astro:app-event", {detail: {type: "check-in-saved", id: saved?.id}}));
+            return saved;
+        });
     }
 
-    getQuickUpdates() {
-        return this.request("/astronauts/me/quick-updates");
+    getQuickUpdates({from, to} = {}) {
+        const params = new URLSearchParams();
+        if (from) params.set("from", from);
+        if (to) params.set("to", to);
+        return this.request(`/astronauts/me/quick-updates${params.size ? `?${params}` : ""}`);
     }
 
     createQuickUpdate(metric) {
@@ -220,6 +233,9 @@ class ApiService {
                 measuredAt: metric.measuredAt || new Date().toISOString(),
                 externalReference: metric.externalReference || null
             })
+        }).then(saved => {
+            window.dispatchEvent(new CustomEvent("astro:app-event", {detail: {type: "measurement-saved", id: saved?.id}}));
+            return saved;
         });
     }
 
@@ -327,6 +343,9 @@ class ApiService {
         return this.request("/astronauts/me/exercise-sessions", {
             method: "POST",
             body: JSON.stringify(session)
+        }).then(saved => {
+            window.dispatchEvent(new CustomEvent("astro:app-event", {detail: {type: "exercise-saved", id: saved?.id}}));
+            return saved;
         });
     }
 

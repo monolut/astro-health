@@ -229,6 +229,44 @@ class GlobalHeader {
             document.body.appendChild(newModal);
         }
 
+        this.mountAstronautCompanion();
+
+    }
+
+    mountAstronautCompanion() {
+        if (window.location.pathname.split("/").pop() === "ai.html") {
+            window.astroCompanion?.destroy?.();
+            window.astroCompanion = null;
+            document.getElementById("astro-companion")?.remove();
+            document.getElementById("astro-companion-styles")?.remove();
+            return;
+        }
+        const user = window.authService?.getCurrentUser();
+        if (user?.role !== "ASTRONAUT") {
+            window.astroCompanion?.destroy?.();
+            window.astroCompanion = null;
+            document.getElementById("astro-companion")?.remove();
+            document.getElementById("astro-companion-styles")?.remove();
+            return;
+        }
+        if (document.getElementById("astro-companion") || window.astroCompanionLoading) return;
+        window.astroCompanionLoading = true;
+        const stylesheet = document.createElement("link");
+        stylesheet.id = "astro-companion-styles";
+        stylesheet.rel = "stylesheet";
+        stylesheet.href = "css/astro-companion.css";
+        document.head.appendChild(stylesheet);
+
+        const load = (file) => new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = `js/${file}`;
+            script.onload = resolve;
+            script.onerror = () => reject(new Error(`Could not load ${file}`));
+            document.body.appendChild(script);
+        });
+        ["astro-character.js", "astro-speech-bubble.js", "astro-events.js", "astro-assistant-panel.js", "astro-companion.js"]
+            .reduce((chain, file) => chain.then(() => load(file)), Promise.resolve())
+            .catch(() => { window.astroCompanionLoading = false; });
     }
 
     isMedicalUser(user) { return ["DOCTOR", "MEDICAL_OFFICER", "ADMINISTRATOR"].includes(user?.role); }
@@ -239,7 +277,7 @@ class GlobalHeader {
         document.body.dataset.role = doctor ? "medical" : "astronaut";
         const astronautLinks = [
             ["index.html", "📊 Dashboard"], ["twin.html", "🧬 Digital Twin"], ["telemetry.html", "📈 Telemetry"],
-            ["ai.html", "🤖 AI Companion"], ["insights.html", "🛡️ Insights & Risks"], ["assessment.html", "📝 Self-Assessment"],
+            ["ai.html", "✦ ASTRO AI"], ["insights.html", "🛡️ Insights & Risks"], ["assessment.html", "📝 Self-Assessment"],
             ["exercise.html", "💪 Exercise"], ["procedures.html", "🩺 Guided Procedures"],
             ["records.html", "📋 Medical Records"], ["offline.html", "🛰️ Mission Autonomy"], ["emergency.html", "🚨 Emergency Center"],
             ["alerts.html", "🔔 Smart Alerts"], ["messages.html", "💬 Crew Communications"]
