@@ -201,22 +201,24 @@ class DigitalTwinManager {
     applyAnatomyStyle(mesh) {
         const original = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
         const isBone = original.some(material => material?.name?.includes('Material01')) || mesh.name?.includes('Part09');
+        const organTint = mesh.name?.includes('Part07') ? 0xffa8c5
+            : mesh.name?.includes('Part06') ? 0xb5c5ff
+                : mesh.name?.includes('Part01') ? 0xaedcff
+                    : 0xe2c5ff;
         const gradientMap = this.getToonGradient();
         const stylize = source => {
             const material = new THREE.MeshToonMaterial({
-                map: isBone ? null : (source?.map || null),
-                alphaMap: source?.alphaMap || null,
-                color: isBone ? 0xd8e0ff : 0xffffff,
+                map: null,
+                color: isBone ? 0xd8e0ff : organTint,
                 gradientMap,
                 side: source?.side ?? THREE.DoubleSide,
-                transparent: source?.transparent ?? false,
-                opacity: source?.opacity ?? 1,
-                alphaTest: source?.alphaTest ?? 0,
-                vertexColors: source?.vertexColors ?? false
+                transparent: false,
+                opacity: 1,
+                vertexColors: false
             });
-            material.emissive.set(isBone ? 0x263a8f : 0x171421);
-            material.emissiveIntensity = isBone ? .2 : .07;
-            material.name = isBone ? 'ASTRA soft ceramic bone' : 'ASTRA soft anatomy';
+            material.emissive.set(isBone ? 0x263a8f : organTint);
+            material.emissiveIntensity = isBone ? .2 : .11;
+            material.name = isBone ? 'ASTRA ceramic bone' : 'ASTRA holographic organ';
             return material;
         };
         mesh.material = Array.isArray(mesh.material) ? original.map(stylize) : stylize(original[0]);
@@ -549,14 +551,13 @@ class DigitalTwinManager {
     }
 
     dimInactiveAbdomen() {
-        const centerX = this.modelBox.getCenter(new THREE.Vector3()).x;
         this.model.traverse(mesh => {
             if (!mesh.isMesh || mesh.userData.astraBoneMesh || mesh.userData.astraOutline) return;
             const bounds = new THREE.Box3().setFromObject(mesh);
             const boxCenter = bounds.getCenter(new THREE.Vector3());
             const normalizedY = (boxCenter.y - this.modelBox.min.y) / this.modelSize.y;
-            const normalizedX = Math.abs(boxCenter.x - centerX) / Math.max(this.modelSize.x, .001);
-            if (normalizedY < .31 || normalizedY > .60 || normalizedX > .24) return;
+            if (normalizedY < .31 || normalizedY > .60) return;
+            mesh.userData.astraAbdominalOrg = true;
             const darken = material => {
                 const dimmed = material.clone();
                 if ('map' in dimmed) dimmed.map = null;
@@ -564,8 +565,9 @@ class DigitalTwinManager {
                 dimmed.emissive?.set(0x07111b);
                 dimmed.emissiveIntensity = 0;
                 dimmed.transparent = true;
-                dimmed.opacity = .68;
+                dimmed.opacity = .9;
                 dimmed.depthWrite = false;
+                dimmed.name = 'ASTRA muted inactive abdomen';
                 return dimmed;
             };
             mesh.material = Array.isArray(mesh.material) ? mesh.material.map(darken) : darken(mesh.material);
@@ -574,6 +576,7 @@ class DigitalTwinManager {
 
     getRegionForHit(hit) {
         if (!hit) return null;
+        if (this.activeModelId === 'anatomy' && hit.object.userData.astraAbdominalOrg) return null;
         const point = hit.point;
         const y = (point.y-this.modelBox.min.y)/this.modelSize.y;
         const x = (point.x-this.modelBox.getCenter(new THREE.Vector3()).x)/Math.max(this.modelSize.x,.001);
