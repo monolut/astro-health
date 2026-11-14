@@ -19,6 +19,7 @@ import java.time.LocalDate;
 @RequestMapping("/api/v1/doctor/astronauts")
 @RequiredArgsConstructor
 @Validated
+@CrossOrigin("*")
 public class DoctorMetricsController {
 
     private final DoctorMetricsService doctorMetricsService;

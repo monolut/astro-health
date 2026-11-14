@@ -3,7 +3,9 @@ import com.astrohealth.analytics.dto.HealthPatternsResponse;
 import com.astrohealth.analytics.service.HealthPatternService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-@RestController @RequiredArgsConstructor
+@RestController
+@RequiredArgsConstructor
+@CrossOrigin("*")
 public class HealthPatternsController {
     private final HealthPatternService service;
     @GetMapping("/api/v1/astronauts/me/health-patterns")

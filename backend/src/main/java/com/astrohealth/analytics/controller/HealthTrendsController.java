@@ -11,7 +11,9 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 
-@RestController @Validated @RequiredArgsConstructor
+@RestController
+@Validated @RequiredArgsConstructor
+@CrossOrigin("*")
 public class HealthTrendsController {
     private final HealthAnalyticsService analytics;
     @GetMapping("/api/v1/astronauts/me/health-trends")
