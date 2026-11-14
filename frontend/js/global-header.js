@@ -227,7 +227,11 @@ class GlobalHeader {
             existingHeader.replaceWith(newHeader);
         } else {
             const mainEl = document.querySelector('main') || document.body;
-            mainEl.insertBefore(newHeader, mainEl.firstChild);
+            if (document.body.classList.contains('medical-console') && mainEl.parentElement === document.body) {
+                document.body.insertBefore(newHeader, mainEl);
+            } else {
+                mainEl.insertBefore(newHeader, mainEl.firstChild);
+            }
         }
 
         if (newModal) {
