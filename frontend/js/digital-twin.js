@@ -155,7 +155,7 @@ class DigitalTwinManager {
                 : 'Drag to rotate · Scroll to zoom · Select head, heart, lungs or skeleton';
             document.getElementById('twinRegionNotice').textContent = modelId === 'suit'
                 ? 'Click the suit to open the anatomy view. It contains no visible internal organs or skeleton.'
-                : 'The skeleton model includes bones and organs across nine generically named meshes. The abdominal area is inactive; other region selections are approximate.';
+                : 'Stylized anatomy view. Abdominal organs are intentionally subdued and inactive; other region selections are approximate.';
             document.querySelectorAll('[data-model]').forEach(button => {
                 const active = button.dataset.model === modelId;
                 button.classList.toggle('active', active);
@@ -185,7 +185,12 @@ class DigitalTwinManager {
     getToonGradient() {
         if (this.toonGradient) return this.toonGradient;
         // A small stepped ramp turns the anatomy lighting into soft cel shading.
-        this.toonGradient = new THREE.DataTexture(new Uint8Array([74, 126, 184, 242]), 4, 1, THREE.RedFormat);
+        this.toonGradient = new THREE.DataTexture(new Uint8Array([
+            30, 43, 79,
+            55, 78, 137,
+            105, 148, 214,
+            225, 237, 255
+        ]), 4, 1, THREE.RGBFormat);
         this.toonGradient.magFilter = THREE.NearestFilter;
         this.toonGradient.minFilter = THREE.NearestFilter;
         this.toonGradient.generateMipmaps = false;
@@ -201,7 +206,7 @@ class DigitalTwinManager {
             const material = new THREE.MeshToonMaterial({
                 map: isBone ? null : (source?.map || null),
                 alphaMap: source?.alphaMap || null,
-                color: isBone ? 0xd9e5d8 : 0xffffff,
+                color: isBone ? 0xd8e0ff : 0xffffff,
                 gradientMap,
                 side: source?.side ?? THREE.DoubleSide,
                 transparent: source?.transparent ?? false,
@@ -209,8 +214,8 @@ class DigitalTwinManager {
                 alphaTest: source?.alphaTest ?? 0,
                 vertexColors: source?.vertexColors ?? false
             });
-            material.emissive.set(isBone ? 0x163744 : 0x171421);
-            material.emissiveIntensity = isBone ? .13 : .07;
+            material.emissive.set(isBone ? 0x263a8f : 0x171421);
+            material.emissiveIntensity = isBone ? .2 : .07;
             material.name = isBone ? 'ASTRA soft ceramic bone' : 'ASTRA soft anatomy';
             return material;
         };
@@ -221,10 +226,10 @@ class DigitalTwinManager {
 
     addBoneOutline(mesh) {
         const outline = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({
-            color: 0x276477,
+            color: 0x546fff,
             side: THREE.BackSide,
             transparent: true,
-            opacity: .42,
+            opacity: .52,
             depthWrite: false,
             toneMapped: false
         }));
@@ -233,7 +238,7 @@ class DigitalTwinManager {
         outline.frustumCulled = false;
         outline.position.copy(mesh.position);
         outline.quaternion.copy(mesh.quaternion);
-        outline.scale.copy(mesh.scale).multiplyScalar(1.012);
+        outline.scale.copy(mesh.scale).multiplyScalar(1.016);
         outline.renderOrder = mesh.renderOrder - 1;
         mesh.parent.add(outline);
     }
@@ -283,9 +288,10 @@ class DigitalTwinManager {
         }
         const center = this.modelBox.getCenter(new THREE.Vector3());
         const front = center.z;
+        const anatomyScan = this.activeModelId === 'anatomy';
         const railMaterial = new THREE.MeshBasicMaterial({color:0x51e6f4,transparent:true,opacity:.38,depthTest:false,toneMapped:false});
-        const ringMaterial = new THREE.MeshBasicMaterial({color:0x8af7ff,transparent:true,opacity:.9,depthTest:false,toneMapped:false});
-        const glowMaterial = new THREE.MeshBasicMaterial({color:0x27d7eb,transparent:true,opacity:.18,depthTest:false,toneMapped:false,blending:THREE.AdditiveBlending});
+        const ringMaterial = new THREE.MeshBasicMaterial({color:anatomyScan?0x9aaaff:0x8af7ff,transparent:true,opacity:.9,depthTest:false,toneMapped:false});
+        const glowMaterial = new THREE.MeshBasicMaterial({color:anatomyScan?0x6257ff:0x27d7eb,transparent:true,opacity:.18,depthTest:false,toneMapped:false,blending:THREE.AdditiveBlending});
         this.scanGroup = new THREE.Group();
         if (this.activeModelId === 'suit') {
             const railX = Math.max(this.modelSize.x,this.modelSize.z) * .62;
@@ -545,7 +551,7 @@ class DigitalTwinManager {
     dimInactiveAbdomen() {
         const centerX = this.modelBox.getCenter(new THREE.Vector3()).x;
         this.model.traverse(mesh => {
-            if (!mesh.isMesh) return;
+            if (!mesh.isMesh || mesh.userData.astraBoneMesh || mesh.userData.astraOutline) return;
             const bounds = new THREE.Box3().setFromObject(mesh);
             const boxCenter = bounds.getCenter(new THREE.Vector3());
             const normalizedY = (boxCenter.y - this.modelBox.min.y) / this.modelSize.y;
@@ -553,8 +559,13 @@ class DigitalTwinManager {
             if (normalizedY < .31 || normalizedY > .60 || normalizedX > .24) return;
             const darken = material => {
                 const dimmed = material.clone();
-                dimmed.color?.multiplyScalar(.52);
-                if (dimmed.emissive) dimmed.emissive.multiplyScalar(.45);
+                if ('map' in dimmed) dimmed.map = null;
+                dimmed.color?.set(0x0a1521);
+                dimmed.emissive?.set(0x07111b);
+                dimmed.emissiveIntensity = 0;
+                dimmed.transparent = true;
+                dimmed.opacity = .68;
+                dimmed.depthWrite = false;
                 return dimmed;
             };
             mesh.material = Array.isArray(mesh.material) ? mesh.material.map(darken) : darken(mesh.material);
