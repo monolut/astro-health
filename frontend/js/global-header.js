@@ -9,6 +9,7 @@ class GlobalHeader {
         this.ensureEnvironmentNavigation();
         this.mount();
         this.bindEvents();
+        this.syncSidebarState();
     }
 
     ensureSleepNavigation() {
@@ -93,23 +94,21 @@ class GlobalHeader {
     render() {
         const currentUser = window.authService ? window.authService.getCurrentUser() : JSON.parse(localStorage.getItem('astra_current_user') || 'null');
         const isDoctor = this.isMedicalUser(currentUser);
+        const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+        const activeLink = [...document.querySelectorAll('aside .nav-links a')].find(anchor => anchor.getAttribute('href') === currentPage);
+        const pageTitle = activeLink?.textContent?.trim() || document.title.split(/[—·|]/)[0].trim() || 'Mission workspace';
 
         return `
             <header class="astra-global-header">
-                <div style="display: flex; align-items: center; gap: 24px;">
-                    <a href="${isDoctor ? 'medical-center.html' : 'index.html'}" class="header-brand">
-                        <div class="brand-logo-box">⚡</div>
-                        <div class="brand-text">
-                            <h1>ASTRA Health</h1>
-                            <span>Mission Health System</span>
-                        </div>
-                    </a>
-                    <div class="header-mission-badge" style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; border-left: 1px solid var(--border-color); padding-left: 20px; color: var(--text-muted);">
-                        <span>Misiune:</span> <strong style="color: var(--accent-cyan); font-family: monospace;">ARTEMIS-IV</strong>
-                    </div>
+                <div class="header-leading">
+                    <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Open navigation menu" aria-controls="app-sidebar" aria-expanded="false"><span aria-hidden="true">☰</span></button>
+                    <div class="header-page-context"><span class="header-kicker">ARTEMIS-IV · MISSION HEALTH</span><strong>${pageTitle}</strong></div>
                 </div>
-                <div class="header-auth-section" id="headerAuthContainer">
-                    ${currentUser ? this.renderUserPill(currentUser) : this.renderAuthButtons()}
+                <div class="header-controls">
+                    ${isDoctor ? '' : '<a class="header-astro-link" href="ai.html"><span aria-hidden="true">✦</span> ASTRO AI</a>'}
+                    <div class="header-auth-section" id="headerAuthContainer">
+                        ${currentUser ? this.renderUserPill(currentUser) : this.renderAuthButtons()}
+                    </div>
                 </div>
             </header>
         `;
@@ -274,10 +273,12 @@ class GlobalHeader {
     renderRoleNavigation() {
         const user = window.authService?.getCurrentUser();
         const doctor = this.isMedicalUser(user);
+        document.body.dataset.appShell = "true";
         document.body.dataset.role = doctor ? "medical" : "astronaut";
         const astronautLinks = [
             ["index.html", "📊 Dashboard"], ["twin.html", "🧬 Digital Twin"], ["telemetry.html", "📈 Telemetry"],
             ["ai.html", "✦ ASTRO AI"], ["insights.html", "🛡️ Insights & Risks"], ["assessment.html", "📝 Self-Assessment"],
+            ["nasa.html", "🛰️ NASA Data Center"], ["environment-monitoring.html", "🌍 Environment Monitoring"],
             ["exercise.html", "💪 Exercise"], ["procedures.html", "🩺 Guided Procedures"],
             ["records.html", "📋 Medical Records"], ["offline.html", "🛰️ Mission Autonomy"], ["emergency.html", "🚨 Emergency Center"],
             ["alerts.html", "🔔 Smart Alerts"], ["messages.html", "💬 Crew Communications"]
@@ -289,6 +290,26 @@ class GlobalHeader {
         ];
         const links = doctor ? doctorLinks : astronautLinks;
         const page = window.location.pathname.split("/").pop() || (doctor ? "medical-center.html" : "index.html");
+        document.querySelectorAll("body > aside").forEach((sidebar, index) => {
+            sidebar.id ||= index === 0 ? "app-sidebar" : `app-sidebar-${index + 1}`;
+            sidebar.setAttribute("aria-label", doctor ? "Medical navigation" : "Astronaut navigation");
+            sidebar.querySelectorAll(".logo-area").forEach(logo => logo.remove());
+            const list = sidebar.querySelector(".nav-links");
+            if (list && list.parentElement?.tagName !== "NAV") {
+                const nav = document.createElement("nav");
+                nav.className = "app-sidebar-nav";
+                nav.setAttribute("aria-label", doctor ? "Medical navigation" : "Astronaut navigation");
+                list.before(nav);
+                nav.append(list);
+            }
+            if (!sidebar.querySelector(".sidebar-brand")) {
+                const brand = document.createElement("a");
+                brand.className = "sidebar-brand";
+                brand.href = doctor ? "medical-center.html" : "index.html";
+                brand.innerHTML = '<span class="sidebar-brand-mark" aria-hidden="true">⚡</span><span><strong>ASTRA Health</strong><small>MISSION HEALTH SYSTEM</small></span>';
+                sidebar.prepend(brand);
+            }
+        });
         document.querySelectorAll("aside .nav-links").forEach(list => {
             list.setAttribute("aria-label", doctor ? "Medical navigation" : "Astronaut navigation");
             list.innerHTML = links.map(([href, label]) => `<li${page === href ? ' class="active"' : ''}><a href="${href}"${page === href ? ' aria-current="page"' : ''}>${label}</a></li>`).join("");
@@ -314,6 +335,33 @@ class GlobalHeader {
         window.addEventListener("astra:modechange", () => {
             if (document.body.classList.contains("medical-console")) window.location.reload();
         });
+
+        document.addEventListener("click", event => {
+            const toggle = event.target.closest("#sidebarToggle");
+            const sidebar = document.getElementById("app-sidebar");
+            if (toggle && sidebar) {
+                const open = document.body.classList.toggle("sidebar-open");
+                toggle.setAttribute("aria-expanded", String(open));
+                toggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+                sidebar.inert = !open && window.matchMedia("(max-width: 980px)").matches;
+                return;
+            }
+            if (document.body.classList.contains("sidebar-open") && (event.target.closest("#app-sidebar a") || !event.target.closest("#app-sidebar"))) {
+                document.body.classList.remove("sidebar-open");
+                document.getElementById("sidebarToggle")?.setAttribute("aria-expanded", "false");
+                if (sidebar && window.matchMedia("(max-width: 980px)").matches) sidebar.inert = true;
+            }
+        });
+        document.addEventListener("keydown", event => {
+            if (event.key !== "Escape" || !document.body.classList.contains("sidebar-open")) return;
+            document.body.classList.remove("sidebar-open");
+            const toggle = document.getElementById("sidebarToggle");
+            toggle?.setAttribute("aria-expanded", "false");
+            toggle?.focus();
+            const sidebar = document.getElementById("app-sidebar");
+            if (sidebar && window.matchMedia("(max-width: 980px)").matches) sidebar.inert = true;
+        });
+        window.addEventListener("resize", () => this.syncSidebarState());
 
         document.addEventListener('click', (e) => {
             const pill = document.getElementById('profilePillToggle');
@@ -433,6 +481,17 @@ class GlobalHeader {
         window.addEventListener('storage', () => {
             this.mount();
         });
+    }
+
+    syncSidebarState() {
+        const sidebar = document.getElementById("app-sidebar");
+        if (!sidebar) return;
+        const mobile = window.matchMedia("(max-width: 980px)").matches;
+        if (!mobile) {
+            document.body.classList.remove("sidebar-open");
+            document.getElementById("sidebarToggle")?.setAttribute("aria-expanded", "false");
+        }
+        sidebar.inert = mobile && !document.body.classList.contains("sidebar-open");
     }
 }
 
