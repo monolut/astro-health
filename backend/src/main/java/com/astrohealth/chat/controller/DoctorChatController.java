@@ -11,7 +11,6 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/v1/doctors/me/conversations")
 @RequiredArgsConstructor
-@CrossOrigin("*")
 public class DoctorChatController {
     private final ChatService chatService;
     @GetMapping public List<ConversationResponse> list() { return chatService.list(); }

@@ -16,7 +16,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/astronauts/me/quick-updates")
 @RequiredArgsConstructor
-@CrossOrigin("*")
 public class QuickUpdateController {
 
     private final HealthMetricService healthMetricService;

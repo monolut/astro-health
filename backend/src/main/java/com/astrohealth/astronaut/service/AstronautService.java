@@ -30,9 +30,10 @@ public class AstronautService {
     private final UserRepository userRepository;
 
     @Transactional(readOnly = true)
-    public AstronautResponse getAstronautById(Long id) {
+    public AstronautResponse getAstronautById() {
 
         User currentUser = getCurrentUser();
+        Long id = currentUser.getAstronaut().getId();
 
         Astronaut astronaut = astronautRepository.findById(id)
                 .orElseThrow(() ->

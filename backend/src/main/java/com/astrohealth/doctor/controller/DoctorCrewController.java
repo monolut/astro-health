@@ -13,7 +13,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/doctor/crew")
 @RequiredArgsConstructor
-@CrossOrigin("*")
 public class DoctorCrewController {
 
     private final DoctorCrewService doctorCrewService;

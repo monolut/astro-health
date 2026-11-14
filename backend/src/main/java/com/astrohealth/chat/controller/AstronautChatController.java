@@ -12,7 +12,6 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/v1/astronauts/me/conversations")
 @RequiredArgsConstructor
-@CrossOrigin("*")
 public class AstronautChatController {
     private final ChatService chatService;
     @GetMapping public List<ConversationResponse> list() { return chatService.list(); }
