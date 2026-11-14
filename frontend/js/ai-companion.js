@@ -45,7 +45,7 @@ class AICompanion {
                     reply = "Jurnalul local de alerte nu poate fi citit. Starea medicală nu poate fi dedusă.";
                 }
             } else if (lower.includes("somn") || lower.includes("obosit")) {
-                reply = "Nu am acces la o evaluare clinică a somnului. Consultă Sleep & Recovery și urmează planul misiunii.";
+                reply = "Datele de somn nu sunt evaluate clinic aici. Consultă medicul misiunii și urmează protocoalele aprobate.";
             } else if (lower.includes("radia")) {
                 reply = "Nu există o conexiune la telemetrie de radiații în acest modul. Consultă Environment Monitoring și procedura oficială.";
             }

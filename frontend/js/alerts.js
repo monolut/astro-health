@@ -154,7 +154,7 @@ class SmartAlertsManager {
                     id: "alt-01",
                     title: "Repeated Insufficient Sleep Duration",
                     severity: "MEDIUM",
-                    category: "Sleep & Recovery",
+                    category: "Sleep metrics",
                     description: "DEMO DATA: exemplu static de durată redusă a somnului; nu provine dintr-o măsurare conectată.",
                     triggerParam: "Sleep Duration",
                     observedVal: "5.4 hours",

@@ -199,7 +199,7 @@ class GlobalHeader {
         const astronautLinks = [
             ["index.html", "📊 Dashboard"], ["twin.html", "🧬 Digital Twin"], ["telemetry.html", "📈 Telemetry"],
             ["ai.html", "🤖 AI Companion"], ["insights.html", "🛡️ Insights & Risks"], ["assessment.html", "📝 Self-Assessment"],
-            ["sleep.html", "🌙 Sleep & Recovery"], ["exercise.html", "💪 Exercise"], ["procedures.html", "🩺 Guided Procedures"],
+            ["exercise.html", "💪 Exercise"], ["procedures.html", "🩺 Guided Procedures"],
             ["records.html", "📋 Medical Records"], ["offline.html", "🛰️ Mission Autonomy"], ["emergency.html", "🚨 Emergency Center"],
             ["alerts.html", "🔔 Smart Alerts"], ["messages.html", "💬 Crew Communications"]
         ];
