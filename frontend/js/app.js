@@ -7,6 +7,11 @@ class App {
     async init() {
         const user = window.authService?.getCurrentUser();
         this.user = user;
+        const userName = user?.fullName || user?.email?.split?.("@")[0] || "astronaut";
+        const nameTarget = document.getElementById("dashboardUserName");
+        if (nameTarget) nameTarget.textContent = userName.split(/\s+/)[0];
+        const missionDay = document.getElementById("missionDay");
+        if (missionDay) missionDay.textContent = DEMO_DATA.mission?.day ?? "—";
         if (apiService.isApiMode) {
             if (user?.role === "DOCTOR") {
                 const controls = document.getElementById("dashboardCrewControls");
@@ -30,7 +35,9 @@ class App {
             }
         } else {
             this.astronauts = DEMO_DATA.astronauts;
-            this.currentAstronautId = this.astronauts[0]?.id || null;
+            this.currentAstronautId = this.astronauts.find(astronaut =>
+                astronaut.id === user?.astronautId || astronaut.userId === user?.id || astronaut.name === user?.fullName
+            )?.id || this.astronauts[0]?.id || null;
         }
 
         await this.loadData();
@@ -80,6 +87,13 @@ class App {
                 }
             } else {
                 this.renderAlerts(DEMO_DATA.alerts);
+                const key = `astra_smart_alerts_${this.currentAstronautId}`;
+                try {
+                    const alerts = JSON.parse(localStorage.getItem(key) || "[]").filter(alert => alert.status !== "RESOLVED");
+                    this.renderAlertWidget(alerts);
+                } catch {
+                    this.renderAlertWidget([]);
+                }
             }
         } catch (error) {
             this.renderVitals(null);
@@ -95,16 +109,36 @@ class App {
         const container = document.getElementById("dashboardAlertsContent");
         if (!container) return;
         const active = alerts.filter(alert => alert.status !== "RESOLVED");
-        if (!active.length) { container.textContent = "Nu sunt alerte active returnate de backend pentru acest astronaut."; return; }
-        container.innerHTML = active.slice(0, 4).map(alert => `<div class="alert-item"><strong>${escapeHtml(alert.severity)} · ${escapeHtml(alert.title)}</strong><br><span>${escapeHtml(alert.status)} · ${escapeHtml(alert.createdAt)}</span></div>`).join("");
+        if (!active.length) {
+            container.innerHTML = '<p class="dashboard-alert-empty">Nu sunt observații active pentru profilul selectat. Lipsa alertelor nu confirmă o stare medicală.</p>';
+            return;
+        }
+        container.replaceChildren(...active.slice(0, 2).map(alert => {
+            const row = document.createElement("div");
+            row.className = "dashboard-alert-item";
+            row.dataset.severity = String(alert.severity || alert.level || "INFO").toUpperCase();
+            const indicator = document.createElement("span");
+            indicator.className = "alert-indicator";
+            const message = document.createElement("p");
+            message.textContent = `${alert.severity || alert.level || "Observație"} · ${alert.title || alert.message || "Alertă fără titlu"}`;
+            const link = document.createElement("a");
+            link.href = "alerts.html";
+            link.textContent = "Detalii";
+            row.append(indicator, message, link);
+            return row;
+        }));
     }
 
     renderDashboardCheckins(checkins, error = "") {
         const container = document.getElementById("dashboardCheckinsContent");
         if (!container) return;
-        if (!Array.isArray(checkins)) { container.textContent = error || "Status indisponibil."; return; }
+        if (!Array.isArray(checkins)) {
+            container.innerHTML = `<p class="dashboard-alert-empty">${escapeHtml(error || "Statusul check-in-urilor nu este disponibil.")}</p><p class="checkin-footer">Poți înregistra cum te simți din pagina Self-Assessment. <a href="assessment.html">Deschide check-in-ul →</a></p>`;
+            return;
+        }
         const completed = new Set(checkins.map(item => item.type));
-        container.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">${["MORNING","AFTERNOON","EVENING"].map(type => `<div class="metric-card"><strong>${type}</strong><div>${completed.has(type) ? "Finalizat" : "În așteptare"}</div></div>`).join("")}</div><a href="assessment.html" style="display:inline-block;margin-top:10px;color:var(--accent-cyan)">Deschide Check-ins →</a>`;
+        const steps = [["MORNING", "Dimineață"], ["AFTERNOON", "După-amiază"], ["EVENING", "Seară"]];
+        container.innerHTML = `<div class="checkin-steps">${steps.map(([type, label]) => `<div class="checkin-step${completed.has(type) ? " is-complete" : ""}"><span class="checkin-step-mark">${completed.has(type) ? "✓" : "·"}</span><span>${label}</span></div>`).join("")}</div><p class="checkin-footer">${completed.size ? `${completed.size} din 3 check-in-uri înregistrate azi.` : "Niciun check-in înregistrat azi."}<a href="assessment.html">Continuă →</a></p>`;
     }
 
     latestVitals(metrics) {
@@ -142,22 +176,14 @@ class App {
         grid.innerHTML = "";
 
         const mapping = [
-            {key: "heartRate", label: "Ritm Cardiac"},
-            {key: "spo2", label: "Oxigen (SpO2)"},
-            {key: "bloodPressure", label: "Tensiune Arterială"},
-            {key: "temperature", label: "Temperatură"}, {key: "glucose", label: "Glicemie"}, {key: "cardiovascular", label: "Status cardiovascular · scor"},
-            {key: "weight", label: "Greutate"}, {key: "bmi", label: "BMI"}, {key: "boneDensity", label: "Densitate osoasă"}, {key: "muscleMass", label: "Masă musculară"},
-            {key: "sleep", label: "Durată Somn"}, {key: "sleepQuality", label: "Calitate Somn"},
-            {key: "recovery", label: "Recuperare"}, {key: "exercise", label: "Exercițiu"},
-            {key: "mood", label: "Stare Emoțională"}, {key: "wellbeing", label: "Stare de bine"},
-            {key: "stress", label: "Nivel Stres"}, {key: "fatigue", label: "Oboseală"},
-            {key: "water", label: "Hidratare · aport apă"}, {key: "calories", label: "Aport caloric"}, {key: "nutrition", label: "Scor nutriție"}, {key: "hydration", label: "Status hidratare"},
-            {key: "radiation", label: "Expunere radiații"}, {key: "oxygen", label: "Oxigen cabină"}, {key: "co2", label: "CO₂ cabină"},
-            {key: "cabinTemperature", label: "Temperatură cabină"}, {key: "cabinHumidity", label: "Umiditate cabină"}, {key: "cabinPressure", label: "Presiune cabină"}
+            {key: "heartRate", label: "Ritm cardiac", accent: "#50d8df"},
+            {key: "spo2", label: "Oxigen în sânge", accent: "#66c9c3"},
+            {key: "bloodPressure", label: "Tensiune arterială", accent: "#86a8df"},
+            {key: "temperature", label: "Temperatură corporală", accent: "#d9a977"}
         ];
 
         if (!vitals || typeof vitals !== "object") {
-            grid.innerHTML = `<div class="metric-card"><div class="metric-title">${apiService.isApiMode ? "Date indisponibile" : "Date demo indisponibile"}</div><div class="metric-value">UNAVAILABLE</div><div class="metric-status">${apiService.isApiMode ? "Reîncearcă după conectarea backendului" : "Date demonstrative indisponibile"}</div></div>`;
+            grid.innerHTML = `<div class="vital-placeholder">${apiService.isApiMode ? "Datele nu sunt disponibile momentan. Încearcă din nou după conectarea backendului." : "Datele demonstrative nu sunt disponibile momentan."}</div>`;
             return;
         }
         mapping.forEach(m => {
@@ -165,21 +191,20 @@ class App {
             if (!item && !apiService.isApiMode) return;
 
             const card = document.createElement("div");
-            card.className = "metric-card";
+            card.className = "dashboard-vital-card";
+            card.style.setProperty("--vital-accent", m.accent);
             if (!item) {
-                card.innerHTML = `<div class="metric-title">${escapeHtml(m.label)}</div><div class="metric-value">Not available</div><div class="metric-status">Nicio măsurătoare returnată de backend</div>`;
+                card.innerHTML = `<div class="vital-label">${escapeHtml(m.label)}</div><div class="vital-reading"><strong>—</strong></div><div class="vital-meta"><span class="vital-status-dot"></span>Nicio măsurătoare disponibilă</div>`;
                 grid.appendChild(card);
                 return;
             }
-            card.innerHTML = `
-                <div class="metric-title">${escapeHtml(m.label)}</div>
-                <div class="metric-value">${escapeHtml(item.value)} <span style="font-size:0.9rem; color:var(--text-muted);">${escapeHtml(item.unit)}</span></div>
-                <div class="metric-status status-${escapeHtml(item.status)}">${escapeHtml(item.status).toUpperCase()}</div>
-                <div style="font-size:.7rem;color:var(--text-muted)">${item.source === "SIMULATED" ? "DEMO · simulare" : "Sursă"}: ${escapeHtml(item.source || "necunoscută")} · ${escapeHtml(item.measuredAt ? new Date(item.measuredAt).toLocaleString("ro-RO") : "timp indisponibil")}</div>
-            `;
+            const time = item.measuredAt ? new Date(item.measuredAt).toLocaleString("ro-RO", {dateStyle:"short",timeStyle:"short"}) : "timp indisponibil";
+            card.innerHTML = `<div class="vital-label">${escapeHtml(m.label)}</div><div class="vital-reading"><strong>${escapeHtml(item.value)}</strong><span>${escapeHtml(item.unit || "")}</span></div><div class="vital-meta"><span class="vital-status-dot"></span>${item.source === "SIMULATED" ? "DEMO · " : ""}${escapeHtml(time)}</div>`;
             grid.appendChild(card);
         });
-        if (!grid.children.length) grid.innerHTML = `<div class="metric-card"><div class="metric-title">Măsurători</div><div class="metric-value">${apiService.isApiMode ? "Niciuna disponibilă" : "N/A"}</div><div class="metric-status">${apiService.isApiMode ? "Backendul nu a returnat date pentru acest utilizator" : "Nu există date demo pentru profil"}</div></div>`;
+        const dates = mapping.map(item => vitals[item.key]?.measuredAt).filter(Boolean).map(value => new Date(value).getTime()).filter(Number.isFinite);
+        const updated = document.getElementById("dashboardUpdatedAt");
+        if (updated) updated.textContent = dates.length ? new Date(Math.max(...dates)).toLocaleTimeString("ro-RO", {hour:"2-digit", minute:"2-digit"}) : (apiService.isApiMode ? "Așteaptă date" : "Date demonstrative");
     }
 
     renderAlerts(alerts) {

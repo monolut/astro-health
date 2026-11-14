@@ -63,9 +63,9 @@ class NasaDataPage {
     safeNasaLink(value, label) { try { const url = new URL(value); return url.protocol === "https:" && (url.hostname === "nasa.gov" || url.hostname.endsWith(".nasa.gov")) ? `<a href="${escapeHtml(url.href)}" target="_blank" rel="noopener">${label}</a>` : ""; } catch (_) { return ""; } }
     renderDashboardEvents(rows) {
         const container = document.getElementById("dashboardNasaEvents"); if (!container) return;
-        container.innerHTML = rows?.length ? rows.slice(0, 3).map(row => `<div class="nasa-mini-event"><strong>${escapeHtml(row.eventType)} · ${escapeHtml(row.title)}</strong><br><small>${this.date(row.eventDate)} · NASA DONKI</small></div>`).join("") : "No stored DONKI events. Space weather is not a personal dose measurement.";
+        container.innerHTML = rows?.length ? rows.slice(0, 2).map(row => `<div class="nasa-mini-event"><strong>${escapeHtml(row.eventType)} · ${escapeHtml(row.title)}</strong><small>${this.date(row.eventDate)} · NASA DONKI</small></div>`).join("") : "Nu există evenimente NASA salvate. Mediul spațial nu indică doza personală de radiații.";
     }
-    async loadDashboardContext() { if (!document.getElementById("dashboardNasaEvents")) return; try { this.renderDashboardEvents(await apiService.getNasaEvents({})); } catch (error) { document.getElementById("dashboardNasaEvents").textContent = `NASA context unavailable: ${error.message}`; } }
+    async loadDashboardContext() { if (!document.getElementById("dashboardNasaEvents")) return; try { this.renderDashboardEvents(await apiService.getNasaEvents({})); } catch (error) { document.getElementById("dashboardNasaEvents").textContent = `Contextul NASA nu este disponibil: ${error.message}`; } }
     async loadEmbeddedContext() {
         const eventsBox = document.getElementById("nasaContextEvents"), researchBox = document.getElementById("nasaContextResearch");
         if (!eventsBox && !researchBox) return;
