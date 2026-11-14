@@ -44,6 +44,9 @@ class MedicalRecordsManager {
                 if (symptomForm) symptomForm.hidden = true;
                 if (symptomNotice) symptomNotice.textContent = "Înregistrarea simptomelor de către medic nu este disponibilă: API-ul nu expune un endpoint pentru aceasta.";
             }
+        } else {
+            const notice = document.getElementById("recordsDataNotice");
+            if (notice) notice.textContent = "Datele DEMO sunt simulate; notele personale sunt salvate numai în acest browser.";
         }
         const select = document.getElementById("astronautSelect");
         if (select) {
@@ -83,6 +86,15 @@ class MedicalRecordsManager {
             this.renderAll();
         });
         document.getElementById("metricChartSelect")?.addEventListener("change", () => this.renderCharts());
+        document.getElementById("openSymptomForm")?.addEventListener("click", () => {
+            const details = document.getElementById("symptomDetails");
+            details.open = true;
+            document.getElementById("symptomSection").scrollIntoView({behavior:"smooth", block:"center"});
+            window.setTimeout(() => document.getElementById("symptomType")?.focus(), 250);
+        });
+        document.querySelector(".records-trends-disclosure")?.addEventListener("toggle", event => {
+            if (event.currentTarget.open) window.setTimeout(() => this.renderCharts(), 30);
+        });
         document.getElementById("recordsRefreshBtn")?.addEventListener("click", async event => {
             const button = event.currentTarget;
             button.disabled = true; button.classList.add("is-loading");
@@ -298,24 +310,25 @@ class MedicalRecordsManager {
         const symptoms = this.getSymptoms();
         const grid = document.getElementById("medicalOverviewGrid");
         if (!grid) return;
-        const validTimes = measurements.filter((item) => !/demo|simulat/i.test(String(item.source))).map((item) => new Date(item.timestamp)).filter((date) => !Number.isNaN(date.getTime()));
-        const latestTime = validTimes.length ? new Date(Math.max(...validTimes.map((date) => date.getTime()))).toLocaleString("ro-RO") : "Indisponibil";
+        const validTimes = measurements.map(item => new Date(item.timestamp)).filter(date => !Number.isNaN(date.getTime()));
+        const latestTime = validTimes.length ? new Date(Math.max(...validTimes.map(date => date.getTime()))).toLocaleString("ro-RO", {dateStyle:"short", timeStyle:"short"}) : "Fără date";
+        const metricTypes = new Set(measurements.map(item => item.type)).size;
 
         grid.innerHTML = `
             <div class="metric-card">
-                <div class="metric-title">Total Măsurători</div>
+                <div class="metric-title">Înregistrări în perioada selectată</div>
                 <div class="metric-val">${measurements.length}</div>
             </div>
             <div class="metric-card">
-                <div class="metric-title">Simptome Raportate</div>
+                <div class="metric-title">Note personale · doar locale</div>
                 <div class="metric-val" style="color: var(--accent-yellow);">${symptoms.length}</div>
             </div>
             <div class="metric-card">
-                <div class="metric-title">Evenimente Medicale</div>
-                <div class="metric-val" style="color: var(--accent-cyan);">${measurements.length + symptoms.length}</div>
+                <div class="metric-title">Tipuri de indicatori</div>
+                <div class="metric-val" style="color: var(--accent-cyan);">${metricTypes}</div>
             </div>
             <div class="metric-card">
-                <div class="metric-title">Ultima Actualizare Dosar</div>
+                <div class="metric-title">Cea mai recentă măsurătoare</div>
                 <div class="metric-val" style="font-size: 0.9rem; margin-top: 5px;">${escapeHtml(latestTime)}</div>
             </div>
         `;
@@ -339,7 +352,6 @@ class MedicalRecordsManager {
             const tr = document.createElement("tr");
             tr.innerHTML = `
                 <td><strong>${escapeHtml(m.type)}</strong></td>
-                <td style="font-family: var(--font-tech); color: var(--accent-cyan);">${escapeHtml(m.value)}</td>
                 <td>${escapeHtml(m.unit ? `${m.value} ${m.unit}` : m.value)}</td>
                 <td>${escapeHtml(this.formatDate(m.timestamp))}</td>
                 <td><span class="records-source-tag">${escapeHtml(m.source)}</span></td>
@@ -398,7 +410,12 @@ class MedicalRecordsManager {
     renderLatestMeasurements() {
         const container = document.getElementById("latestMeasurements");
         if (!container) return;
-        const measurements = this.getAllMeasurements().slice(0, 5);
+        const latestByType = new Map();
+        this.getAllMeasurements().forEach(item => { if (!latestByType.has(item.type)) latestByType.set(item.type, item); });
+        const measurements = [...latestByType.values()].slice(0, 6);
+        const period = document.getElementById("trendsPeriod")?.value || "30";
+        const periodLabel = document.getElementById("latestPeriodLabel");
+        if (periodLabel) periodLabel.textContent = period === "all" ? "TOT ISTORICUL" : `ULTIMELE ${period} ZILE`;
         container.replaceChildren();
         if (!measurements.length) {
             const empty = document.createElement("p"); empty.className = "records-empty";
