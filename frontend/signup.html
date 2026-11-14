@@ -24,21 +24,23 @@
 
     <section class="auth-card auth-card--wide" aria-labelledby="signupTitle">
         <a class="auth-brand-inline" href="login.html"><span class="auth-brand-mark" aria-hidden="true">✦</span> ASTROHEALTH <span aria-hidden="true">/</span> Înregistrare securizată</a>
-        <div class="auth-card-head">
-            <span class="auth-card-kicker">Cont nou pentru echipaj</span>
-            <h2 id="signupTitle">Creează-ți contul</h2>
-            <p>Folosește adresa de email și codul de acces al echipajului atribuite ție.</p>
-        </div>
-        <div id="errorAlert" class="auth-alert" aria-live="polite"></div>
         <form id="signupForm" class="auth-form">
-            <div class="auth-form-grid">
-                <div class="form-group">
+            <div class="auth-signup-heading-row">
+                <div class="auth-card-head">
+                    <span class="auth-card-kicker">Cont nou pentru echipaj</span>
+                    <h2 id="signupTitle">Creează-ți contul</h2>
+                    <p>Folosește adresa de email și codul de acces al echipajului atribuite ție.</p>
+                </div>
+                <div class="form-group auth-signup-role">
                     <label for="accountRole">Tipul contului</label>
                     <select id="accountRole" class="auth-role-select" required>
                         <option value="ASTRONAUT">Astronaut</option>
                         <option value="DOCTOR">Medic</option>
                     </select>
                 </div>
+            </div>
+            <div id="errorAlert" class="auth-alert" aria-live="polite"></div>
+            <div class="auth-form-grid">
                 <div class="form-group" id="fullNameGroup">
                     <label for="fullName">Nume complet</label>
                     <input type="text" id="fullName" autocomplete="name" maxlength="150" placeholder="ex. Alex Rivera">
@@ -68,12 +70,11 @@
                     <input type="text" id="nationality" maxlength="100" autocomplete="country-name" placeholder="">
                 </div>
             </div>
-            <p class="auth-helper" id="registrationModeHint">Conturile de astronaut pot fi create în modul demo local. Înregistrarea medicilor necesită backend-ul activ și un cod de echipaj autorizat.</p>
             <label class="auth-check" for="terms"><input type="checkbox" id="terms" required><span>Confirm că am autorizarea misiunii pentru a folosi acest cont.</span></label>
             <button class="auth-submit" type="submit">Creează contul <span aria-hidden="true">↗</span></button>
             <p class="auth-links auth-links-center">Ai deja un cont? <a href="login.html">Autentifică-te</a></p>
         </form>
-        <label class="auth-mode" for="apiModeToggle"><input id="apiModeToggle" type="checkbox"><span><strong>Conectare la backend-ul activ</strong><br>Necesară pentru înregistrarea medicilor și conturile de echipaj autorizate.</span></label>
+        <label class="auth-mode" for="apiModeToggle"><input id="apiModeToggle" type="checkbox"><span><strong>Conectare la backend-ul activ</strong><br><span id="registrationModeHint">Conturile de astronaut pot fi create în modul demo local. Pentru utilizarea backend-ului, activează conectarea la backend.</span></span></label>
     </section>
 </main>
 <script src="js/api.js"></script>
