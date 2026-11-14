@@ -4,8 +4,18 @@ class AICompanion {
         this.input = document.getElementById("chatInput");
         this.sendBtn = document.getElementById("sendChatBtn");
         this.astronautSelect = document.getElementById("astronautSelect");
+        if (window.apiService?.isApiMode) {
+            this.renderBackendNotice();
+            return;
+        }
         if (this.sendBtn) this.sendBtn.dataset.maitriBound = "true";
         this.initListeners();
+    }
+
+    renderBackendNotice() {
+        if (this.chatBox) this.chatBox.innerHTML = '<div role="status" class="ai-message system">Backend-ul nu are un endpoint de conversație MAITRI. Pentru o explicație a unei măsurători, folosește butonul AI Insight din Medical Records; acea explicație este informativă, nu diagnostic.</div>';
+        if (this.input) { this.input.disabled = true; this.input.placeholder = "Chat-ul MAITRI nu este conectat la backend"; }
+        if (this.sendBtn) this.sendBtn.disabled = true;
     }
 
     initListeners() {

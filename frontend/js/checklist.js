@@ -6,9 +6,19 @@ class ChecklistManager {
     }
 
     async init() {
-        const astronauts = DEMO_DATA.astronauts;
+        const apiMode = window.apiService?.isApiMode;
+        const user = window.authService?.getCurrentUser();
+        const astronauts = apiMode ? (user?.role === "ASTRONAUT" && user.astronautId ? [{id:user.astronautId,name:user.fullName || user.email,role:"Astronaut"}] : []) : DEMO_DATA.astronauts;
+        const notice = document.getElementById("checklistPersistenceNotice");
+        if (apiMode && notice) notice.textContent = "Checklist-ul și obiectivele personalizate sunt salvate doar local. Ele nu modifică statusul backend al check-in-urilor; folosește pagina Self-Assessment pentru MORNING / AFTERNOON / EVENING.";
+        if (apiMode && user?.role !== "ASTRONAUT") {
+            if (notice) notice.textContent = "Checklist-ul nu are endpoint backend și este disponibil local doar pentru un astronaut.";
+            document.getElementById("tasksContainer").textContent = "Backend-ul nu oferă checklist pentru rolul medic.";
+            return;
+        }
+        if (apiMode) this.currentAstronautId = String(user.astronautId);
         const select = document.getElementById("astronautSelect");
-        if (select) {
+        if (select && !apiMode) {
             select.innerHTML = "";
             astronauts.forEach(ast => {
                 const opt = document.createElement("option");
@@ -51,6 +61,8 @@ class ChecklistManager {
             } catch (e) { /* fallback */
             }
         }
+
+        if (window.apiService?.isApiMode) return [];
 
         const defaultTasks = [
             {
@@ -159,6 +171,11 @@ class ChecklistManager {
     }
 
     saveEmotionalCheckin() {
+        if (window.apiService?.isApiMode) {
+            alert("Acesta nu este un check-in backend. Pentru check-in MORNING / AFTERNOON / EVENING, folosește pagina Self-Assessment.");
+            window.location.href = "assessment.html";
+            return;
+        }
         const mood = document.getElementById("checkinMood").value;
         const stress = document.getElementById("checkinStress").value;
         alert(`Check-in emoțional înregistrat: Dispoziție [${mood}], Stres [${stress}]. Salvat local.`);

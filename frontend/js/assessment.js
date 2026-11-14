@@ -2,18 +2,20 @@ class SelfAssessmentManager {
     constructor() {
         this.currentAstronautId = "ast-01";
         this.explicitMetricSelections = new Set();
+        this.todayCheckIns = [];
         this.init();
     }
 
     async init() {
         const user = window.authService?.getCurrentUser();
         if (window.apiService?.isApiMode) {
-            if (!user?.astronautId) {
+            if (user?.role !== "ASTRONAUT" || !user?.astronautId) {
                 const form = document.getElementById("selfAssessmentForm");
-                if (form) form.innerHTML = '<p role="status">Self-assessment-ul este disponibil conturilor de astronaut. Conturile medicale pot consulta rosterul și măsurătorile din Medical Center.</p>';
+                if (form) form.innerHTML = '<p role="status">Check-in-urile sunt disponibile conturilor de astronaut. Conturile medicale pot consulta echipajul și măsurătorile în Medical Operations.</p>';
                 return;
             }
             this.currentAstronautId = user.astronautId;
+            this.configureBackendCheckins();
         }
         const astronauts = window.apiService?.isApiMode
             ? [{id: this.currentAstronautId, name: user.fullName, role: "Astronaut"}]
@@ -74,6 +76,72 @@ class SelfAssessmentManager {
         }
 
         this.renderHistory();
+        if (window.apiService?.isApiMode) this.loadTodayCheckIns();
+    }
+
+    configureBackendCheckins() {
+        const panel = document.getElementById("scheduledCheckinsPanel");
+        if (panel) panel.hidden = false;
+        const group = document.getElementById("checkinTypeGroup");
+        if (group) group.hidden = false;
+        const title = document.getElementById("assessmentFormTitle");
+        if (title) title.textContent = "Check-in zilnic — valori medicale";
+        const notice = document.getElementById("assessmentStorageNotice");
+        if (notice) notice.innerHTML = '<span>Check-in-urile și valorile selectate se salvează în backend. Quick Updates se adaugă separat din Telemetry. Simptomele, notele, temperatura, glicemia și întreruperile de somn nu sunt acceptate de contractul actual și nu vor fi trimise.</span><span id="storageCountBadge" style="font-weight:bold">Backend</span>';
+        const start = document.getElementById("startNewBtn");
+        if (start) start.textContent = "ÎNREGISTREAZĂ CHECK-IN";
+        ["inputTemp", "inputGlucose", "inputSleepInterruptions", "inputNotes"].forEach(id => {
+            const field = document.getElementById(id);
+            const groupElement = field?.closest(".form-group");
+            if (groupElement) groupElement.hidden = true;
+        });
+        const symptoms = document.getElementById("unsupportedSymptomsSection");
+        if (symptoms) symptoms.hidden = true;
+        const form = document.getElementById("selfAssessmentForm");
+        form?.querySelector("button[type='submit']")?.replaceChildren(document.createTextNode("TRIMITE CHECK-IN"));
+        document.getElementById("checkinType")?.addEventListener("change", () => this.updateCheckinFormState());
+    }
+
+    async loadTodayCheckIns() {
+        const list = document.getElementById("scheduledCheckinsList");
+        const message = document.getElementById("scheduledCheckinsMessage");
+        if (list) list.textContent = "Se încarcă check-in-urile de astăzi…";
+        try {
+            this.todayCheckIns = await window.apiService.getTodayCheckIns();
+            this.renderCheckinSchedule();
+            this.updateCheckinFormState();
+        } catch (error) {
+            if (list) list.textContent = "Nu s-a putut încărca statusul check-in-urilor.";
+            if (message) message.textContent = error.message;
+        }
+    }
+
+    renderCheckinSchedule() {
+        const list = document.getElementById("scheduledCheckinsList");
+        if (!list) return;
+        const types = ["MORNING", "AFTERNOON", "EVENING"];
+        list.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">${types.map(type => {
+            const completed = this.todayCheckIns.some(checkin => checkin.type === type);
+            const checkin = this.todayCheckIns.find(item => item.type === type);
+            return `<button type="button" class="btn-action checkin-select" data-type="${type}" ${completed ? "disabled" : ""} style="text-align:left;min-height:56px;${completed ? "opacity:.7" : ""}">${type}<br><small>${completed ? `Finalizat · ${checkin?.submittedAt ? new Date(checkin.submittedAt).toLocaleTimeString("ro-RO", {hour:"2-digit",minute:"2-digit"}) : "astăzi"}` : "În așteptare · începe check-in"}</small></button>`;
+        }).join("")}</div>`;
+        list.querySelectorAll(".checkin-select:not(:disabled)").forEach(button => button.addEventListener("click", () => {
+            const typeSelect = document.getElementById("checkinType");
+            if (typeSelect) typeSelect.value = button.dataset.type;
+            this.updateCheckinFormState();
+            const form = document.getElementById("assessmentFormContainer");
+            if (form) form.style.display = "block";
+            form?.scrollIntoView({behavior:"smooth", block:"start"});
+        }));
+    }
+
+    updateCheckinFormState() {
+        const type = document.getElementById("checkinType")?.value;
+        const alreadySubmitted = this.todayCheckIns.some(checkin => checkin.type === type);
+        const submit = document.querySelector("#selfAssessmentForm button[type='submit']");
+        if (submit) submit.disabled = alreadySubmitted;
+        const message = document.getElementById("scheduledCheckinsMessage");
+        if (message) message.textContent = alreadySubmitted ? `${type} a fost deja trimis astăzi. Backend-ul nu acceptă o a doua trimitere pentru același tip.` : "Selectează valorile măsurate, apoi trimite check-in-ul ales.";
     }
 
     checkEmergencySymptoms() {
@@ -111,14 +179,16 @@ class SelfAssessmentManager {
             }
         };
 
-        const evaluation = this.evaluateAssessment(formData);
+        const evaluation = window.apiService?.isApiMode
+            ? {status: "Check-in medical transmis backend-ului", recommendations: []}
+            : this.evaluateAssessment(formData);
         formData.status = evaluation.status;
         formData.recommendations = evaluation.recommendations;
 
         let result;
         if (window.apiService?.isApiMode) {
             const metricInputs = [
-                ["inputHeartRate", "HEART_RATE", "bpm"], ["inputSysBP", "BLOOD_PRESSURE_SYSTOLIC", "mmHg"],
+                ["inputHeartRate", "HEART_RATE", "bpm"], ["inputSpO2", "SPO2", "%"], ["inputSysBP", "BLOOD_PRESSURE_SYSTOLIC", "mmHg"],
                 ["inputDiaBP", "BLOOD_PRESSURE_DIASTOLIC", "mmHg"], ["inputSleepHours", "SLEEP_DURATION", "h"],
                 ["inputSleepQuality", "SLEEP_QUALITY", "score"], ["inputFatigue", "FATIGUE_LEVEL", "score"],
                 ["inputMood", "MOOD_LEVEL", "score"], ["inputStress", "STRESS_LEVEL", "score"],
@@ -153,35 +223,45 @@ class SelfAssessmentManager {
                 };
             }).filter(Boolean);
             if (!entries.length) {
-                alert("Introdu cel puțin o măsurătoare acceptată de backend.");
+                alert("Alege explicit cel puțin o măsurătoare acceptată de backend pentru check-in.");
                 return;
             }
+            const type = document.getElementById("checkinType")?.value;
+            const now = new Date();
+            const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
             const submitButton = document.querySelector("#selfAssessmentForm button[type='submit']");
             if (submitButton) {
                 submitButton.disabled = true;
                 submitButton.textContent = "Se salvează…";
             }
             try {
-                const saved = [];
-                for (const metric of entries) saved.push(await window.apiService.createMetric(this.currentAstronautId, metric));
+                const saved = await window.apiService.createCheckIn({type, date, metrics: entries});
                 result = {
                     success: true,
                     data: {
-                        createdAt: saved[0]?.createdAt || new Date().toISOString(),
-                        id: `metric-${saved[0]?.id}`,
-                        metrics: saved, ...formData,
-                        status: evaluation.status,
-                        recommendations: evaluation.recommendations,
+                        createdAt: saved.submittedAt || new Date().toISOString(),
+                        id: `checkin-${saved.id}`,
+                        checkinType: saved.type || type,
+                        metrics: saved.metrics || entries,
+                        vitals: {heartRate: "-", sysBP: "-", diaBP: "-"},
+                        sleep: {hours: "-"}, wellbeing: {}, symptoms: {list: []},
+                        status: `Check-in ${saved.type || type} salvat în backend`,
+                        recommendations: [],
                         persistedInBackend: true
                     }
                 };
+                const index = new Map(entries.map(metric => [metric.metricType, metric.value]));
+                result.data.vitals.heartRate = index.get("HEART_RATE") ?? "-";
+                result.data.vitals.sysBP = index.get("BLOOD_PRESSURE_SYSTOLIC") ?? "-";
+                result.data.vitals.diaBP = index.get("BLOOD_PRESSURE_DIASTOLIC") ?? "-";
+                result.data.sleep.hours = index.get("SLEEP_DURATION") ?? "-";
             } catch (error) {
-                alert(`Salvarea în backend a eșuat: ${error.message}`);
+                alert(`Trimiterea check-in-ului a eșuat: ${error.message}`);
                 return;
             } finally {
                 if (submitButton) {
                     submitButton.disabled = false;
-                    submitButton.textContent = "SUBMIT ASSESSMENT";
+                    submitButton.textContent = "TRIMITE CHECK-IN";
                 }
             }
         } else {
@@ -193,6 +273,7 @@ class SelfAssessmentManager {
             document.getElementById("assessmentFormContainer").style.display = "none";
             this.renderSummary(result.data);
             this.renderHistory();
+            if (window.apiService?.isApiMode) this.loadTodayCheckIns();
             document.getElementById("selfAssessmentForm").reset();
             this.explicitMetricSelections.clear();
         } else {
@@ -246,8 +327,16 @@ class SelfAssessmentManager {
 
         let symptomsHtml = (data.symptoms.list && data.symptoms.list.length > 0) ? data.symptoms.list.join(', ') : "Niciun simptom selectat.";
 
+        if (data.persistedInBackend) {
+            const metricList = (data.metrics || []).map(metric => `<li>${escapeHtml(metric.metricType)}: <strong>${escapeHtml(metric.value)} ${escapeHtml(metric.unit)}</strong></li>`).join("");
+            container.innerHTML = `<div role="status" style="font-size:.85rem;color:var(--accent-green);margin-bottom:8px">Check-in ${escapeHtml(data.checkinType)} salvat de backend. Aceste valori nu sunt un diagnostic.</div><div style="font-size:.8rem;color:var(--text-muted)">ID ${escapeHtml(data.id)} · ${escapeHtml(data.createdAt)}</div><ul>${metricList}</ul>`;
+            summaryBox.style.display = "block";
+            summaryBox.scrollIntoView({behavior:"smooth"});
+            return;
+        }
+
         container.innerHTML = `
-            <div role="status" style="font-size:.8rem;color:var(--accent-yellow);margin-bottom:8px">${data.persistedInBackend ? "Măsurătorile compatibile au fost salvate în backend. Simptomele, notele, temperatura, glicemia și detaliile de somn neacceptate de API nu sunt persistate." : "Salvat doar în demo local; aceste date nu au fost trimise la backend."}</div>
+            <div role="status" style="font-size:.8rem;color:var(--accent-yellow);margin-bottom:8px">Salvat doar în demo local; aceste date nu au fost trimise la backend.</div>
             <div style="font-size: 0.81rem; color: var(--accent-cyan); font-family: var(--font-tech);">ID Unic: ${escapeHtml(data.id)} | Salvat la: ${escapeHtml(data.createdAt)}</div>
             <div class="form-grid" style="margin-top: 5px;">
                 <div class="summary-card">
@@ -276,31 +365,17 @@ class SelfAssessmentManager {
         let backendError = "";
         if (window.apiService?.isApiMode) {
             try {
-                const metrics = await window.apiService.getMetrics(this.currentAstronautId);
-                const groups = new Map();
-                metrics.forEach((metric) => {
-                    const date = metric.measuredAt || metric.createdAt;
-                    const day = date ? new Date(date).toLocaleDateString("ro-RO", {timeZone: "UTC"}) : "Măsurătoare";
-                    if (!groups.has(day)) groups.set(day, {
-                        id: `api-${metric.id}`,
-                        createdAt: date,
-                        status: "Date persistate în backend",
-                        vitals: {heartRate: "-", sysBP: "-", diaBP: "-"},
-                        sleep: {hours: "-", quality: "N/A"},
-                        wellbeing: {stress: "N/A"},
-                        symptoms: {list: []},
-                        recommendations: [],
-                        metrics: []
-                    });
-                    const row = groups.get(day);
-                    row.metrics.push(metric);
-                    if (metric.metricType === "HEART_RATE") row.vitals.heartRate = metric.value;
-                    if (metric.metricType === "BLOOD_PRESSURE_SYSTOLIC") row.vitals.sysBP = metric.value;
-                    if (metric.metricType === "BLOOD_PRESSURE_DIASTOLIC") row.vitals.diaBP = metric.value;
-                    if (metric.metricType === "SLEEP_DURATION") row.sleep.hours = metric.value;
-                    if (metric.metricType === "STRESS_LEVEL") row.wellbeing.stress = metric.value;
-                });
-                assessments = [...groups.values()];
+                const page = await window.apiService.getCheckIns();
+                assessments = (page?.content || []).map(checkin => ({
+                    id: `checkin-${checkin.id}`,
+                    checkinType: checkin.type,
+                    createdAt: checkin.submittedAt || checkin.date,
+                    status: `Check-in ${checkin.type} · backend`,
+                    metrics: checkin.metrics || [],
+                    vitals: {heartRate: checkin.metrics?.find(m => m.metricType === "HEART_RATE")?.value ?? "-", sysBP: checkin.metrics?.find(m => m.metricType === "BLOOD_PRESSURE_SYSTOLIC")?.value ?? "-", diaBP: checkin.metrics?.find(m => m.metricType === "BLOOD_PRESSURE_DIASTOLIC")?.value ?? "-"},
+                    sleep: {hours: checkin.metrics?.find(m => m.metricType === "SLEEP_DURATION")?.value ?? "-"},
+                    wellbeing: {}, symptoms: {list: []}, recommendations: [], persistedInBackend: true
+                }));
             } catch (error) {
                 backendError = error.message;
                 assessments = [];

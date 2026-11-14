@@ -11,13 +11,10 @@ class SleepManager {
 
     async init() {
         const user = window.authService?.getCurrentUser();
-        let astronauts = DEMO_DATA.astronauts;
-
         if (window.apiService?.isApiMode) {
             try {
-                astronauts = await window.apiService.getAstronauts();
-                this.currentAstronautId = user?.astronautId || "";
-                if (!this.currentAstronautId) throw new Error("Autentifică-te cu un cont de astronaut înainte să înregistrezi somnul.");
+                this.currentAstronautId = user?.role === "ASTRONAUT" ? String(user.astronautId || "") : "";
+                if (!this.currentAstronautId) throw new Error("Înregistrarea somnului este disponibilă doar contului de astronaut autentificat.");
                 const metrics = await window.apiService.getMetrics(this.currentAstronautId);
                 const byDate = new Map();
                 metrics.filter(metric => ["SLEEP_DURATION", "SLEEP_QUALITY", "FATIGUE_LEVEL"].includes(metric.metricType)).forEach(metric => {
@@ -35,6 +32,10 @@ class SleepManager {
                 this.currentAstronautId = user?.astronautId || "";
             }
             document.getElementById("apiStatusTag").textContent = this.apiLoadError ? "API MODE · DATE INDISPONIBILE" : "API MODE · BACKEND CONNECTED";
+            if (this.apiLoadError) {
+                const form = document.getElementById("sleepForm");
+                if (user?.role !== "ASTRONAUT" && form) form.hidden = true;
+            }
         } else {
             document.getElementById("apiStatusTag").textContent = "DEMO MODE · LOCAL STORAGE";
         }
@@ -192,11 +193,11 @@ class SleepManager {
         }
 
         // Salvare locală suplimentară
-        const localLogs = JSON.parse(localStorage.getItem(`${this.storageKeyLocalLogs}_${this.currentAstronautId}`) || "[]");
-        localLogs.unshift({
-            duration, quality, fatigue, interruptions, mood: activeMood, date: new Date().toISOString()
-        });
-        localStorage.setItem(`${this.storageKeyLocalLogs}_${this.currentAstronautId}`, JSON.stringify(localLogs));
+        if (!window.apiService?.isApiMode) {
+            const localLogs = JSON.parse(localStorage.getItem(`${this.storageKeyLocalLogs}_${this.currentAstronautId}`) || "[]");
+            localLogs.unshift({duration, quality, fatigue, interruptions, mood: activeMood, date: new Date().toISOString()});
+            localStorage.setItem(`${this.storageKeyLocalLogs}_${this.currentAstronautId}`, JSON.stringify(localLogs));
+        }
 
         // Gamification XP & Streak
         const gam = this.getGamificationData();

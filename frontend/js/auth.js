@@ -134,13 +134,22 @@ class AuthService {
     }
 
     async signup(data) {
+        const requestedRole = data.role === "DOCTOR" ? "DOCTOR" : "ASTRONAUT";
         const normalized = {
             fullName: String(data.fullName || "").trim(),
             email: String(data.email || "").trim().toLowerCase(),
             password: String(data.password || ""),
-            crewId: String(data.crewId || "").trim()
+            crewId: String(data.crewId || "").trim(),
+            nationality: String(data.nationality || "").trim() || null,
+            missionName: String(data.missionName || "").trim() || null
         };
-        if (window.apiService?.isApiMode) return this.saveApiSession(await window.apiService.registerAstronaut(normalized));
+        if (window.apiService?.isApiMode) {
+            const response = requestedRole === "DOCTOR"
+                ? await window.apiService.registerDoctor({email: normalized.email, password: normalized.password, crewId: normalized.crewId})
+                : await window.apiService.registerAstronaut(normalized);
+            return this.saveApiSession(response);
+        }
+        if (requestedRole === "DOCTOR") throw new Error("Înregistrarea medicilor este disponibilă doar prin backend.");
         const users = this.readDemoUsers();
         if (users.some(user => String(user.email).toLowerCase() === normalized.email)) throw new Error("Există deja un cont demo cu această adresă de email.");
         const passwordHash = await this.hashPassword(normalized.password);

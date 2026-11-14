@@ -353,11 +353,13 @@
 </aside>
 
 <main>
-    <select id="astronautSelect" style="display: none;"></select>
+    <div id="recordsCrewControls" hidden style="padding:12px 28px 0;max-width:1600px;margin:0 auto;width:100%">
+        <label for="astronautSelect" style="color:var(--text-muted)">Astronaut din echipajul autorizat</label>
+        <select id="astronautSelect" style="display:block;background:var(--bg-card);color:var(--text-main);border:1px solid var(--border-color);padding:8px;border-radius:6px"></select>
+    </div>
     <div class="dashboard-container">
-        <div class="disclaimer-banner">
-            ⚠️ DOSAR LOCAL DE DEMO: Afișează înregistrări manuale ale contului curent și exemple demonstrative. Nu este
-            dosar clinic oficial și nu înlocuiește sistemul medical autorizat.
+        <div class="disclaimer-banner" id="recordsDataNotice">
+            ⚠️ Datele demonstrative sunt locale. Măsurătorile din modul API provin din backend; această pagină nu este dosar clinic oficial și nu înlocuiește sistemul medical autorizat.
         </div>
 
         <!-- 1. MEDICAL OVERVIEW -->
@@ -371,6 +373,7 @@
         <!-- 4. SYMPTOMS & OBSERVATIONS REPORTING -->
         <div class="panel-box">
             <div class="panel-title">Înregistrare Simptome & Observații (Symptoms & Observations)</div>
+            <p id="symptomPersistenceNotice" style="color:var(--text-muted);margin-bottom:10px">Simptomele sunt păstrate local în acest browser.</p>
             <form id="symptomForm" style="display: flex; flex-direction: column; gap: 15px;">
                 <div class="form-grid">
                     <div class="form-group">
@@ -425,6 +428,7 @@
                         <th>Unitate</th>
                         <th>Data / Ora (UTC)</th>
                         <th>Sursă & Modul</th>
+                        <th>AI Insight</th>
                     </tr>
                     </thead>
                     <tbody id="measurementsTableBody">
@@ -437,18 +441,19 @@
         <!-- 3. HEALTH TRENDS & ANALYSIS CHARTS -->
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
             <div class="panel-box">
-                <div class="panel-title">Evoluție Puls & SpO₂ (Trends)</div>
+                <div class="panel-title" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">Evoluție puls · bpm <label for="trendsPeriod" style="font-size:.8rem;color:var(--text-muted)">Perioadă <select id="trendsPeriod"><option value="7">7 zile</option><option value="30" selected>30 zile</option><option value="all">Tot istoricul</option></select></label></div>
                 <div class="chart-wrapper">
                     <canvas id="trendsChart1"></canvas>
                 </div>
             </div>
             <div class="panel-box">
-                <div class="panel-title">Evoluție Temperatură & Glicemie</div>
+                <div class="panel-title">Evoluție SpO₂ · %</div>
                 <div class="chart-wrapper">
                     <canvas id="trendsChart2"></canvas>
                 </div>
             </div>
         </div>
+        <div id="aiInsightResult" class="panel-box" hidden aria-live="polite"></div>
 
         <!-- 5. MEDICAL EVENTS TIMELINE -->
         <div class="panel-box">

@@ -5,56 +5,65 @@ class App {
     }
 
     async init() {
-        document.getElementById("apiModeToggle")?.addEventListener("change", () => {
-            this.currentAstronautId = null;
-            this.init();
-        });
         const user = window.authService?.getCurrentUser();
-
-        let astronauts;
-        try {
-            astronauts = apiService.isApiMode ? await apiService.getAstronauts() : DEMO_DATA.astronauts;
-        } catch (error) {
-            astronauts = [];
-            const alerts = document.getElementById("alertsList");
-            if (alerts) alerts.textContent = `API indisponibilă: ${error.message}. Datele demo nu sunt afișate în modul API.`;
+        this.user = user;
+        if (apiService.isApiMode) {
+            if (user?.role === "DOCTOR") {
+                const controls = document.getElementById("dashboardCrewControls");
+                const select = document.getElementById("dashboardAstronautSelect");
+                if (controls) controls.hidden = false;
+                try {
+                    this.astronauts = await apiService.getCrewAstronauts();
+                    if (select) {
+                        select.innerHTML = this.astronauts.map(ast => `<option value="${escapeHtml(ast.id)}">${escapeHtml(ast.fullName)}</option>`).join("");
+                        this.currentAstronautId = this.astronauts[0]?.id || null;
+                        select.addEventListener("change", () => { this.currentAstronautId = select.value; this.loadData(); });
+                        select.value = String(this.currentAstronautId || "");
+                    }
+                } catch (error) {
+                    this.astronauts = [];
+                    const alerts = document.getElementById("alertsList");
+                    if (alerts) alerts.textContent = `Echipajul nu s-a putut încărca: ${error.message}`;
+                }
+            } else {
+                this.currentAstronautId = user?.role === "ASTRONAUT" ? user.astronautId : null;
+            }
+        } else {
+            this.astronauts = DEMO_DATA.astronauts;
+            this.currentAstronautId = this.astronauts[0]?.id || null;
         }
-        const select = document.getElementById("astronautSelect");
-        if (select) {
-            select.innerHTML = "";
-            astronauts.forEach(ast => {
-                const option = document.createElement("option");
-                option.value = ast.id;
-                option.textContent = `${ast.fullName || ast.name} (${ast.role || "Astronaut"})`;
-                select.appendChild(option);
-            });
-
-            select.addEventListener("change", (e) => {
-                this.currentAstronautId = e.target.value;
-                this.loadData();
-            });
-        }
-
-        if (apiService.isApiMode && user?.astronautId) this.currentAstronautId = user.astronautId;
-        else if (select?.options.length) this.currentAstronautId = select.value;
-        if (select && this.currentAstronautId) select.value = this.currentAstronautId;
 
         await this.loadData();
     }
 
     async loadData() {
-        if (!this.currentAstronautId) return;
+        if (!this.currentAstronautId && apiService.isApiMode) {
+            this.renderVitals(null);
+            this.renderAlerts([{level:"info",timestamp:"API",message:this.user?.role === "DOCTOR" ? "Alege un astronaut din rosterul echipajului autorizat." : "Datele de sănătate sunt disponibile doar pentru sesiunea unui astronaut."}]);
+            this.renderDashboardCheckins(null, "Selectează un astronaut din echipaj pentru a vedea datele.");
+            return;
+        }
         try {
             const metrics = apiService.isApiMode ? await apiService.getMetrics(this.currentAstronautId) : null;
             const vitals = apiService.isApiMode ? this.latestVitals(metrics) : DEMO_DATA.vitals[this.currentAstronautId];
             this.renderVitals(vitals);
-            this.renderAlerts(apiService.isApiMode ? [{
-                timestamp: "BACKEND",
-                level: "info",
-                message: "Alertele nu sunt încă disponibile prin API."
-            }] : DEMO_DATA.alerts);
+            if (apiService.isApiMode && this.user?.role === "ASTRONAUT") {
+                try { this.renderDashboardCheckins(await apiService.getTodayCheckIns()); }
+                catch (error) { this.renderDashboardCheckins(null, error.message); }
+            } else if (apiService.isApiMode) this.renderDashboardCheckins(null, "Endpointul check-in-urilor pentru medic nu este disponibil.");
+            else this.renderDashboardCheckins(null, "Statusurile Check-in backend sunt disponibile numai în API Mode.");
             const alertWidget = document.getElementById("dashboardAlertsContent");
-            if (apiService.isApiMode && alertWidget) alertWidget.textContent = "Alertele nu sunt disponibile în backend. Nu există o evaluare de risc derivată din API.";
+            if (apiService.isApiMode && this.user?.role === "DOCTOR") {
+                const alerts = await apiService.getDoctorAlerts();
+                const crewAlerts = alerts.filter(alert => String(alert.astronautId) === String(this.currentAstronautId));
+                this.renderAlerts(crewAlerts.map(alert => ({timestamp:alert.createdAt, level:alert.severity, message:`${alert.title} · ${alert.status}`})));
+                if (alertWidget) this.renderAlertWidget(crewAlerts);
+            } else if (apiService.isApiMode) {
+                this.renderAlerts([{timestamp:"API",level:"info",message:"Lista alertelor pentru astronaut nu este expusă printr-un endpoint backend."}]);
+                if (alertWidget) alertWidget.textContent = "Endpointul pentru lista alertelor astronautului nu este disponibil. Lipsa alertelor nu confirmă o stare nominală.";
+            } else {
+                this.renderAlerts(DEMO_DATA.alerts);
+            }
         } catch (error) {
             this.renderVitals(null);
             this.renderAlerts([{
@@ -63,6 +72,22 @@ class App {
                 message: `Date indisponibile din API: ${error.message}`
             }]);
         }
+    }
+
+    renderAlertWidget(alerts) {
+        const container = document.getElementById("dashboardAlertsContent");
+        if (!container) return;
+        const active = alerts.filter(alert => alert.status !== "RESOLVED");
+        if (!active.length) { container.textContent = "Nu sunt alerte active returnate de backend pentru acest astronaut."; return; }
+        container.innerHTML = active.slice(0, 4).map(alert => `<div class="alert-item"><strong>${escapeHtml(alert.severity)} · ${escapeHtml(alert.title)}</strong><br><span>${escapeHtml(alert.status)} · ${escapeHtml(alert.createdAt)}</span></div>`).join("");
+    }
+
+    renderDashboardCheckins(checkins, error = "") {
+        const container = document.getElementById("dashboardCheckinsContent");
+        if (!container) return;
+        if (!Array.isArray(checkins)) { container.textContent = error || "Status indisponibil."; return; }
+        const completed = new Set(checkins.map(item => item.type));
+        container.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">${["MORNING","AFTERNOON","EVENING"].map(type => `<div class="metric-card"><strong>${type}</strong><div>${completed.has(type) ? "Finalizat" : "În așteptare"}</div></div>`).join("")}</div><a href="assessment.html" style="display:inline-block;margin-top:10px;color:var(--accent-cyan)">Deschide Check-ins →</a>`;
     }
 
     latestVitals(metrics) {

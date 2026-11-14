@@ -2,261 +2,471 @@ const PROCEDURES_DATA = [
     {
         id: 'heart_rate',
         name: 'Heart Rate Measurement',
-        desc: 'Măsurarea ritmului cardiac în repaus sau post-efort folosind senzorul optic.',
-        equipment: 'Pulse Oximeter',
+        category: 'CARDIOVASCULAR',
+        desc: 'Măsurarea ritmului cardiac în repaus sau post-efort folosind senzorul optic al habitatului.',
+        equipment: 'Pulse Oximeter / ECG Sensor',
         duration: '2 min',
         difficulty: 'Ușor',
-        icon: '❤',
+        stepImages: [
+            'assets/images/Step1-HeartRate.png',
+            'assets/images/Step2-HeartRate.png',
+            'assets/images/Step3-HeartRate.jpg'
+        ],
+        hasTimer: true,
+        timerSeconds: 60,
         steps: [
-            { title: 'Pregătire Echipament', text: 'Curăță senzorul optic și așază-l ferm pe degetul arătător.', icon: '🖐️' },
-            { title: 'Achiziție Semnal', text: 'Menține o poziție relaxată, fără mișcări timp de 60 de secunde.', icon: '⏳' },
-            { title: 'Introducere Valoare', text: 'Citește valoarea afișată și introdu ritmul cardiac (BPM).', icon: '🔢' }
+            { title: 'Pregătire Echipament & Senzor', text: 'Asigură-te că senzorul optic este curat și așezat corect pe degetul arătător sau pe piept.', warning: 'Calibrează senzorul înainte de fiecare citire clinică pentru a evita erorile de telemetrie.' },
+            { title: 'Achiziție Semnal Optic', text: 'Menține o poziție relaxată, fără mișcări bruște, timp de 60 de secunde în timp ce sistemul citește pulsul.', warning: 'Evită vorbirea sau flexarea mușchilor în timpul achiziției.' },
+            { title: 'Introducere Valoare BPM', text: 'Verifică valoarea pe terminal și introdu ritmul cardiac în câmpul dedicat.', warning: 'Valorile în afara intervalului 50-140 BPM vor declanșa o alertă medicală automată.' }
         ]
     },
     {
         id: 'blood_pressure',
         name: 'Blood Pressure Measurement',
-        desc: 'Evaluarea presiunii arteriale sistolice și diastolice în microgravitație.',
-        equipment: 'Sphygmomanometer',
+        category: 'HEMODYNAMIC',
+        desc: 'Evaluarea presiunii arteriale sistolice și diastolice pentru monitorizarea hemodinamică în microgravitație.',
+        equipment: 'Digital Sphygmomanometer',
         duration: '3 min',
         difficulty: 'Mediu',
-        icon: '🩺',
+        stepImages: [
+            'assets/images/Step1-BloodPressure.jpg',
+            'assets/images/Step2-BloodPressure.jpg',
+            'assets/images/Step3-BloodPressure.jpg'
+        ],
+        hasTimer: true,
+        timerSeconds: 45,
         steps: [
-            { title: 'Poziționare Manșetă', text: 'Fixează manșeta pe brațul stâng, la nivelul inimii.', icon: '🦾' },
-            { title: 'Umflare & Citire', text: 'Pornește dispozitivul și nu vorbi în timpul măsurătorii.', icon: '📟' },
-            { title: 'Introducere Valori', text: 'Introdu valorile obținute pentru Sistolică și Diastolică (mmHg).', icon: '📊' }
+            { title: 'Poziționare Manșetă', text: 'Fixează manșeta tesiometrului pe brațul stâng, la nivelul inimii.', warning: 'Asigură-te că manșeta nu este prea strânsă înainte de umflare.' },
+            { title: 'Umflare & Citire Automată', text: 'Pornește dispozitivul și rămâi în repaus absolut până la finalizarea ciclică a presiunii.', warning: 'Nu mișca brațul în timpul deflării manșetei.' },
+            { title: 'Introducere Valori Tensiune', text: 'Introdu valorile obținute pentru Sistolică și Diastolică în mmHg.', warning: 'Valori critice peste 140/90 mmHg necesită raportare către Ofițerul Medical.' }
         ]
     },
     {
         id: 'temperature',
         name: 'Body Temperature Measurement',
-        desc: 'Verificarea temperaturii corporale centrale pentru detectarea stresului termic.',
-        equipment: 'IR Thermometer',
+        category: 'THERMAL REGULATION',
+        desc: 'Verificarea temperaturii corporale centrale pentru detectarea precoce a infecțiilor sau a stresului termic.',
+        equipment: 'Infrared Tympanic Thermometer',
         duration: '1 min',
         difficulty: 'Ușor',
-        icon: '🌡️',
+        stepImages: [
+            'assets/images/Step1-BodyTemperature.jpg',
+            'assets/images/Step2-BodyTemperature.jpg',
+            'assets/images/Step3-BodyTemperature.jpg'
+        ],
+        hasTimer: false,
         steps: [
-            { title: 'Verificare Senzor', text: 'Asigură-te că vârful termometrului este curat și igienizat.', icon: '✨' },
-            { title: 'Scanare', text: 'Plasează senzorul în canalul auditiv și apasă butonul de scanare.', icon: '👂' },
-            { title: 'Introducere Valoare', text: 'Introdu temperatura în grade Celsius (°C).', icon: '📉' }
+            { title: 'Pregătire & Igienă Sensor', text: 'Verifică igiena capului de unică folosință al termometrului infraroșu.', warning: 'Folosește un nou cap protector steril pentru fiecare măsurătoare.' },
+            { title: 'Scanare Membrană Timpanică', text: 'Plasează ușor senzorul în canalul auditiv extern și apasă butonul de scanare.', warning: 'Evită inserția forțată în canalul auditiv.' },
+            { title: 'Introducere Temperatură °C', text: 'Introdu valoarea temperaturii centrale în grade Celsius.', warning: 'Temperaturile peste 37.8°C indică stare febrilă.' }
         ]
     },
     {
         id: 'spo2',
         name: 'Blood Oxygen Saturation (SpO2)',
-        desc: 'Monitorizarea saturației oxigenului și a schimbului gazos pulmonar.',
-        equipment: 'Pulse Oximeter',
+        category: 'RESPIRATORY',
+        desc: 'Monitorizarea saturației oxigenului în sânge și a eficienței schimbului gazos pulmonar.',
+        equipment: 'Finger Pulse Oximeter',
         duration: '2 min',
         difficulty: 'Ușor',
-        icon: '🫁',
+        stepImages: [
+            'assets/images/Step1-BloodOxigen.jpg',
+            'assets/images/Step2-BloodOxigen.jpg',
+            'assets/images/Step3-BloodOxigen.jpg'
+        ],
+        hasTimer: true,
+        timerSeconds: 30,
         steps: [
-            { title: 'Aplicare Dispozitiv', text: 'Introdu degetul în oximetru cu ecranul orientat în sus.', icon: '👆' },
-            { title: 'Stabilizare', text: 'Așteaptă 15 secunde până când semnalul devine stabil.', icon: '⏱️' },
-            { title: 'Introducere Valoare', text: 'Introdu procentul de saturație SpO2 (%).', icon: '📋' }
+            { title: 'Poziționare Oximetru', text: 'Introdu degetul în oximetru cu ecranul orientat în sus.', warning: 'Asigură-te că unghia nu are lac sau ojă care ar putea bloca senzorul optic.' },
+            { title: 'Stabilizare Flux Periferic', text: 'Așteaptă 15-20 secunde până când unda pletismografică devine stabilă.', warning: 'Menține mâna sprijinită pe o suprafață stabilă.' },
+            { title: 'Introducere SpO2 (%)', text: 'Introdu procentul de saturație a oxigenului afișat pe ecran.', warning: 'Valori sub 95% necesită administrare suplimentară de oxigen.' }
         ]
     },
     {
         id: 'glucose',
         name: 'Blood Glucose Measurement',
-        desc: 'Testarea glicemiei capilare pentru evaluarea metabolismului energetic.',
+        category: 'METABOLIC',
+        desc: 'Testarea glicemiei capilare pentru evaluarea metabolismului energetic în misiune.',
         equipment: 'Glucometer Kit',
         duration: '4 min',
         difficulty: 'Mediu',
-        icon: '🩸',
+        stepImages: [
+            'assets/images/Step1- Blood Glucose.jpg',
+            'assets/images/Step2- Blood Glucose.jpg',
+            'assets/images/Step3- Blood Glucose.jpg'
+        ],
+        hasTimer: false,
         steps: [
-            { title: 'Pregătire Kit', text: 'Pregătește bandeleta reactivă și lanțeta sterilă.', icon: '🧪' },
-            { title: 'Prelevare Sânge', text: 'Înțeapă ușor vârful degetului și aplică picătura pe bandeletă.', icon: '💉' },
-            { title: 'Introducere Valoare', text: 'Citește valoarea afișată pe ecran în mg/dL.', icon: '📊' }
+            { title: 'Pregătire Kit & Bandeletă', text: 'Pregătește o bandeletă reactivă în glucometru și lanțeta sterilă.', warning: 'Verifică data de expirare a bandeletelor reactive.' },
+            { title: 'Prelevare Micro-probă Sânge', text: 'Înțeapă ușor lateralul vârfului degetului și aplică picătura pe bandeletă.', warning: 'Dezinfectează locul înțepăturii înainte de procedură.' },
+            { title: 'Introducere Glicemie mg/dL', text: 'Citește valoarea digitală și introdu-o în sistemul ASTRA.', warning: 'Valorile hipoglicemice sau hiperglicemice majore declanșează protocolul de nutriție.' }
         ]
     },
     {
         id: 'mental_wellbeing',
         name: 'Mental Wellbeing Assessment',
-        desc: 'Evaluarea rapidă a stării psiho-emoționale și a nivelului de stres în izolare.',
-        equipment: 'ASTRA Terminal',
+        category: 'PSYCHO-SOCIAL',
+        desc: 'Evaluarea rapidă a stării psiho-emoționale și a nivelului de stres în medii izolate.',
+        equipment: 'ASTRA Terminal Interface',
         duration: '3 min',
         difficulty: 'Ușor',
-        icon: '🧠',
+        stepImages: [],
+        hasTimer: false,
         steps: [
-            { title: 'Autoevaluare', text: 'Analizează-ți nivelul curent de oboseală și concentrare.', icon: '🧘' },
-            { title: 'Selecție Stare', text: 'Alege emoji-ul care descrie cel mai bine starea ta.', icon: '😊' },
-            { title: 'Finalizare', text: 'Trimite datele pentru actualizarea scorului de recuperare.', icon: '🚀' }
+            { title: 'Autoevaluare Oboseală', text: 'Analizează nivelul actual de oboseală cognitivă și claritate mentală.', warning: 'Răspunde onest pentru calibrarea suportului AI.' },
+            { title: 'Selecție Stare Emoțională', text: 'Selectează starea de spirit generală din ultimele 12 ore.', warning: 'Datele sunt confidențiale și destinate echipei medicale de misiune.' },
+            { title: 'Finalizare & Jurnal', text: 'Trimite evaluarea psiho-emoțională pentru a actualiza scorul de reziliență.', warning: 'Scorurile de stres ridicat vor programa o sesiune cu Companionul AI.' }
         ]
     }
 ];
 
-class ProceduresManager {
+class ProceduresWorkspace {
     constructor() {
-        this.currentProcedure = null;
+        this.selectedProcedureId = PROCEDURES_DATA[0].id;
         this.currentStepIndex = 0;
         this.storageKey = 'astra_procedure_history';
+        this.timerInterval = null;
+        this.remainingSeconds = 0;
+        this.protocolsCollapsed = false;
         this.init();
     }
 
     init() {
-        this.renderLibrary();
+        this.renderProtocolList();
+        this.loadActiveProcedure();
         this.renderHistory();
         this.bindEvents();
     }
 
-    renderLibrary() {
-        const grid = document.getElementById('procedureLibraryGrid');
-        if (!grid) return;
+    get currentProcedure() {
+        return PROCEDURES_DATA.find(p => p.id === this.selectedProcedureId) || PROCEDURES_DATA[0];
+    }
 
-        grid.innerHTML = PROCEDURES_DATA.map(p => `
-            <div class="proc-card">
-                <div>
-                    <div class="proc-visual-preview">${p.icon}</div>
-                    <div class="proc-title">${p.name}</div>
-                    <div class="proc-desc">${p.desc}</div>
-                    <div class="proc-meta">
+    renderProtocolList() {
+        const container = document.getElementById('protocolListContainer');
+        if (!container) return;
+
+        container.innerHTML = PROCEDURES_DATA.map(p => {
+            const isActive = p.id === this.selectedProcedureId;
+            return `
+                <div class="protocol-item ${isActive ? 'active' : ''}" data-id="${p.id}">
+                    <div class="protocol-item-header">
+                        <span class="protocol-item-name">${p.name}</span>
+                        <span style="font-size: 0.85rem;">${isActive ? '👉' : '🩺'}</span>
+                    </div>
+                    <div class="protocol-item-meta">
                         <span>⏱️ ${p.duration}</span>
-                        <span>🛠️ ${p.equipment}</span>
                         <span>📊 ${p.difficulty}</span>
                     </div>
                 </div>
-                <button class="btn-action start-proc-btn" data-id="${p.id}">Start Procedură ➔</button>
-            </div>
-        `).join('');
+            `;
+        }).join('');
 
-        grid.querySelectorAll('.start-proc-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const procId = btn.getAttribute('data-id');
-                this.startProcedure(procId);
+        container.querySelectorAll('.protocol-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const id = item.getAttribute('data-id');
+                if (id !== this.selectedProcedureId) {
+                    this.selectedProcedureId = id;
+                    this.currentStepIndex = 0;
+                    this.stopTimer();
+                    this.renderProtocolList();
+                    this.loadActiveProcedure();
+                }
+                this.setProtocolsCollapsed(true);
             });
         });
     }
 
-    startProcedure(procId) {
-        this.currentProcedure = PROCEDURES_DATA.find(p => p.id === procId);
-        if (!this.currentProcedure) return;
+    loadActiveProcedure() {
+        const p = this.currentProcedure;
+        document.getElementById('procCategoryBadge').textContent = p.category;
+        document.getElementById('procActiveTitle').textContent = p.name;
+        document.getElementById('procActiveDesc').textContent = p.desc;
 
-        this.currentStepIndex = 0;
-        document.getElementById('procedureWorkflowModal').style.display = 'flex';
-        this.renderCurrentStep();
+        this.renderStepContent();
     }
 
-    renderCurrentStep() {
-        const proc = this.currentProcedure;
-        const totalSteps = proc.steps.length;
+    renderStepContent() {
+        const p = this.currentProcedure;
+        const totalSteps = p.steps.length;
+        const isInputStep = this.currentStepIndex >= totalSteps;
 
-        document.getElementById('wfStepIndicator').textContent = `Pasul ${this.currentStepIndex + 1} din ${totalSteps + 1}`;
-        document.getElementById('wfProcedureTitle').textContent = proc.name;
+        this.stopTimer();
 
-        const contentBox = document.getElementById('wfStepContent');
-        const visualBox = document.getElementById('wfStepVisual');
-        const warningBox = document.getElementById('wfWarningContainer');
-        warningBox.innerHTML = '';
+        // Update Stepper classes & adăugare click pentru navigare directă
+        document.querySelectorAll('.step-pill').forEach((pill, i) => {
+            pill.className = 'step-pill';
+            if (i < this.currentStepIndex) pill.classList.add('completed');
+            else if (i === this.currentStepIndex) pill.classList.add('active');
 
-        if (this.currentStepIndex < totalSteps) {
-            const step = proc.steps[this.currentStepIndex];
-            contentBox.innerHTML = `
-                <div style="font-weight:700; color:var(--accent-cyan); margin-bottom:6px;">${step.title}</div>
-                <p>${step.text}</p>
-            `;
-            visualBox.textContent = step.icon || proc.icon;
+            // Asigurăm că fiecare pas poate fi apăsat direct
+            pill.onclick = () => {
+                this.currentStepIndex = Math.min(i, totalSteps);
+                this.renderStepContent();
+            };
+        });
 
-            if (this.currentStepIndex === 0) {
-                warningBox.innerHTML = `<div class="workflow-warning">⚠️ Asigură-te că echipamentul este calibrat înainte de a începe pașii clinici.</div>`;
+        const titleHeading = document.getElementById('currentStepTitleHeading');
+        const textContent = document.getElementById('currentStepTextContent');
+        const warningBox = document.getElementById('instructionWarningBox');
+        const inputWrapper = document.getElementById('measurementInputWrapper');
+        const splitContent = document.querySelector('.procedure-content-split');
+        const nextBtn = document.getElementById('btnNextStep');
+        const prevBtn = document.getElementById('btnPrevStep');
+        const timerOverlay = document.getElementById('procedureTimerOverlay');
+
+        if (prevBtn) {
+            prevBtn.style.visibility = this.currentStepIndex > 0 ? 'visible' : 'hidden';
+        }
+
+        if (!isInputStep) {
+            const step = p.steps[this.currentStepIndex];
+            if (titleHeading) titleHeading.innerHTML = `<span>📌</span> Pasul ${this.currentStepIndex + 1}: ${step.title}`;
+            if (textContent) textContent.textContent = step.text;
+            if (warningBox) {
+                warningBox.style.display = 'flex';
+                warningBox.innerHTML = `<span>⚠️</span> <strong>Atenție misiune:</strong> ${step.warning}`;
             }
-            document.getElementById('wfNextBtn').textContent = 'Următorul';
-            document.getElementById('wfPrevBtn').style.display = this.currentStepIndex > 0 ? 'inline-block' : 'none';
+            if (inputWrapper) inputWrapper.style.display = 'none';
+            if (splitContent) splitContent.style.display = 'grid';
+            if (nextBtn) nextBtn.textContent = this.currentStepIndex === totalSteps - 1 ? 'Mergi la Introducere Valori ➔' : 'Următorul Pas ➔';
+
+            const img = document.getElementById('activeStepImage');
+            const imageFrame = img?.closest('.procedure-image-frame');
+            const imagePath = p.stepImages?.[this.currentStepIndex];
+            if (img && imageFrame) {
+                imageFrame.classList.remove('image-missing');
+                img.alt = `${p.name} — ${step.title}`;
+                img.onerror = () => {
+                    imageFrame.classList.add('image-missing');
+                    img.removeAttribute('src');
+                };
+                if (imagePath) img.src = imagePath;
+                else {
+                    img.removeAttribute('src');
+                    imageFrame.classList.add('image-missing');
+                }
+            }
+            const caption = document.getElementById('imageFrameCaption');
+            if (caption) caption.textContent = `FIG 1.${this.currentStepIndex + 1} — ${p.name.toUpperCase()}`;
+
+            if (this.currentStepIndex === 1 && p.hasTimer && timerOverlay) {
+                timerOverlay.style.display = 'flex';
+                this.startTimer(p.timerSeconds);
+            } else if (timerOverlay) {
+                timerOverlay.style.display = 'none';
+            }
         } else {
-            // Pasul final de introducere a datelor (Input Valori)
-            contentBox.innerHTML = this.renderInputFormForProcedure(proc.id);
-            visualBox.textContent = '📝';
-            warningBox.innerHTML = `<div style="font-size:0.75rem; color:var(--text-muted); margin-top:8px;">ℹ️ Notă educațională: Aceste date sunt înregistrate local în scop demonstrativ.</div>`;
-            document.getElementById('wfNextBtn').textContent = 'Finalizează & Salvează';
-            document.getElementById('wfPrevBtn').style.display = 'inline-block';
+            if (timerOverlay) timerOverlay.style.display = 'none';
+            if (splitContent) splitContent.style.display = 'none';
+            if (inputWrapper) {
+                inputWrapper.style.display = 'flex';
+                this.renderInputFields(p.id);
+            }
+            if (nextBtn) nextBtn.textContent = 'Finalizează & Salvează 🟢';
         }
     }
 
-    renderInputFormForProcedure(procId) {
+    startTimer(seconds) {
+        this.remainingSeconds = seconds;
+        const timerText = document.getElementById('timerCountdownText');
+        if (timerText) timerText.textContent = `00:${seconds < 10 ? '0' : ''}${seconds}`;
+
+        this.timerInterval = setInterval(() => {
+            this.remainingSeconds--;
+            if (timerText) {
+                timerText.textContent = `00:${this.remainingSeconds < 10 ? '0' : ''}${this.remainingSeconds}`;
+            }
+            if (this.remainingSeconds <= 0) {
+                this.stopTimer();
+                if (timerText) timerText.textContent = '✅ Gata!';
+            }
+        }, 1000);
+    }
+
+    stopTimer() {
+        if (this.timerInterval) {
+            clearInterval(this.timerInterval);
+            this.timerInterval = null;
+        }
+    }
+
+    renderInputFields(procId) {
+        const grid = document.getElementById('inputGridFields');
+        if (!grid) return;
+
         if (procId === 'heart_rate') {
-            return `
-                <label style="display:block; font-size:0.8rem; margin-bottom:6px;">Introdu Ritmul Cardiac (BPM):</label>
-                <input type="number" id="inputVal1" value="72" min="40" max="200" style="width:100%; background:var(--bg-primary); border:1px solid var(--border-color); padding:10px; border-radius:6px; color:var(--text-main); font-size:1rem;">
+            grid.innerHTML = `
+                <div class="input-group">
+                    <label class="input-label">Ritm Cardiac (BPM)</label>
+                    <input type="number" id="inputVal1" class="input-field" placeholder="Introdu valoarea măsurată" min="40" max="200" required>
+                </div>
             `;
         } else if (procId === 'blood_pressure') {
-            return `
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                    <div>
-                        <label style="display:block; font-size:0.8rem; margin-bottom:6px;">Sistolică (mmHg):</label>
-                        <input type="number" id="inputVal1" value="120" style="width:100%; background:var(--bg-primary); border:1px solid var(--border-color); padding:10px; border-radius:6px; color:var(--text-main); font-size:1rem;">
-                    </div>
-                    <div>
-                        <label style="display:block; font-size:0.8rem; margin-bottom:6px;">Diastolică (mmHg):</label>
-                        <input type="number" id="inputVal2" value="80" style="width:100%; background:var(--bg-primary); border:1px solid var(--border-color); padding:10px; border-radius:6px; color:var(--text-main); font-size:1rem;">
-                    </div>
+            grid.innerHTML = `
+                <div class="input-group">
+                    <label class="input-label">Tensiune Sistolică (mmHg)</label>
+                    <input type="number" id="inputVal1" class="input-field" placeholder="Sistolică" min="1" required>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Tensiune Diastolică (mmHg)</label>
+                    <input type="number" id="inputVal2" class="input-field" placeholder="Diastolică" min="1" required>
                 </div>
             `;
         } else if (procId === 'temperature') {
-            return `
-                <label style="display:block; font-size:0.8rem; margin-bottom:6px;">Temperatură Centrală (°C):</label>
-                <input type="number" step="0.1" id="inputVal1" value="36.6" style="width:100%; background:var(--bg-primary); border:1px solid var(--border-color); padding:10px; border-radius:6px; color:var(--text-main); font-size:1rem;">
+            grid.innerHTML = `
+                <div class="input-group">
+                    <label class="input-label">Temperatură Centrală (°C)</label>
+                    <input type="number" step="0.1" id="inputVal1" class="input-field" placeholder="Temperatură măsurată" min="1" required>
+                </div>
             `;
         } else if (procId === 'spo2') {
-            return `
-                <label style="display:block; font-size:0.8rem; margin-bottom:6px;">Saturație Oxigen SpO2 (%):</label>
-                <input type="number" id="inputVal1" value="98" min="70" max="100" style="width:100%; background:var(--bg-primary); border:1px solid var(--border-color); padding:10px; border-radius:6px; color:var(--text-main); font-size:1rem;">
+            grid.innerHTML = `
+                <div class="input-group">
+                    <label class="input-label">Saturație Oxigen SpO2 (%)</label>
+                    <input type="number" id="inputVal1" class="input-field" placeholder="SpO₂ măsurat" min="0" max="100" required>
+                </div>
             `;
         } else if (procId === 'glucose') {
-            return `
-                <label style="display:block; font-size:0.8rem; margin-bottom:6px;">Glicemie Capilară (mg/dL):</label>
-                <input type="number" id="inputVal1" value="95" style="width:100%; background:var(--bg-primary); border:1px solid var(--border-color); padding:10px; border-radius:6px; color:var(--text-main); font-size:1rem;">
+            grid.innerHTML = `
+                <div class="input-group">
+                    <label class="input-label">Glicemie Capilară (mg/dL)</label>
+                    <input type="number" id="inputVal1" class="input-field" placeholder="Glicemie măsurată" min="1" required>
+                </div>
             `;
         } else {
-            return `
-                <label style="display:block; font-size:0.8rem; margin-bottom:6px;">Stare de spirit / Nivel Stres:</label>
-                <select id="inputVal1" style="width:100%; background:var(--bg-primary); border:1px solid var(--border-color); padding:10px; border-radius:6px; color:var(--text-main); font-size:1rem;">
-                    <option value="Calm / Optimal">😊 Calm / Optimal</option>
-                    <option value="Moderat Stresat">😐 Moderat Stresat</option>
-                    <option value="Obosit / Critic">⚠️ Obosit / Critic</option>
-                </select>
+            grid.innerHTML = `
+                <div class="input-group">
+                    <label class="input-label">Stare Psiho-Emoțională / Stres</label>
+                    <select id="inputVal1" class="input-field">
+                        <option value="Calm / Optimal">😊 Calm / Optimal</option>
+                        <option value="Moderat Stresat">😐 Moderat Stresat</option>
+                        <option value="Obosit / Critic">⚠️ Obosit / Critic</option>
+                    </select>
+                </div>
             `;
         }
     }
 
     bindEvents() {
-        document.getElementById('wfCancelBtn')?.addEventListener('click', () => {
-            document.getElementById('procedureWorkflowModal').style.display = 'none';
+        document.getElementById('btnToggleProtocols')?.addEventListener('click', () => {
+            this.setProtocolsCollapsed(!this.protocolsCollapsed);
         });
-
-        document.getElementById('wfPrevBtn')?.addEventListener('click', () => {
-            if (this.currentStepIndex > 0) {
-                this.currentStepIndex--;
-                this.renderCurrentStep();
+        if (window.apiService?.isApiMode) {
+            const sensorButton = document.getElementById('btnAutoSyncTelemetry');
+            if (sensorButton) {
+                sensorButton.disabled = true;
+                sensorButton.title = 'Nu există integrare cu senzori reali în backend.';
+                sensorButton.textContent = 'Senzor real indisponibil';
             }
-        });
+        }
 
-        document.getElementById('wfNextBtn')?.addEventListener('click', () => {
-            const totalSteps = this.currentProcedure.steps.length;
+        document.getElementById('btnNextStep')?.addEventListener('click', () => {
+            const p = this.currentProcedure;
+            const totalSteps = p.steps.length;
             if (this.currentStepIndex < totalSteps) {
                 this.currentStepIndex++;
-                this.renderCurrentStep();
+                this.renderStepContent();
             } else {
                 this.saveProcedureResult();
             }
         });
+
+        document.getElementById('btnPrevStep')?.addEventListener('click', () => {
+            if (this.currentStepIndex > 0) {
+                this.currentStepIndex--;
+                this.renderStepContent();
+            }
+        });
+
+        document.getElementById('btnCancelProc')?.addEventListener('click', () => {
+            this.currentStepIndex = 0;
+            this.renderStepContent();
+        });
+
+        document.getElementById('btnAutoSyncTelemetry')?.addEventListener('click', () => {
+            const val1Field = document.getElementById('inputVal1');
+            const val2Field = document.getElementById('inputVal2');
+            const p = this.currentProcedure;
+
+            if (p.id === 'heart_rate' && val1Field) val1Field.value = Math.floor(Math.random() * (85 - 65) + 65);
+            else if (p.id === 'blood_pressure' && val1Field && val2Field) {
+                val1Field.value = Math.floor(Math.random() * (125 - 110) + 110);
+                val2Field.value = Math.floor(Math.random() * (82 - 75) + 75);
+            } else if (p.id === 'temperature' && val1Field) val1Field.value = (36.5 + Math.random() * 0.4).toFixed(1);
+            else if (p.id === 'spo2' && val1Field) val1Field.value = Math.floor(Math.random() * (99 - 96) + 96);
+            else if (p.id === 'glucose' && val1Field) val1Field.value = Math.floor(Math.random() * (105 - 85) + 85);
+
+            alert('📡 Telemetrie preluată cu succes de la senzorii habitatului Artemis!');
+        });
+
+        document.getElementById('btnClearHistory')?.addEventListener('click', () => {
+            if (confirm('Sigur dorești să ștergi istoricul măsurătorilor din jurnalul misiunii?')) {
+                localStorage.removeItem(this.storageKey);
+                this.renderHistory();
+            }
+        });
     }
 
-    saveProcedureResult() {
+    setProtocolsCollapsed(collapsed) {
+        this.protocolsCollapsed = collapsed;
+        const workspace = document.querySelector('.procedures-workspace');
+        const toggle = document.getElementById('btnToggleProtocols');
+        workspace?.classList.toggle('protocols-collapsed', collapsed);
+        if (toggle) {
+            toggle.setAttribute('aria-expanded', String(!collapsed));
+            toggle.setAttribute('aria-label', collapsed ? 'Extinde meniul de protocoale' : 'Restrânge meniul de protocoale');
+            const icon = toggle.querySelector('.protocol-toggle-icon');
+            const label = toggle.querySelector('.protocol-toggle-label');
+            if (icon) icon.textContent = collapsed ? '☰' : '‹';
+            if (label) label.textContent = collapsed ? 'Protocoale' : 'Restrânge';
+        }
+    }
+
+    async saveProcedureResult() {
+        const p = this.currentProcedure;
         const val1 = document.getElementById('inputVal1')?.value || 'N/A';
         const val2 = document.getElementById('inputVal2')?.value;
 
+        const numericProcedures = new Set(['heart_rate', 'blood_pressure', 'temperature', 'spo2', 'glucose']);
+        if (val1 === 'N/A' || (numericProcedures.has(p.id) && (!Number.isFinite(Number(val1)) || Number(val1) <= 0)) ||
+            (p.id === 'blood_pressure' && (!val2 || !Number.isFinite(Number(val2)) || Number(val2) <= 0))) {
+            alert('Introdu toate valorile măsurate înainte de finalizarea procedurii.');
+            return;
+        }
+
         let measurementText = val1;
-        if (this.currentProcedure.id === 'heart_rate') measurementText += ' BPM';
-        else if (this.currentProcedure.id === 'blood_pressure') measurementText = `${val1}/${val2} mmHg`;
-        else if (this.currentProcedure.id === 'temperature') measurementText += ' °C';
-        else if (this.currentProcedure.id === 'spo2') measurementText += ' %';
-        else if (this.currentProcedure.id === 'glucose') measurementText += ' mg/dL';
+        if (p.id === 'heart_rate') measurementText += ' BPM';
+        else if (p.id === 'blood_pressure') measurementText = `${val1}/${val2} mmHg`;
+        else if (p.id === 'temperature') measurementText += ' °C';
+        else if (p.id === 'spo2') measurementText += ' %';
+        else if (p.id === 'glucose') measurementText += ' mg/dL';
+
+        let source = 'LOCAL ONLY · măsurătoare introdusă manual';
+        let backendSaved = false;
+        const user = window.authService?.getCurrentUser();
+        if (window.apiService?.isApiMode && user?.role === 'ASTRONAUT') {
+            const candidates = p.id === 'heart_rate' ? [{metricType:'HEART_RATE',value:Number(val1),unit:'bpm'}]
+                : p.id === 'blood_pressure' ? [{metricType:'BLOOD_PRESSURE_SYSTOLIC',value:Number(val1),unit:'mmHg'},{metricType:'BLOOD_PRESSURE_DIASTOLIC',value:Number(val2),unit:'mmHg'}]
+                : p.id === 'spo2' ? [{metricType:'SPO2',value:Number(val1),unit:'%'}] : [];
+            if (candidates.length && candidates.every(metric => Number.isFinite(metric.value) && metric.value >= 0)) {
+                try {
+                    for (const metric of candidates) await window.apiService.createQuickUpdate({...metric,measuredAt:new Date().toISOString()});
+                    source = 'BACKEND · Quick Update manual';
+                    backendSaved = true;
+                } catch (error) {
+                    source = 'PARTIAL / LOCAL · verifică istoricul backend';
+                    alert(`Valoarea a fost introdusă, dar salvarea backend nu a putut fi confirmată complet: ${error.message}`);
+                }
+            }
+        }
 
         const historyItem = {
             date: new Date().toLocaleString('ro-RO'),
-            name: this.currentProcedure.name,
+            name: p.name,
             measurement: measurementText,
             status: 'Completat 🟢',
-            source: 'Local Demo Mode'
+            source
         };
 
         let history = [];
@@ -267,8 +477,11 @@ class ProceduresManager {
         history.unshift(historyItem);
         localStorage.setItem(this.storageKey, JSON.stringify(history));
 
-        document.getElementById('procedureWorkflowModal').style.display = 'none';
-        alert(`✅ Procedura "${this.currentProcedure.name}" a fost finalizată și înregistrată cu succes!`);
+        if (backendSaved) alert(`✅ Procedura a fost finalizată și valoarea a fost salvată separat ca Quick Update în backend.`);
+        else if (window.apiService?.isApiMode) alert(`Procedura a fost finalizată. Rezultatul este doar local; această procedură nu are un tip metric suportat de backend sau nu s-a putut confirma salvarea.`);
+        else alert(`Procedura a fost finalizată și salvată doar local în modul demo.`);
+        this.currentStepIndex = 0;
+        this.renderStepContent();
         this.renderHistory();
     }
 
@@ -282,7 +495,7 @@ class ProceduresManager {
         } catch(e) {}
 
         if (history.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Nicio procedură înregistrată recent.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Nicio procedură înregistrată recent în jurnalul de misiune.</td></tr>`;
             return;
         }
 
@@ -291,13 +504,13 @@ class ProceduresManager {
                 <td>${h.date}</td>
                 <td><strong>${h.name}</strong></td>
                 <td><span style="font-family:monospace; color:var(--accent-cyan);">${h.measurement}</span></td>
-                <td><span style="color:var(--accent-green);">${h.status}</span></td>
-                <td><span style="font-size:0.7rem; color:var(--text-muted);">${h.source}</span></td>
+                <td><span style="color:#10b981;">${h.status}</span></td>
+                <td><span style="font-size:0.78rem; color:var(--text-muted); font-family:monospace;">${h.source}</span></td>
             </tr>
         `).join('');
     }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    window.proceduresManager = new ProceduresManager();
+    window.proceduresWorkspace = new ProceduresWorkspace();
 });

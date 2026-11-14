@@ -11,6 +11,10 @@ const API_BASE_URL = (() => {
     return `${(configured || "http://localhost:8080").replace(/\/$/, "")}/api/v1`;
 })();
 
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[character]));
+}
+
 class ApiService {
     constructor() {
         try {
@@ -68,7 +72,13 @@ class ApiService {
             }
             if (response.status === 403) throw new Error("Nu ai permisiunea necesară pentru această acțiune.");
             const detail = body?.detail || body?.message || body?.error || (typeof body === "string" ? body : "");
-            throw new Error(detail || `Cererea a eșuat (HTTP ${response.status}).`);
+            const statusMessage = response.status === 404 ? "Resursa solicitată nu există sau nu este disponibilă." :
+                response.status === 409 ? "Operațiunea intră în conflict cu datele existente (de exemplu, check-in-ul a fost deja trimis)." :
+                response.status >= 500 ? "Backendul a întâmpinat o eroare. Încearcă din nou mai târziu." : "";
+            const error = new Error(detail || statusMessage || `Cererea a eșuat (HTTP ${response.status}).`);
+            error.status = response.status;
+            error.payload = body;
+            throw error;
         }
         return body;
     }
@@ -81,6 +91,14 @@ class ApiService {
         return this.request("/auth/register/astronaut", {method: "POST", body: JSON.stringify(data)});
     }
 
+    registerDoctor(data) {
+        return this.request("/auth/register/doctor", {method: "POST", body: JSON.stringify(data)});
+    }
+
+    getCrewAstronauts() {
+        return this.request("/doctor/crew/astronauts");
+    }
+
     getAstronauts() {
         return this.request("/astronauts");
     }
@@ -89,12 +107,14 @@ class ApiService {
         return this.request(`/astronauts/${encodeURIComponent(id)}`);
     }
 
-    getMetrics(id) {
+    getMetrics(id, filters = {}) {
         const session = window.authService?.getSession();
         const basePath = session?.role === "DOCTOR"
             ? `/doctor/astronauts/${encodeURIComponent(id)}/metrics`
             : "/astronauts/me/metrics";
-        const loadPage = pageNumber => this.request(`${basePath}?page=${pageNumber}&size=100`);
+        const params = new URLSearchParams({page:"0",size:"100"});
+        ["metricType", "source", "from", "to"].forEach(key => { if (filters[key]) params.set(key, filters[key]); });
+        const loadPage = pageNumber => { params.set("page", String(pageNumber)); return this.request(`${basePath}?${params.toString()}`); };
         return loadPage(0).then(async firstPage => {
             if (Array.isArray(firstPage)) return firstPage;
             const results = [...(firstPage?.content || [])];
@@ -132,11 +152,79 @@ class ApiService {
     }
 
     getCheckIns(date) {
-        return this.request(`/astronauts/me/check-ins?date=${encodeURIComponent(date)}`);
+        const params = new URLSearchParams({page: "0", size: "100"});
+        if (date) {
+            params.set("from", date);
+            params.set("to", date);
+        }
+        return this.request(`/astronauts/me/check-ins?${params}`);
     }
 
     getTodayCheckIns() {
         return this.request("/astronauts/me/check-ins/today");
+    }
+
+    createCheckIn(checkIn) {
+        return this.request("/astronauts/me/check-ins", {method: "POST", body: JSON.stringify(checkIn)});
+    }
+
+    getQuickUpdates() {
+        return this.request("/astronauts/me/quick-updates");
+    }
+
+    createQuickUpdate(metric) {
+        return this.request("/astronauts/me/quick-updates", {
+            method: "POST",
+            body: JSON.stringify({
+                metricType: metric.metricType,
+                value: metric.value,
+                unit: metric.unit,
+                measuredAt: metric.measuredAt || new Date().toISOString(),
+                externalReference: metric.externalReference || null
+            })
+        });
+    }
+
+    getDoctorAlerts(status) {
+        const query = status ? `?status=${encodeURIComponent(status)}` : "";
+        return this.request(`/doctor/alerts${query}`);
+    }
+
+    acknowledgeDoctorAlert(alertId) {
+        return this.request(`/doctor/alerts/${encodeURIComponent(alertId)}/acknowledge`, {method: "PATCH"});
+    }
+
+    resolveDoctorAlert(alertId) {
+        return this.request(`/doctor/alerts/${encodeURIComponent(alertId)}/resolve`, {method: "PATCH"});
+    }
+
+    generateAIInsight(metricId) {
+        return this.request(`/astronauts/me/metrics/${encodeURIComponent(metricId)}/ai-insight`, {method: "POST"});
+    }
+
+    chatBasePath() {
+        return window.authService?.getCurrentUser()?.role === "DOCTOR"
+            ? "/doctors/me/conversations"
+            : "/astronauts/me/conversations";
+    }
+
+    getConversations() { return this.request(this.chatBasePath()); }
+
+    openConversation(personId) {
+        const isDoctor = window.authService?.getCurrentUser()?.role === "DOCTOR";
+        return this.request(`${this.chatBasePath()}/with-${isDoctor ? "astronaut" : "doctor"}/${encodeURIComponent(personId)}`, {method: "POST"});
+    }
+
+    getMessages(conversationId, page = 0, size = 50) {
+        return this.request(`${this.chatBasePath()}/${encodeURIComponent(conversationId)}/messages?page=${page}&size=${size}`);
+    }
+
+    sendMessage(conversationId, content) {
+        return this.request(`${this.chatBasePath()}/${encodeURIComponent(conversationId)}/messages`, {method: "POST", body: JSON.stringify({content})});
+    }
+
+    markConversationRead(conversationId) {
+        return this.request(`${this.chatBasePath()}/${encodeURIComponent(conversationId)}/read`, {method: "PATCH"});
     }
 
     async getVitals(astronautId) {

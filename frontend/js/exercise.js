@@ -9,15 +9,30 @@ class ExerciseManager {
     }
 
     init() {
+        const apiMode = window.apiService?.isApiMode;
+        const user = window.authService?.getCurrentUser();
+        if (apiMode && user?.role !== "ASTRONAUT") {
+            document.getElementById("exerciseDataNotice").textContent = "Backend-ul nu oferă un jurnal de exerciții și acest modul este local. Este disponibil doar în contul astronautului.";
+            document.getElementById("workoutLogForm").hidden = true;
+            document.getElementById("simulateBoneScanBtn").hidden = true;
+            return;
+        }
+        if (apiMode && user?.astronautId) {
+            this.currentAstronautId = String(user.astronautId);
+            document.getElementById("exerciseDataNotice").textContent = "Jurnalul exercițiilor este păstrat local pe acest dispozitiv; API-ul nu expune salvarea antrenamentelor sau măsurători BMD. Recomandările sunt orientative, nu provin din evaluarea backend.";
+            const select = document.getElementById("astronautSelect");
+            if (select) select.hidden = true;
+            document.getElementById("simulateBoneScanBtn").hidden = true;
+        }
         const select = document.getElementById("astronautSelect");
-        (DEMO_DATA.astronauts || []).forEach((astronaut) => {
+        if (!apiMode) (DEMO_DATA.astronauts || []).forEach((astronaut) => {
             const option = document.createElement("option");
             option.value = astronaut.id;
             option.textContent = `${astronaut.name} (${astronaut.role})`;
             option.selected = astronaut.id === this.currentAstronautId;
             select.appendChild(option);
         });
-        select.addEventListener("change", () => {
+        if (select && !apiMode) select.addEventListener("change", () => {
             this.currentAstronautId = select.value;
             this.renderAll();
         });
@@ -40,7 +55,7 @@ class ExerciseManager {
 
     getWorkouts() {
         const raw = this.storageRead(`${this.storageKey}_${this.currentAstronautId}`);
-        if (raw === null) return this.getDemoWorkouts();
+        if (raw === null) return window.apiService?.isApiMode ? [] : this.getDemoWorkouts();
         try {
             const list = JSON.parse(raw);
             return Array.isArray(list) ? list.filter((item) => item && Number.isFinite(Number(item.duration))) : [];
@@ -136,6 +151,7 @@ class ExerciseManager {
     }
 
     simulateBoneScan() {
+        if (window.apiService?.isApiMode) return;
         const scan = {
             bmdValue: "94.2%",
             status: "Atenție (valoare demonstrativă)",
@@ -197,6 +213,11 @@ class ExerciseManager {
 
     renderBoneHealth() {
         const element = document.getElementById("boneDensityVal");
+        if (window.apiService?.isApiMode) {
+            element.textContent = "Nu există măsurători BMD în backend";
+            element.style.color = "var(--text-muted)";
+            return;
+        }
         const data = this.getBoneDensityData();
         if (!data) {
             element.textContent = "Nicio măsurătoare BMD disponibilă";
@@ -220,6 +241,17 @@ class ExerciseManager {
     }
 
     renderCharts(workouts) {
+        if (window.apiService?.isApiMode) {
+            ["muscleChart", "trainingHistoryChart"].forEach(id => {
+                const canvas = document.getElementById(id);
+                if (!canvas) return;
+                const note = document.createElement("p");
+                note.className = "no-data-message";
+                note.textContent = "Graficul necesită un endpoint backend de exerciții; nu se afișează serii fabricate.";
+                canvas.replaceWith(note);
+            });
+            return;
+        }
         if (typeof Chart === "undefined") return;
         const muscleCanvas = document.getElementById("muscleChart");
         if (this.muscleChartInstance) this.muscleChartInstance.destroy();

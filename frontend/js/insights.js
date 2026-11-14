@@ -10,6 +10,11 @@ class HealthInsightsManager {
     }
 
     init() {
+        if (window.apiService?.isApiMode) {
+            document.querySelectorAll("[data-trendrange]").forEach(button => { button.disabled = true; button.title = "Nu există endpoint backend pentru Health Trends."; });
+            this.renderAll();
+            return;
+        }
         const select = document.getElementById("astronautSelect");
         (DEMO_DATA.astronauts || []).forEach((astronaut, index) => {
             const option = document.createElement("option");
@@ -30,6 +35,29 @@ class HealthInsightsManager {
     }
 
     renderAll() {
+        if (window.apiService?.isApiMode) {
+            const score = document.getElementById("healthScoreVal");
+            if (score) score.textContent = "N/A";
+            const status = document.getElementById("healthStatusVal");
+            if (status) status.textContent = "Fără endpoint de clasificare";
+            const trend = document.getElementById("healthTrendVal");
+            if (trend) trend.textContent = "INDISPONIBIL";
+            const risks = document.getElementById("activeRisksVal");
+            if (risks) risks.textContent = "INDISPONIBIL";
+            const summary = document.getElementById("trendSummaryText");
+            if (summary) summary.textContent = "Backend-ul curent nu expune endpoint-uri Health Trends sau Health Patterns. Nu se afișează serii ori scoruri demonstrative în API Mode.";
+            const path = document.getElementById("scoreCirclePath");
+            if (path) { path.setAttribute("stroke-dasharray", "0, 100"); path.setAttribute("stroke", "#8892b0"); }
+            const risksContainer = document.getElementById("riskCardsGrid");
+            if (risksContainer) risksContainer.textContent = "Health Patterns nu este expus prin API.";
+            const recommendations = document.getElementById("recommendationsList");
+            if (recommendations) recommendations.textContent = "Nu există endpoint backend pentru recomandări; această pagină nu generează decizii medicale.";
+            const timeline = document.getElementById("riskTimelineContainer");
+            if (timeline) timeline.textContent = "Folosește Medical Records pentru cronologia compusă din endpoint-urile disponibile.";
+            this.renderTrendChart();
+            this.renderUnavailableForecast();
+            return;
+        }
         const score = document.getElementById("healthScoreVal");
         if (score) score.textContent = "DEMO";
         const status = document.getElementById("healthStatusVal");
@@ -59,6 +87,13 @@ class HealthInsightsManager {
     renderTrendChart() {
         const canvas = document.getElementById("trendsChart");
         if (!canvas) return;
+        if (window.apiService?.isApiMode) {
+            const note = document.createElement("p");
+            note.className = "no-data-message";
+            note.textContent = "Grafice agregate de trend indisponibile: ruta documentată nu există în controller-ele backend actuale.";
+            canvas.replaceWith(note);
+            return;
+        }
         if (typeof Chart === "undefined") {
             canvas.parentElement.textContent = "Grafic demo indisponibil offline.";
             return;

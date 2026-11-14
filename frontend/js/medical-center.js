@@ -7,6 +7,7 @@ class MedicalOperationsCenter {
         this.storageKeyNotes = "astra_medical_officer_notes";
         this.apiCrew = null;
         this.apiMetricsByAstronaut = {};
+        this.apiAlerts = null;
         this.apiError = "";
         this.init();
     }
@@ -28,7 +29,7 @@ class MedicalOperationsCenter {
 
         if (window.apiService?.isApiMode) {
             try {
-                this.apiCrew = await window.apiService.getAstronauts();
+                this.apiCrew = await window.apiService.getCrewAstronauts();
                 const results = await Promise.allSettled(this.apiCrew.map(astronaut => window.apiService.getMetrics(astronaut.id)));
                 results.forEach((result, index) => {
                     if (result.status === "fulfilled") this.apiMetricsByAstronaut[this.apiCrew[index].id] = result.value;
@@ -37,6 +38,8 @@ class MedicalOperationsCenter {
                         this.apiError = result.reason?.message || "Nu s-au putut încărca metricile echipajului.";
                     }
                 });
+                try { this.apiAlerts = await window.apiService.getDoctorAlerts(); }
+                catch (error) { this.apiAlerts = null; this.apiError = error.message; }
             } catch (error) {
                 this.apiError = error.message;
                 this.apiCrew = [];
@@ -61,12 +64,10 @@ class MedicalOperationsCenter {
     }
 
     evaluateAstronautStatus(astId) {
-        if (window.apiService?.isApiMode) return {
-            status: "GRAY",
-            label: "Statusul clinic nu este calculat de backend",
-            badgeClass: "badge-gray",
-            activeAlerts: []
-        };
+        if (window.apiService?.isApiMode) {
+            const activeAlerts = (this.apiAlerts || []).filter(alert => String(alert.astronautId) === String(astId) && alert.status !== "RESOLVED");
+            return {status:"GRAY",label:activeAlerts.length ? "Alerte backend active; clasificare generală indisponibilă" : "Backend-ul nu furnizează o clasificare clinică generală",badgeClass:"badge-gray",activeAlerts};
+        }
         // Reguli de Clasificare Medicală: RED, YELLOW, GREEN, GRAY
         const alerts = JSON.parse(localStorage.getItem(`astra_smart_alerts_${astId}`)) || [];
         const activeAlerts = alerts.filter(a => a.status !== "RESOLVED");
@@ -109,7 +110,7 @@ class MedicalOperationsCenter {
             else if (evalRes.status === "RED") red++;
             else gray++;
 
-            totalUnack += evalRes.activeAlerts.filter(a => a.status === "NEW").length;
+            totalUnack += evalRes.activeAlerts.filter(a => window.apiService?.isApiMode ? a.status === "ACTIVE" : a.status === "NEW").length;
         });
 
         document.getElementById("statTotalCrew").textContent = crew.length;
@@ -162,7 +163,7 @@ class MedicalOperationsCenter {
                 <td>${vitals.bloodPressure?.value || 'N/A'}</td>
                 <td>${window.apiService?.isApiMode ? "N/A" : "7.8h (Demo)"}</td>
                 <td><span style="color: ${ast.classification.activeAlerts.length > 0 ? 'var(--accent-orange)' : 'var(--text-muted)'}; font-weight: bold;">${ast.classification.activeAlerts.length} active</span></td>
-                <td>Acum 12 min</td>
+                <td>${window.apiService?.isApiMode ? (this.apiMetricsByAstronaut[ast.id]?.[0]?.measuredAt ? escapeHtml(new Date(this.apiMetricsByAstronaut[ast.id][0].measuredAt).toLocaleString("ro-RO")) : "Nicio valoare") : "Acum 12 min · DEMO"}</td>
             `;
             tr.addEventListener("click", () => this.openMedicalProfile(ast));
             tbody.appendChild(tr);
@@ -173,9 +174,23 @@ class MedicalOperationsCenter {
         const container = document.getElementById("medicalAlertsFeed");
         if (!container) return;
         if (window.apiService?.isApiMode) {
-            container.textContent = this.apiError
-                ? `Alertele nu sunt disponibile prin API. ${this.apiError}`
-                : "No data available — endpointul de alerte nu este conectat în frontend.";
+            container.innerHTML = "";
+            if (!Array.isArray(this.apiAlerts)) { container.textContent = `Alertele nu s-au putut încărca: ${this.apiError || "endpoint indisponibil"}`; return; }
+            const alerts = this.apiAlerts || [];
+            if (!alerts.length) { container.textContent = "Backend-ul nu raportează alerte pentru echipajul autorizat."; return; }
+            alerts.forEach(alert => {
+                const card = document.createElement("article");
+                card.className = "alert-feed-item";
+                card.innerHTML = `<strong style="color:var(--accent-red)">${escapeHtml(alert.severity)} · ${escapeHtml(alert.title)}</strong><div>${escapeHtml(alert.astronautName || alert.astronautId)} · ${escapeHtml(alert.metricType || "Indicator")} ${escapeHtml(alert.metricValue ?? "")} ${escapeHtml(alert.metricUnit || "")}</div><p>${escapeHtml(alert.description)}</p><small>${escapeHtml(alert.status)} · ${escapeHtml(alert.createdAt)}</small>`;
+                if (alert.status !== "RESOLVED") {
+                    const actions = document.createElement("div");
+                    actions.innerHTML = `${alert.status === "ACTIVE" ? '<button type="button" class="btn-action mc-ack">Confirmă primirea</button>' : ""} <button type="button" class="btn-action mc-resolve">Rezolvată</button>`;
+                    actions.querySelector(".mc-ack")?.addEventListener("click", () => this.acknowledgeAlert(alert.id));
+                    actions.querySelector(".mc-resolve")?.addEventListener("click", () => this.resolveAlert(alert.id));
+                    card.appendChild(actions);
+                }
+                container.appendChild(card);
+            });
             return;
         }
 
@@ -215,7 +230,15 @@ class MedicalOperationsCenter {
         });
     }
 
-    acknowledgeAlert(alertId, astId) {
+    async acknowledgeAlert(alertId, astId) {
+        if (window.apiService?.isApiMode) {
+            try {
+                const updated = await window.apiService.acknowledgeDoctorAlert(alertId);
+                this.apiAlerts = this.apiAlerts.map(alert => alert.id === updated.id ? updated : alert);
+                this.renderAll();
+            } catch (error) { this.apiError = error.message; this.renderAlertsFeed(); }
+            return;
+        }
         const key = `astra_smart_alerts_${astId}`;
         let alerts = JSON.parse(localStorage.getItem(key)) || [];
         const alt = alerts.find(a => a.id === alertId);
@@ -226,7 +249,15 @@ class MedicalOperationsCenter {
         }
     }
 
-    resolveAlert(alertId, astId) {
+    async resolveAlert(alertId, astId) {
+        if (window.apiService?.isApiMode) {
+            try {
+                const updated = await window.apiService.resolveDoctorAlert(alertId);
+                this.apiAlerts = this.apiAlerts.map(alert => alert.id === updated.id ? updated : alert);
+                this.renderAll();
+            } catch (error) { this.apiError = error.message; this.renderAlertsFeed(); }
+            return;
+        }
         const key = `astra_smart_alerts_${astId}`;
         let alerts = JSON.parse(localStorage.getItem(key)) || [];
         const alt = alerts.find(a => a.id === alertId);
@@ -249,10 +280,10 @@ class MedicalOperationsCenter {
         container.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
                 <div>
-                    <h2 style="color: var(--accent-cyan); font-size: 1.3rem;">${ast.name} (${ast.id})</h2>
-                    <span style="font-size: 0.85rem; color: var(--text-muted);">Misiune: ${ast.mission} | Rol: ${ast.role}</span>
+                    <h2 style="color: var(--accent-cyan); font-size: 1.3rem;">${escapeHtml(ast.name)} (${escapeHtml(ast.id)})</h2>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">Misiune: ${escapeHtml(ast.mission)} | Rol: ${escapeHtml(ast.role)}</span>
                 </div>
-                <button class="btn-action" style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); padding: 5px 12px;" onclick="document.getElementById('medicalProfileModal').style.display='none'">✕ Închide</button>
+                <button type="button" class="btn-action" id="closeMedicalProfile" style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); padding: 5px 12px;">✕ Închide</button>
             </div>
 
             <div style="display: flex; gap: 10px; align-items: center;">
@@ -275,21 +306,23 @@ class MedicalOperationsCenter {
             <div class="panel-box" style="margin: 0;">
                 <div class="panel-title">Note Clinice & Observații Medicale (Medical Notes)</div>
                 <div style="display: flex; flex-direction: column; gap: 10px; max-height: 160px; overflow-y: auto;" id="notesListContainer">
-                    ${notes.length === 0 ? '<div style="font-size:0.85rem; color:var(--text-muted);">Nicio notă medicală adăugată pentru acest membru.</div>' : notes.map(n => `
+                    ${window.apiService?.isApiMode ? '<div style="font-size:.85rem;color:var(--text-muted)">Backend-ul nu expune un endpoint pentru notele clinice. Notele locale nu sunt afișate aici.</div>' : notes.length === 0 ? '<div style="font-size:0.85rem; color:var(--text-muted);">Nicio notă medicală adăugată pentru acest membru.</div>' : notes.map(n => `
                         <div style="background: var(--bg-card); padding: 8px 12px; border-radius: 4px; font-size: 0.85rem; border-left: 3px solid var(--accent-cyan);">
                             <div>${escapeHtml(n.text)}</div>
                             <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Autor: ${escapeHtml(n.author)} | Data: ${escapeHtml(n.timestamp)}</div>
                         </div>
                     `).join('')}
                 </div>
-                <div style="display: flex; gap: 10px; margin-top: 5px;">
+                ${window.apiService?.isApiMode ? "" : `<div style="display: flex; gap: 10px; margin-top: 5px;">
                     <input type="text" id="newMedicalNoteInput" placeholder="Adaugă observație clinică sau recomandare..." style="flex-grow: 1; background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px; border-radius: 4px; font-size: 0.85rem;">
-                    <button class="btn-action" style="padding: 8px 15px; font-size: 0.85rem;" onclick="window.medicalCenter.addMedicalNote('${ast.id}')">Adaugă Notă</button>
-                </div>
+                    <button type="button" class="btn-action" id="addMedicalNoteButton" data-astronaut-id="${escapeHtml(ast.id)}" style="padding: 8px 15px; font-size: 0.85rem;">Adaugă Notă</button>
+                </div>`}
             </div>
         `;
 
         modal.style.display = "flex";
+        document.getElementById("closeMedicalProfile")?.addEventListener("click", () => { modal.style.display = "none"; });
+        document.getElementById("addMedicalNoteButton")?.addEventListener("click", event => this.addMedicalNote(event.currentTarget.dataset.astronautId));
     }
 
     addMedicalNote(astId) {
@@ -315,6 +348,19 @@ class MedicalOperationsCenter {
     }
 
     renderAnalyticsCharts() {
+        if (window.apiService?.isApiMode) {
+            ["classificationChart", "alertsAnalyticsChart"].forEach(id => {
+                const canvas = document.getElementById(id);
+                if (!canvas) return;
+                const note = document.createElement("p");
+                note.className = "no-data-message";
+                note.textContent = id === "classificationChart"
+                    ? "API-ul nu furnizează o clasificare clinică generală; valorile și alertele backend sunt afișate separat."
+                    : "Nu există endpoint backend pentru agregări analitice ale alertelor.";
+                canvas.replaceWith(note);
+            });
+            return;
+        }
         if (typeof Chart === "undefined") {
             ["classificationChart", "alertsAnalyticsChart"].forEach((id) => {
                 const canvas = document.getElementById(id);

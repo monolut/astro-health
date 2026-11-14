@@ -40,18 +40,38 @@
     </header>
     <div class="dashboard-container">
         <div class="panel-box">
-            <div class="panel-title">Istoric Extins Senzori (Astroskin / Bio-Harness)</div>
+            <div class="panel-title">Ritm cardiac · bpm</div>
             <div class="chart-wrapper" style="height: 400px; margin-top: 15px;">
                 <canvas id="vitalsChart"></canvas>
             </div>
         </div>
+        <div class="panel-box">
+            <div class="panel-title">Saturație oxigen · %</div>
+            <div class="chart-wrapper" style="height: 280px; margin-top: 15px;"><canvas id="vitalsChartSpo2"></canvas></div>
+        </div>
+        <section class="panel-box" aria-labelledby="quickUpdateTitle">
+            <div class="panel-title" id="quickUpdateTitle">Quick Update · măsurătoare suplimentară</div>
+            <p style="color:var(--text-muted);margin-bottom:14px">Aceste măsurători sunt salvate individual și nu modifică statusul check-in-urilor zilnice. Sursa înregistrată de backend este MANUAL.</p>
+            <form id="quickUpdateForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end">
+                <label class="form-group" for="quickMetricType">Indicator
+                    <select id="quickMetricType" required><option value="HEART_RATE">Heart rate</option><option value="SPO2">SpO₂</option><option value="BLOOD_PRESSURE_SYSTOLIC">Blood pressure · systolic</option><option value="BLOOD_PRESSURE_DIASTOLIC">Blood pressure · diastolic</option><option value="SLEEP_DURATION">Sleep duration</option><option value="SLEEP_QUALITY">Sleep quality</option><option value="MOOD_LEVEL">Mood</option><option value="STRESS_LEVEL">Stress</option><option value="FATIGUE_LEVEL">Fatigue</option><option value="WELLBEING_LEVEL">Wellbeing</option></select>
+                </label>
+                <label class="form-group" for="quickMetricValue">Valoare<input id="quickMetricValue" type="number" min="0" step="0.01" required></label>
+                <label class="form-group" for="quickMetricUnit">Unitate<input id="quickMetricUnit" maxlength="30" required></label>
+                <label class="form-group" for="quickMetricTime">Data și ora<input id="quickMetricTime" type="datetime-local" required></label>
+                <button class="btn-action" type="submit">Salvează Quick Update</button>
+            </form>
+            <div id="quickUpdateStatus" role="status" style="margin:10px 0;color:var(--text-muted)"></div>
+            <div class="panel-title" style="margin-top:12px">Quick Updates recente</div>
+            <div id="quickUpdatesHistory" aria-live="polite">Se încarcă istoricul…</div>
+        </section>
     </div>
 </main>
 
 <script src="js/demo-data.js"></script>
 <script src="js/api.js"></script>
-<script src="js/charts.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/charts.js"></script>
 <script src="js/global-header.js"></script>
 </body>
 </html>

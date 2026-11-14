@@ -73,6 +73,7 @@
 <!-- Script actualizat cu logica de Smart Alerts pentru MAITRI -->
 <script>
     document.addEventListener("DOMContentLoaded", () => {
+        if (window.apiService?.isApiMode) return;
         const sendBtn = document.getElementById("sendChatBtn");
         if (sendBtn && sendBtn.dataset.maitriBound === "true") return;
         const input = document.getElementById("chatInput");

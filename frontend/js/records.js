@@ -5,6 +5,9 @@ class MedicalRecordsManager {
         this.chartInstance1 = null;
         this.chartInstance2 = null;
         this.backendMeasurements = [];
+        this.backendRole = "";
+        this.crew = [];
+        this.metricsPeriodDays = 30;
         this.init();
     }
 
@@ -13,13 +16,31 @@ class MedicalRecordsManager {
         let astronauts = DEMO_DATA.astronauts;
         if (window.apiService?.isApiMode) {
             try {
-                astronauts = await window.apiService.getAstronauts();
-                this.currentAstronautId = user?.astronautId || String(astronauts[0]?.id || "");
-                this.backendMeasurements = this.currentAstronautId ? await window.apiService.getMetrics(this.currentAstronautId) : [];
+                this.backendRole = user?.role || "";
+                if (user?.role === "DOCTOR") {
+                    this.crew = await window.apiService.getCrewAstronauts();
+                    astronauts = this.crew;
+                    this.currentAstronautId = String(astronauts[0]?.id || "");
+                    const controls = document.getElementById("recordsCrewControls");
+                    if (controls) controls.hidden = false;
+                } else {
+                    astronauts = user?.astronautId ? [{id:user.astronautId, fullName:user.fullName || user.email}] : [];
+                    this.currentAstronautId = user?.astronautId ? String(user.astronautId) : "";
+                }
+                this.backendMeasurements = this.currentAstronautId ? await window.apiService.getMetrics(this.currentAstronautId, this.getMetricsDateFilter()) : [];
             } catch (error) {
                 this.backendError = error.message;
                 this.currentAstronautId = user?.astronautId || "";
                 this.backendMeasurements = [];
+            }
+            const notice = document.getElementById("recordsDataNotice");
+            if (notice) notice.textContent = "Măsurătorile provin din API-ul backend. Simptomele și notele rămân locale; nu există endpoint backend pentru salvarea lor.";
+            const symptomNotice = document.getElementById("symptomPersistenceNotice");
+            if (symptomNotice) symptomNotice.textContent = "Raportul de simptom se salvează doar în acest browser și nu este transmis echipei medicale.";
+            if (user?.role === "DOCTOR") {
+                const symptomForm = document.getElementById("symptomForm");
+                if (symptomForm) symptomForm.hidden = true;
+                if (symptomNotice) symptomNotice.textContent = "Înregistrarea simptomelor de către medic nu este disponibilă: API-ul nu expune un endpoint pentru aceasta.";
             }
         }
         const select = document.getElementById("astronautSelect");
@@ -33,6 +54,7 @@ class MedicalRecordsManager {
                 select.appendChild(opt);
             });
 
+            if (window.apiService?.isApiMode && this.backendRole === "ASTRONAUT") select.style.display = "none";
             select.addEventListener("change", (e) => {
                 this.currentAstronautId = e.target.value;
                 this.refreshBackendMeasurements().then(() => this.renderAll());
@@ -53,19 +75,34 @@ class MedicalRecordsManager {
                 this.renderMeasurementsTable();
             });
         }
+        document.getElementById("trendsPeriod")?.addEventListener("change", async event => {
+            this.metricsPeriodDays = event.target.value === "all" ? null : Number(event.target.value);
+            await this.refreshBackendMeasurements(this.getMetricsDateFilter());
+            this.renderAll();
+        });
 
         // Export buttons
         document.getElementById("exportCsvBtn")?.addEventListener("click", () => this.exportCSV());
         document.getElementById("exportJsonBtn")?.addEventListener("click", () => this.exportJSON());
-        document.getElementById("exportPdfBtn")?.addEventListener("click", () => alert("Generare raport PDF în curs... Fiișierul a fost descărcat cu succes (simulare)."));
+        document.getElementById("exportPdfBtn")?.addEventListener("click", () => alert("Exportul PDF nu este conectat la un generator backend; folosește CSV sau JSON."));
 
         this.renderAll();
     }
 
-    async refreshBackendMeasurements() {
+    getMetricsDateFilter() {
+        if (!this.metricsPeriodDays) return {};
+        const today = new Date();
+        const to = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+        const fromDate = new Date(today);
+        fromDate.setDate(fromDate.getDate() - this.metricsPeriodDays + 1);
+        const from = `${fromDate.getFullYear()}-${String(fromDate.getMonth()+1).padStart(2,"0")}-${String(fromDate.getDate()).padStart(2,"0")}`;
+        return {from, to};
+    }
+
+    async refreshBackendMeasurements(filters = this.getMetricsDateFilter()) {
         if (!window.apiService?.isApiMode || !this.currentAstronautId) return;
         try {
-            this.backendMeasurements = await window.apiService.getMetrics(this.currentAstronautId);
+            this.backendMeasurements = await window.apiService.getMetrics(this.currentAstronautId, filters);
             this.backendError = "";
         } catch (error) {
             this.backendMeasurements = [];
@@ -89,6 +126,7 @@ class MedicalRecordsManager {
             };
             return (this.backendMeasurements || []).map(m => ({
                 type: names[m.metricType]?.[0] || m.metricType,
+                metricId: m.id,
                 value: m.value,
                 unit: m.unit || names[m.metricType]?.[1] || "",
                 timestamp: m.measuredAt || m.createdAt,
@@ -224,7 +262,9 @@ class MedicalRecordsManager {
 
         document.getElementById("symptomForm").reset();
         this.renderAll();
-        alert("Simptomul a fost înregistrat în dosarul medical central!");
+        alert(window.apiService?.isApiMode
+            ? "Raportul a fost păstrat doar local în acest browser. Nu a fost trimis backend-ului și nu este vizibil echipei medicale."
+            : "Simptomul a fost salvat local în modul demo; nu a fost trimis la un server.");
     }
 
     renderAll() {
@@ -272,7 +312,7 @@ class MedicalRecordsManager {
 
         tbody.innerHTML = "";
         if (filtered.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">${escapeHtml(this.backendError || (window.apiService?.isApiMode ? "Nicio măsurătoare disponibilă în backend." : "Nicio înregistrare găsită pentru filtrul selectat."))}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">${escapeHtml(this.backendError || (window.apiService?.isApiMode ? "Nicio măsurătoare disponibilă în backend." : "Nicio înregistrare găsită pentru filtrul selectat."))}</td></tr>`;
             return;
         }
 
@@ -284,9 +324,35 @@ class MedicalRecordsManager {
                 <td>${escapeHtml(m.unit)}</td>
                 <td>${escapeHtml(m.timestamp)}</td>
                 <td><span style="font-size: 0.75rem; color: var(--accent-yellow);">${escapeHtml(m.source)}</span></td>
+                <td>${window.apiService?.isApiMode && this.backendRole === "ASTRONAUT" && m.metricId != null ? `<button type="button" class="btn-action ai-insight-button" data-metric-id="${escapeHtml(m.metricId)}">Cere explicație</button>` : "—"}</td>
             `;
+            tr.querySelector(".ai-insight-button")?.addEventListener("click", event => this.requestAIInsight(event.currentTarget.dataset.metricId, event.currentTarget));
             tbody.appendChild(tr);
         });
+    }
+
+    async requestAIInsight(metricId, button) {
+        const panel = document.getElementById("aiInsightResult");
+        if (!panel) return;
+        panel.hidden = false;
+        panel.textContent = "Se solicită AI Insight backend-ului…";
+        if (button) button.disabled = true;
+        try {
+            const result = await window.apiService.generateAIInsight(metricId);
+            const content = result?.content || {};
+            const fields = [
+                ["Ce măsoară", content.what_it_measures],
+                ["Observație", content.observation],
+                ["Interpretare generală", content.interpretation],
+                ["Context necesar", Array.isArray(content.context_needed) ? content.context_needed.join(" · ") : content.context_needed],
+                ["Limitări", content.limitations]
+            ];
+            panel.innerHTML = `<div class="panel-title">AI Insight pentru măsurătoarea ${escapeHtml(metricId)}</div><p style="color:var(--accent-yellow)">Explicație informativă, nu diagnostic sau recomandare de tratament.</p>${fields.map(([title,value])=>`<p><strong>${escapeHtml(title)}:</strong> ${escapeHtml(value || "Nu a fost furnizat.")}</p>`).join("")}`;
+        } catch (error) {
+            panel.textContent = `AI Insight nu este disponibil: ${error.message}`;
+        } finally {
+            if (button) button.disabled = false;
+        }
     }
 
     renderCharts() {
@@ -300,33 +366,25 @@ class MedicalRecordsManager {
         if (window.apiService?.isApiMode) {
             const rows = this.backendMeasurements || [];
             const series = (type) => rows.filter(m => m.metricType === type).slice(0, 12).reverse();
-            const heart = series("HEART_RATE"), oxygen = series("SPO2");
-            const first = document.getElementById("trendsChart1");
-            if (first) {
-                if (this.chartInstance1) this.chartInstance1.destroy();
-                const source = heart.length ? heart : oxygen;
-                this.chartInstance1 = new Chart(first.getContext("2d"), {
-                    type: "line", data: {
-                        labels: source.map(m => new Date(m.measuredAt).toLocaleDateString("ro-RO")), datasets: [
-                            {
-                                label: "Puls (bpm) · backend",
-                                data: heart.map(m => Number(m.value)),
-                                borderColor: "#00f0ff"
-                            },
-                            {
-                                label: "SpO₂ (%) · backend",
-                                data: oxygen.map(m => Number(m.value)),
-                                borderColor: "#10b981"
-                            }
-                        ]
-                    }, options: {responsive: true, maintainAspectRatio: false}
-                });
-            }
-            const second = document.getElementById("trendsChart2");
-            if (second) second.parentElement.textContent = "Temperatura și glicemia nu sunt încă acceptate de API-ul backend.";
+            const render = (id, type, label, color, slot) => {
+                const canvas = document.getElementById(id);
+                if (!canvas) return;
+                const entries = series(type);
+                if (!entries.length) {
+                    const note = document.createElement("p");
+                    note.className = "no-data-message";
+                    note.textContent = `Nu există valori ${label} disponibile în backend.`;
+                    canvas.replaceWith(note);
+                    return;
+                }
+                this[slot]?.destroy();
+                this[slot] = new Chart(canvas.getContext("2d"), {type:"line",data:{labels:entries.map(m=>new Date(m.measuredAt).toLocaleDateString("ro-RO")),datasets:[{label:`${label} · ${entries[0].unit}`,data:entries.map(m=>Number(m.value)),borderColor:color,tension:.25}]},options:{responsive:true,maintainAspectRatio:false,scales:{x:{ticks:{color:"#8892b0"}},y:{ticks:{color:"#8892b0"}}}}});
+            };
+            render("trendsChart1", "HEART_RATE", "Ritm cardiac", "#00f0ff", "chartInstance1");
+            render("trendsChart2", "SPO2", "SpO₂", "#10b981", "chartInstance2");
             return;
         }
-        // Chart 1: Heart Rate & SpO2
+        // Demonstration charts are separated by unit as well.
         const ctx1 = document.getElementById("trendsChart1")?.getContext("2d");
         if (ctx1) {
             if (this.chartInstance1) this.chartInstance1.destroy();
@@ -336,17 +394,10 @@ class MedicalRecordsManager {
                     labels: ["Ziua -4", "Ziua -3", "Ziua -2", "Ziua -1", "Azi"],
                     datasets: [
                         {
-                            label: "Puls (BPM)",
+                            label: "Puls (BPM) · DEMO",
                             data: [70, 72, 71, 74, 72],
                             borderColor: "#00f0ff",
                             backgroundColor: "rgba(0,240,255,0.1)",
-                            tension: 0.3
-                        },
-                        {
-                            label: "SpO2 (%)",
-                            data: [98, 97, 98, 99, 98],
-                            borderColor: "#10b981",
-                            backgroundColor: "rgba(16,185,129,0.1)",
                             tension: 0.3
                         }
                     ]
@@ -362,7 +413,7 @@ class MedicalRecordsManager {
             });
         }
 
-        // Chart 2: Temperature
+        // Chart 2: SpO₂ (%)
         const ctx2 = document.getElementById("trendsChart2")?.getContext("2d");
         if (ctx2) {
             if (this.chartInstance2) this.chartInstance2.destroy();
@@ -372,10 +423,10 @@ class MedicalRecordsManager {
                     labels: ["Ziua -4", "Ziua -3", "Ziua -2", "Ziua -1", "Azi"],
                     datasets: [
                         {
-                            label: "Temperatură (°C)",
-                            data: [36.6, 36.7, 36.8, 36.7, 36.7],
-                            borderColor: "#f59e0b",
-                            backgroundColor: "rgba(245,158,11,0.1)",
+                            label: "SpO₂ (%) · DEMO",
+                            data: [98, 97, 98, 99, 98],
+                            borderColor: "#10b981",
+                            backgroundColor: "rgba(16,185,129,0.1)",
                             tension: 0.3
                         }
                     ]
@@ -395,6 +446,11 @@ class MedicalRecordsManager {
     renderTimeline() {
         const container = document.getElementById("timelineContainer");
         if (!container) return;
+
+        if (window.apiService?.isApiMode) {
+            this.renderBackendTimeline(container);
+            return;
+        }
 
         const symptoms = this.getSymptoms();
         container.innerHTML = "";
@@ -441,6 +497,58 @@ class MedicalRecordsManager {
             `;
             container.appendChild(div);
         });
+    }
+
+    async renderBackendTimeline(container) {
+        container.textContent = "Se încarcă evenimentele backend…";
+        try {
+            const events = [];
+            if (this.backendRole === "ASTRONAUT") {
+                const [checkinPage, quickUpdates] = await Promise.all([
+                    window.apiService.getCheckIns(),
+                    window.apiService.getQuickUpdates()
+                ]);
+                (checkinPage?.content || []).forEach(checkin => events.push({
+                    time: checkin.submittedAt || checkin.date,
+                    type: `Check-in ${checkin.type}`,
+                    source: "BACKEND · CHECK-IN",
+                    details: (checkin.metrics || []).map(metric => `${metric.metricType}: ${metric.value} ${metric.unit}`).join(" · ")
+                }));
+                quickUpdates.forEach(metric => events.push({
+                    time: metric.measuredAt,
+                    type: "Quick Update",
+                    source: `BACKEND · ${metric.source}`,
+                    details: `${metric.metricType}: ${metric.value} ${metric.unit}`
+                }));
+            } else {
+                (this.backendMeasurements || []).forEach(metric => events.push({
+                    time: metric.measuredAt,
+                    type: metric.metricType,
+                    source: `BACKEND · ${metric.source}`,
+                    details: `${metric.value} ${metric.unit}`
+                }));
+            }
+            events.sort((a,b) => new Date(b.time) - new Date(a.time));
+            container.innerHTML = "";
+            if (!events.length) {
+                container.textContent = "Nu există evenimente returnate de endpoint-urile backend disponibile.";
+                return;
+            }
+            events.forEach(event => {
+                const card = document.createElement("div");
+                card.className = "timeline-item";
+                card.innerHTML = `<strong style="color:var(--accent-cyan)">${escapeHtml(event.type)} · ${escapeHtml(new Date(event.time).toLocaleString("ro-RO"))}</strong><div style="font-size:.75rem;color:var(--text-muted)">${escapeHtml(event.source)}</div><p>${escapeHtml(event.details || "Fără valori atașate.")}</p>`;
+                container.appendChild(card);
+            });
+            const note = document.createElement("p");
+            note.style.color = "var(--text-muted)";
+            note.textContent = this.backendRole === "ASTRONAUT"
+                ? "Cronologia combină check-in-urile și Quick Updates disponibile. Backend-ul nu expune o rută timeline consolidată sau lista alertelor astronautului."
+                : "Backend-ul nu expune o rută timeline pentru medic; sunt afișate doar măsurătorile accesibile prin roster și metric endpoint.";
+            container.appendChild(note);
+        } catch (error) {
+            container.textContent = `Cronologia backend nu a putut fi încărcată: ${error.message}`;
+        }
     }
 
     exportCSV() {

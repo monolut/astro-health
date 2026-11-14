@@ -122,6 +122,13 @@
     <div id="errorAlert" class="error-msg"></div>
     <form id="signupForm" style="display: flex; flex-direction: column; gap: 12px;">
         <div class="form-group">
+            <label for="accountRole">Tip cont</label>
+            <select id="accountRole" required>
+                <option value="ASTRONAUT">Astronaut</option>
+                <option value="DOCTOR">Medic</option>
+            </select>
+        </div>
+        <div class="form-group" id="fullNameGroup">
             <label for="fullName">Nume Complet</label>
             <input type="text" id="fullName" required placeholder="ex: John Doe">
         </div>
@@ -138,8 +145,13 @@
             <label for="crewId">Crew ID / Cod Astronaut</label>
             <input type="text" id="crewId" required placeholder="ex: ART-AX4-09">
         </div>
-        <p style="font-size:.8rem;color:var(--text-muted)">Conturile create aici au rolul Astronaut. Rolurile medicale
-            sunt atribuite de administratorul misiunii.</p>
+        <div class="form-group" id="astronautDetailsGroup">
+            <label for="missionName">Numele misiunii (opțional)</label>
+            <input type="text" id="missionName" maxlength="150" placeholder="ARTEMIS-IV">
+            <label for="nationality">Naționalitate (opțional)</label>
+            <input type="text" id="nationality" maxlength="100" placeholder="">
+        </div>
+        <p style="font-size:.8rem;color:var(--text-muted)">Înregistrarea este trimisă backend-ului. Accesul medicului este limitat de backend la echipajul autorizat.</p>
         <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem;">
             <input type="checkbox" id="terms" required>
             <label for="terms" style="color: var(--text-muted); cursor: pointer;">Accept termenii și protocoalele de
@@ -151,11 +163,23 @@
         </div>
     </form>
     <label style="font-size:.8rem;color:var(--text-muted);display:flex;gap:8px;align-items:center"><input
-            id="apiModeToggle" type="checkbox"> Înregistrare în backend (debifat = demo local)</label>
+            id="apiModeToggle" type="checkbox"> Conectare la backend Spring Boot (debifat = demo local)</label>
 </div>
 <script src="js/api.js"></script>
 <script src="js/auth.js"></script>
 <script>
+    const roleSelect = document.getElementById("accountRole");
+    const fullName = document.getElementById("fullName");
+    const astronautDetails = document.getElementById("astronautDetailsGroup");
+    function syncRoleFields() {
+        const astronaut = roleSelect.value === "ASTRONAUT";
+        document.getElementById("fullNameGroup").hidden = !astronaut;
+        fullName.required = astronaut;
+        astronautDetails.hidden = !astronaut;
+    }
+    roleSelect.addEventListener("change", syncRoleFields);
+    syncRoleFields();
+
     document.getElementById("signupForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const errBox = document.getElementById("errorAlert");
@@ -170,7 +194,9 @@
             email: document.getElementById("email").value,
             password: document.getElementById("password").value,
             crewId: document.getElementById("crewId").value,
-            role: "ASTRONAUT"
+            nationality: document.getElementById("nationality").value,
+            missionName: document.getElementById("missionName").value,
+            role: roleSelect.value
         };
 
         try {

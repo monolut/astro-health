@@ -185,6 +185,17 @@ class GlobalHeader {
         if (newModal) {
             document.body.appendChild(newModal);
         }
+
+        document.querySelectorAll("aside .nav-links").forEach(list => {
+            if (list.querySelector('a[href="messages.html"]')) return;
+            const item = document.createElement("li");
+            const link = document.createElement("a");
+            link.href = "messages.html";
+            link.textContent = "💬 Mesaje echipaj";
+            if (window.location.pathname.endsWith("messages.html")) item.classList.add("active");
+            item.appendChild(link);
+            list.appendChild(item);
+        });
     }
 
     bindEvents() {

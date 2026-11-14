@@ -332,10 +332,17 @@
 
     <div class="dashboard-container">
         <!-- Stocare Locală Notificare -->
-        <div class="local-storage-notice">
+        <div class="local-storage-notice" id="assessmentStorageNotice">
             <span>💾 PERSISTENȚĂ LOCALĂ: Evaluările sunt salvate local pe acest dispozitiv în browser (`localStorage`) și nu sunt sincronizate cu niciun server extern.</span>
             <span id="storageCountBadge" style="font-weight: bold;">0 salvate</span>
         </div>
+
+        <section class="panel-box" id="scheduledCheckinsPanel" hidden aria-labelledby="checkinsTitle">
+            <div class="panel-title" id="checkinsTitle">Check-in-uri zilnice</div>
+            <p style="color:var(--text-muted);margin-bottom:12px">Backend-ul permite un singur check-in MORNING, AFTERNOON și EVENING pe zi. Valorile check-in-ului se salvează separat de Quick Updates.</p>
+            <div id="scheduledCheckinsList" aria-live="polite">Se încarcă statusul check-in-urilor…</div>
+            <div id="scheduledCheckinsMessage" role="status" style="margin-top:10px;color:var(--text-muted)"></div>
+        </section>
 
         <div class="emergency-banner" id="emergencyBanner">
             🚨 ATENȚIE: Ați selectat simptome cu potențial critic. Urmați protocolul medical al misiunii!
@@ -360,9 +367,17 @@
 
         <!-- FORMULAR -->
         <div class="panel-box" id="assessmentFormContainer" style="display: none;">
-            <div class="panel-title"><span>Formular Nou de Autoevaluare</span></div>
+            <div class="panel-title"><span id="assessmentFormTitle">Formular Nou de Autoevaluare</span></div>
 
             <form id="selfAssessmentForm" style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="form-group" id="checkinTypeGroup" hidden>
+                    <label for="checkinType">Tip check-in</label>
+                    <select id="checkinType">
+                        <option value="MORNING">Morning</option>
+                        <option value="AFTERNOON">Afternoon</option>
+                        <option value="EVENING">Evening</option>
+                    </select>
+                </div>
                 <div>
                     <h3 style="font-size: 0.95rem; color: var(--accent-cyan); margin-bottom: 10px;">1. Parametri
                         Fiziologici (Vital Signs)</h3>
@@ -370,6 +385,10 @@
                         <div class="form-group">
                             <label for="inputHeartRate">Heart Rate (BPM)</label>
                             <input type="number" id="inputHeartRate" placeholder="ex: 72" min="30" max="220">
+                        </div>
+                        <div class="form-group">
+                            <label for="inputSpO2">SpO₂ (%)</label>
+                            <input type="number" id="inputSpO2" placeholder="ex: 98" min="50" max="100">
                         </div>
                         <div class="form-group">
                             <label for="inputSysBP">Blood Pressure - Systolic (mmHg)</label>
@@ -462,7 +481,7 @@
                     </div>
                 </div>
 
-                <div>
+                <div id="unsupportedSymptomsSection">
                     <h3 style="font-size: 0.95rem; color: var(--accent-cyan); margin-bottom: 10px;">4. Simptome</h3>
                     <div style="display: flex; gap: 15px; margin-bottom: 10px;">
                         <div class="form-group" style="flex: 1;">

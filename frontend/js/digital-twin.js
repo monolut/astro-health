@@ -313,6 +313,7 @@ class DigitalTwinManager {
     }
 
     getSystemMedicalStatus(systemId) {
+        if (window.apiService?.isApiMode) return 'UNAVAILABLE';
         const data = this.getMedicalDatasets();
         if (systemId === 'HEAD_BRAIN') return data.head.status;
         if (systemId === 'HEART') return data.heart.status;
@@ -462,12 +463,25 @@ class DigitalTwinManager {
     }
 
     renderStatusBadge(status) {
-        return `<span class="med-status-badge badge-normal">NORMAL</span>`;
+        const unavailable = status === 'UNAVAILABLE';
+        return `<span class="med-status-badge ${unavailable ? 'badge-gray' : 'badge-normal'}">${unavailable ? 'INDISPONIBIL' : 'NORMAL'}</span>`;
     }
 
     renderRightPanel() {
         const panel = document.querySelector('.panel-right');
         if (!panel) return;
+
+        if (window.apiService?.isApiMode) {
+            const backButton = this.selectedSystem
+                ? '<button class="btn-back-overview" id="btnBackToOverview" style="background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.35); color: var(--accent-cyan); padding: 12px 14px; border-radius: 8px; font-size: 0.95rem; cursor: pointer; width: 100%; text-align: left; margin-bottom: 15px;">← Înapoi la vizualizarea generală</button>'
+                : '';
+            panel.innerHTML = `${backButton}
+                <h2 style="font-size:1.1rem; color:var(--text-main);">Geamăn digital</h2>
+                <p style="color:var(--text-muted); line-height:1.5;">Modelul 3D este disponibil pentru explorare, dar backend-ul nu furnizează date medicale pentru această pagină. Valorile, scorurile, alertele și recomandările nu sunt afișate ca să nu fie confundate cu măsurători reale.</p>
+                <span class="med-status-badge badge-gray">DATE MEDICALE INDISPONIBILE</span>`;
+            document.getElementById('btnBackToOverview')?.addEventListener('click', () => this.selectSystem(null));
+            return;
+        }
 
         const d = this.getMedicalDatasets();
 
