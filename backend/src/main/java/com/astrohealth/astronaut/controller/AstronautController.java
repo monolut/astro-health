@@ -1,4 +1,3 @@
-
 package com.astrohealth.astronaut.controller;
 
 import com.astrohealth.astronaut.dto.AstronautResponse;
@@ -12,14 +11,14 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/astronauts")
 @RequiredArgsConstructor
-@CrossOrigin("*")
 public class AstronautController {
 
     private final AstronautService astronautService;
 
-    @GetMapping("/{id}")
-    public AstronautResponse getAstronaut(@PathVariable Long id) {
-        return astronautService.getAstronautById(id);
+    @GetMapping("/me")
+    public AstronautResponse getMyProfile() {
+
+        return astronautService.getAstronautById();
     }
 
     @GetMapping

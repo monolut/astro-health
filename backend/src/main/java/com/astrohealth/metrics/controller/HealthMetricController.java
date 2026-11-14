@@ -20,7 +20,6 @@ import static org.springframework.format.annotation.DateTimeFormat.ISO.DATE;
 @RestController
 @RequestMapping("/api/v1/astronauts/me/metrics")
 @RequiredArgsConstructor
-@CrossOrigin("*")
 @Validated
 public class HealthMetricController {
 

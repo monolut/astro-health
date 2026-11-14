@@ -5,7 +5,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 @RestController
 @RequiredArgsConstructor
-@CrossOrigin("*")
 public class HealthPatternsController {
     private final HealthPatternService service;
     @GetMapping("/api/v1/astronauts/me/health-patterns")

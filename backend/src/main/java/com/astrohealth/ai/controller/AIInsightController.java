@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/astronauts/me/metrics")
 @RequiredArgsConstructor
-@CrossOrigin("*")
 public class AIInsightController {
 
     private final AIInsightService aiInsightService;

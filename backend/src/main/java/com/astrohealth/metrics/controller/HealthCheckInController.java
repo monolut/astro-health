@@ -22,7 +22,6 @@ import static org.springframework.format.annotation.DateTimeFormat.ISO.DATE;
 @RestController
 @RequestMapping("/api/v1/astronauts/me/check-ins")
 @RequiredArgsConstructor
-@CrossOrigin("*")
 @Validated
 public class HealthCheckInController {
 
