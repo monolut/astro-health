@@ -2,6 +2,7 @@ package com.astrohealth.exercise.controller;
 
 import com.astrohealth.exercise.dto.CreateExerciseSessionRequest;
 import com.astrohealth.exercise.dto.ExerciseSessionResponse;
+import com.astrohealth.exercise.dto.ExerciseStatisticsResponse;
 import com.astrohealth.exercise.service.ExerciseSessionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,4 +20,6 @@ public class AstronautExerciseSessionController {
     @GetMapping
     public List<ExerciseSessionResponse> mine(@RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME) Instant from,
             @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME) Instant to) { return service.mine(from, to); }
+    @GetMapping("/statistics") public ExerciseStatisticsResponse statistics() { return service.getStatistics(); }
+    @GetMapping("/{id}") public ExerciseSessionResponse getOne(@PathVariable Long id) { return service.getSession(id); }
 }

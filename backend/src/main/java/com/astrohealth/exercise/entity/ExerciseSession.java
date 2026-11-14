@@ -3,6 +3,7 @@ package com.astrohealth.exercise.entity;
 import com.astrohealth.astronaut.entity.Astronaut;
 import com.astrohealth.exercise.enums.ExerciseIntensity;
 import com.astrohealth.exercise.enums.ExerciseType;
+import com.astrohealth.metrics.enums.MetricSource;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -68,6 +69,10 @@ public class ExerciseSession {
 
     @Column(name = "repetition_count")
     private Integer repetitionCount;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private MetricSource source;
 
     @Column(length = 1000)
     private String notes;

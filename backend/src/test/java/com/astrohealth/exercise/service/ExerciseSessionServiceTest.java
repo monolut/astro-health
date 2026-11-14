@@ -7,6 +7,7 @@ import com.astrohealth.exercise.entity.ExerciseSession;
 import com.astrohealth.exercise.enums.ExerciseType;
 import com.astrohealth.exercise.repository.ExerciseSessionRepository;
 import com.astrohealth.metrics.service.HealthMetricService;
+import com.astrohealth.auth.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -25,7 +26,7 @@ class ExerciseSessionServiceTest {
         Astronaut astronaut = Astronaut.builder().id(7L).build();
         when(currentUser.getCurrentAstronaut()).thenReturn(astronaut);
         when(repository.save(any(ExerciseSession.class))).thenAnswer(call -> call.getArgument(0));
-        ExerciseSessionService service = new ExerciseSessionService(repository, currentUser);
+        ExerciseSessionService service = new ExerciseSessionService(repository, currentUser, mock(UserRepository.class));
 
         var response = service.create(request(ExerciseType.TREADMILL, 135, 150));
 
@@ -40,7 +41,7 @@ class ExerciseSessionServiceTest {
     void rejectsMaximumHeartRateBelowAverage() {
         ExerciseSessionRepository repository = mock(ExerciseSessionRepository.class);
         HealthMetricService currentUser = mock(HealthMetricService.class);
-        ExerciseSessionService service = new ExerciseSessionService(repository, currentUser);
+        ExerciseSessionService service = new ExerciseSessionService(repository, currentUser, mock(UserRepository.class));
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
                 () -> service.create(request(ExerciseType.TREADMILL, 155, 150)));
@@ -56,7 +57,7 @@ class ExerciseSessionServiceTest {
         when(currentUser.getCurrentAstronaut()).thenReturn(Astronaut.builder().id(7L).build());
         when(repository.findById(19L)).thenReturn(Optional.of(ExerciseSession.builder()
                 .id(19L).astronaut(Astronaut.builder().id(8L).build()).build()));
-        ExerciseSessionService service = new ExerciseSessionService(repository, currentUser);
+        ExerciseSessionService service = new ExerciseSessionService(repository, currentUser, mock(UserRepository.class));
 
         assertThrows(ResourceNotFoundException.class, () -> service.getSession(19L));
     }
