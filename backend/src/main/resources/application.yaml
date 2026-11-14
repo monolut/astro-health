@@ -24,7 +24,9 @@ spring:
         format_sql: true
 
   flyway:
-    enabled: false
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 1
 
 server:
   port: 8080
