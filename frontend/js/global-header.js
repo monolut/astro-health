@@ -95,6 +95,7 @@ class GlobalHeader {
                 </div>
                 <div class="header-controls">
                     ${isDoctor ? '' : '<a class="header-astro-link" href="ai.html"><span aria-hidden="true">✦</span> ASTRO AI</a>'}
+                    <label class="header-api-toggle" title="Comută între datele API și modul demonstrativ"><span class="header-api-copy"><strong>API Mode</strong><small>Live data</small></span><input type="checkbox" id="apiModeToggle" aria-label="Activează modul API"></label>
                     <div class="header-auth-section" id="headerAuthContainer">
                         ${currentUser ? this.renderUserPill(currentUser) : this.renderAuthButtons()}
                     </div>
@@ -227,6 +228,9 @@ class GlobalHeader {
             document.body.appendChild(newModal);
         }
 
+        const apiToggle = document.getElementById("apiModeToggle");
+        if (apiToggle) apiToggle.checked = Boolean(window.apiService?.isApiMode);
+
         this.mountAstronautCompanion();
 
     }
@@ -278,7 +282,7 @@ class GlobalHeader {
             ["Overview", [["index.html", "📊 Dashboard"], ["twin.html", "🧬 Digital Twin"]]],
             ["Health", [["telemetry.html", "📈 Telemetry"], ["assessment.html", "📝 Self-Assessment"], ["records.html", "📋 Medical Records"], ["insights.html", "🛡️ Insights & Risks"], ["alerts.html", "🔔 Smart Alerts"], ["exercise.html", "💪 Exercise"]]],
             ["Mission", [["nasa.html", "🛰️ NASA Data Center"], ["offline.html", "🛰️ Mission Autonomy"]]],
-            ["Support", [["procedures.html", "🩺 Guided Procedures"], ["emergency.html", "🚨 Emergency Center"], ["messages.html", "💬 Crew Communications"], ["ai.html", "✦ ASTRO AI"]]]
+            ["Support", [["procedures.html", "🩺 Guided Procedures"], ["emergency.html", "🚨 Emergency Center"], ["messages.html", "💬 Crew Communications"]]]
         ];
         const doctorGroups = [
             ["Overview", [["medical-center.html", "⌂ Medical Operations"], ["crew-monitoring.html", "◉ Crew Monitoring"]]],
@@ -291,6 +295,7 @@ class GlobalHeader {
             sidebar.id ||= index === 0 ? "app-sidebar" : `app-sidebar-${index + 1}`;
             sidebar.setAttribute("aria-label", doctor ? "Medical navigation" : "Astronaut navigation");
             sidebar.querySelectorAll(".logo-area").forEach(logo => logo.remove());
+            sidebar.querySelectorAll(".mode-toggle-box").forEach(toggle => toggle.remove());
             const list = sidebar.querySelector(".nav-links");
             if (list && list.parentElement?.tagName !== "NAV") {
                 const nav = document.createElement("nav");
@@ -311,23 +316,15 @@ class GlobalHeader {
             list.setAttribute("aria-label", doctor ? "Medical navigation" : "Astronaut navigation");
             list.innerHTML = groups.map(([title, links]) => `<li class="nav-section-title" role="presentation">${title}</li>${links.map(([href, label]) => `<li${page === href ? ' class="active"' : ''}><a href="${href}"${page === href ? ' aria-current="page"' : ''}>${label}</a></li>`).join("")}`).join("");
         });
-        if (doctor) {
-            document.querySelectorAll("body.medical-console > aside").forEach(sidebar => {
-                if (sidebar.querySelector("#apiModeToggle")) return;
-                const box = document.createElement("div");
-                box.className = "mode-toggle-box doctor-api-mode";
-                box.innerHTML = '<label><span>API Mode · Live data</span><input type="checkbox" id="apiModeToggle" aria-label="Activează modul API"></label>';
-                sidebar.appendChild(box);
-                const toggle = box.querySelector("#apiModeToggle");
-                toggle.checked = Boolean(window.apiService?.isApiMode);
-                toggle.addEventListener("change", () => window.apiService?.setMode(toggle.checked));
-            });
-        }
     }
 
     bindEvents() {
         if (window._headerEventsBound) return;
         window._headerEventsBound = true;
+
+        document.addEventListener("change", event => {
+            if (event.target?.id === "apiModeToggle") window.apiService?.setMode(event.target.checked);
+        });
 
         window.addEventListener("astra:modechange", () => {
             if (document.body.classList.contains("medical-console")) window.location.reload();

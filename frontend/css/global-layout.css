@@ -58,20 +58,18 @@ body > aside .nav-links {
     display: flex !important;
     flex: 1 1 auto !important;
     flex-direction: column !important;
-    gap: 4px !important;
+    gap: 2px !important;
     min-height: 0 !important;
     margin: 0 !important;
-    padding: 0 3px 12px !important;
+    padding: 0 3px 5px !important;
     overflow-x: hidden !important;
-    overflow-y: auto !important;
+    overflow-y: hidden !important;
     list-style: none !important;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(114, 151, 184, .35) transparent;
 }
 body > aside .nav-links li { flex: 0 0 auto; min-width: 0; }
 body > aside .nav-links li.nav-section-title {
-    margin: 11px 11px 2px;
-    padding-top: 8px;
+    margin: 9px 11px 2px;
+    padding-top: 6px;
     border-top: 1px solid rgba(115, 154, 180, .11);
     color: #71899d;
     font: 600 .61rem/1.3 var(--font-tech, monospace);
@@ -82,14 +80,14 @@ body > aside .nav-links li.nav-section-title:first-child { margin-top: 1px; padd
 body > aside .nav-links li a {
     display: flex !important;
     align-items: center;
-    min-height: 48px;
-    padding: 11px 13px !important;
+    min-height: 44px;
+    padding: 8px 12px !important;
     border: 1px solid transparent !important;
     border-left: 2px solid transparent !important;
     border-radius: 8px !important;
     background: transparent !important;
     color: #97a8bd !important;
-    font-size: .98rem !important;
+    font-size: .95rem !important;
     line-height: 1.32;
     text-decoration: none;
     transition: background-color .18s ease, color .18s ease, border-color .18s ease;
@@ -108,6 +106,15 @@ body > aside .nav-links li a[aria-current="page"] {
     font-weight: 650 !important;
 }
 body > aside .mode-toggle-box { flex: 0 0 auto; margin: auto 3px 0 !important; }
+@media (max-height: 820px) {
+    body > aside { padding-top: 12px !important; padding-bottom: 10px !important; }
+    .sidebar-brand { min-height: 44px; margin-bottom: 10px; }
+    .sidebar-brand-mark { width: 34px; height: 34px; }
+    body > aside .nav-links { gap: 0 !important; padding-bottom: 3px !important; }
+    body > aside .nav-links li.nav-section-title { margin: 4px 10px 0; padding-top: 3px; font-size: .55rem; }
+    body > aside .nav-links li.nav-section-title:first-child { margin-top: 0; padding-top: 0; }
+    body > aside .nav-links li a { min-height: 33px; padding: 5px 9px !important; font-size: .83rem !important; }
+}
 body > main {
     position: fixed !important;
     inset: var(--app-header-height) 0 0 var(--app-sidebar-width) !important;
@@ -123,6 +130,17 @@ body > main {
     overflow-y: auto !important;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
+}
+body > main > :is(.dashboard-container,.assessment-page,.insights-page,.autonomy-page,.records-page,.telemetry-page,.procedures-workspace) {
+    box-sizing: border-box;
+    width: min(100%, 1500px);
+    gap: 14px;
+    padding: 21px clamp(16px, 2vw, 29px);
+}
+body > main > .medical-main > .medical-content {
+    max-width: 1500px;
+    gap: 14px;
+    padding: 20px clamp(16px, 2vw, 28px);
 }
 .astra-global-header {
     position: fixed !important;
@@ -146,6 +164,16 @@ body > main {
 .header-leading, .header-controls { display: flex; align-items: center; min-width: 0; }
 .header-leading { gap: 14px; }
 .header-controls { flex: 0 0 auto; gap: 17px; }
+.header-api-toggle { display:inline-flex; align-items:center; gap:10px; min-height:40px; padding:6px 11px; border:1px solid rgba(95,159,177,.22); border-radius:9px; background:linear-gradient(145deg,rgba(20,39,57,.9),rgba(13,27,42,.92)); color:#c6d5df; cursor:pointer; transition:border-color .18s ease,background .18s ease; }
+.header-api-toggle:hover { border-color:rgba(94,198,207,.45); background:rgba(28,67,82,.48); }
+.header-api-copy { display:grid; gap:2px; }
+.header-api-copy strong { font-size:.65rem; font-weight:650; line-height:1.1; }
+.header-api-copy small { color:#8299a7; font-size:.52rem; line-height:1.1; }
+.header-api-toggle input { appearance:none; position:relative; width:31px; height:18px; flex:0 0 auto; margin:0; border:1px solid rgba(120,149,167,.38); border-radius:20px; background:#1b2a3a; cursor:pointer; transition:background .18s ease,border-color .18s ease; }
+.header-api-toggle input::after { position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:50%; background:#90a3b1; content:""; transition:transform .18s ease,background .18s ease; }
+.header-api-toggle input:checked { border-color:rgba(73,198,178,.7); background:rgba(34,139,116,.65); }
+.header-api-toggle input:checked::after { transform:translateX(13px); background:#c4fff0; }
+.header-api-toggle input:focus-visible { outline:2px solid #69d6e9; outline-offset:3px; }
 .header-page-context { display: grid; gap: 3px; min-width: 0; }
 .header-page-context strong { max-width: min(48vw, 520px); overflow: hidden; color: #dce7f2; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .header-kicker { color: #7f94aa; font: 8px/1.1 var(--font-tech, monospace); letter-spacing: .12em; }
@@ -203,6 +231,12 @@ body > main {
     .header-kicker { font-size: 7px; }
     .header-page-context strong { max-width: 37vw; font-size: 11px; }
     .header-controls { gap: 7px; }
+    .header-api-toggle { min-height:36px; gap:6px; padding:5px 7px; }
+    .header-api-copy strong { font-size:.58rem; }
+    .header-api-copy small { display:none; }
+    .header-api-toggle input { width:28px; height:16px; }
+    .header-api-toggle input::after { width:10px; height:10px; }
+    .header-api-toggle input:checked::after { transform:translateX(12px); }
     .header-astro-link { width: 36px; height: 36px; justify-content: center; padding: 0; overflow: hidden; font-size: 0; }
     .header-astro-link span { font-size: 17px; }
     .user-profile-pill { gap: 5px; min-width: 0; min-height: 36px; padding: 3px 6px; }
@@ -231,7 +265,7 @@ body.medical-console > aside {
     height: 100vh !important;
     height: 100dvh !important;
 }
-body.medical-console > aside .nav-links { overflow-y: auto !important; }
+    body.medical-console > aside .nav-links { overflow-y: hidden !important; }
 body.medical-console > main.medical-main {
     position: fixed !important;
     inset: var(--app-header-height) 0 0 var(--app-sidebar-width) !important;
