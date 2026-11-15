@@ -1,44 +1,93 @@
 <!doctype html>
-<html lang="en">
+<html lang="ro">
 <head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ASTRA Medical Operations Center</title>
-    <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/medical-portal.css"><link rel="stylesheet" href="css/nasa.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0a0f1d">
+    <title>ASTRA Health — Medical Operations</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/medical-portal.css">
+    <link rel="stylesheet" href="css/nasa.css">
     <link rel="stylesheet" href="css/global-layout.css">
+    <link rel="stylesheet" href="css/medical-center.css">
     <link rel="stylesheet" href="css/dashboard-design-system.css">
 </head>
 <body class="medical-console">
 <aside><ul class="nav-links"></ul></aside>
 <main class="medical-main">
-    <div class="medical-content">
-        <div class="medical-heading"><div><h2>ASTRA Medical Operations Center</h2><p>Mission crew monitoring · backend records and alert status</p></div><div class="medical-toolbar"><span id="medicalSourceBadge" class="medical-source">LOADING</span></div></div>
-        <div id="medicalStatusMessage" class="medical-notice" role="status">Loading authorized crew data…</div>
-        <section class="medical-grid medical-stats" aria-label="Crew summary">
-            <article class="medical-stat"><small>Total Crew Members</small><strong id="statTotalCrew">—</strong></article>
-            <article class="medical-stat"><small>Green · No open alerts</small><strong id="statGreen">—</strong></article>
-            <article class="medical-stat"><small>Needs Attention</small><strong id="statYellow">—</strong></article>
-            <article class="medical-stat"><small>Critical</small><strong id="statRed">—</strong></article>
-            <article class="medical-stat"><small>Not available</small><strong id="statGray">—</strong></article>
-            <article class="medical-stat"><small>Active Medical Alerts</small><strong id="statAlerts">—</strong></article>
+    <div class="medical-content medical-ops-content">
+        <section class="medical-page-header" aria-labelledby="medicalOpsTitle">
+            <div class="medical-page-copy">
+                <span class="medical-page-eyebrow"><i></i> ASTRA HEALTH <b>·</b> MEDICAL OPERATIONS</span>
+                <h1 id="medicalOpsTitle">Medical Operations</h1>
+                <p>O imagine de ansamblu pentru echipaj: statusul datelor, semnalele active, istoricul recent și comunicarea cu astronauții.</p>
+                <div class="medical-page-links"><a href="crew-monitoring.html">Monitorizare echipaj <span aria-hidden="true">↗</span></a><a href="medical-activity.html">Jurnal medical <span aria-hidden="true">↗</span></a></div>
+            </div>
+            <div class="medical-source-card"><span class="medical-source-orbit" aria-hidden="true">✚</span><div><span class="medical-source-label">SURSA ACTIVĂ</span><span id="medicalSourceBadge" class="medical-source">LOADING</span></div></div>
         </section>
-        <section class="medical-card">
-            <div class="medical-heading"><div><h3>AI medical intelligence</h3><p class="medical-muted">Longitudinal astronaut reports and source-linked daily summaries. Observations are not diagnoses.</p></div></div>
-            <div id="medicalAIOverview" class="medical-list"><div class="medical-state">Loading patient-specific history…</div></div>
+
+        <div id="medicalStatusMessage" class="medical-notice" role="status" aria-live="polite">Se încarcă datele autorizate ale echipajului…</div>
+
+        <section class="medical-grid medical-stats" aria-label="Sumar echipaj">
+            <article class="medical-stat stat-total"><small>Membri echipaj</small><strong id="statTotalCrew">—</strong><span class="medical-stat-note">în profilul misiunii</span></article>
+            <article class="medical-stat stat-green"><small>Fără alertă deschisă</small><strong id="statGreen">—</strong><span class="medical-stat-note">date recente disponibile</span></article>
+            <article class="medical-stat stat-yellow"><small>Necesită revizuire</small><strong id="statYellow">—</strong><span class="medical-stat-note">conform alertelor backend</span></article>
+            <article class="medical-stat stat-red"><small>Prioritate critică</small><strong id="statRed">—</strong><span class="medical-stat-note">revizuire medicală necesară</span></article>
+            <article class="medical-stat stat-gray"><small>Date indisponibile</small><strong id="statGray">—</strong><span class="medical-stat-note">status necunoscut</span></article>
+            <article class="medical-stat stat-alerts"><small>Alerte active</small><strong id="statAlerts">—</strong><span class="medical-stat-note">nu este un scor clinic</span></article>
         </section>
-        <section class="medical-grid medical-columns">
-            <article class="medical-card"><div class="medical-heading"><div><h3>Crew Health Overview</h3><p class="medical-muted">Status uses backend alert severity and data freshness; it is not a diagnosis.</p></div><a class="medical-button" href="crew-monitoring.html">Open monitoring →</a></div>
-                <div class="medical-filter-row"><label class="sr-only" for="rosterSearch">Search crew</label><input id="rosterSearch" type="search" placeholder="Search name or ID"><label class="sr-only" for="rosterFilterStatus">Filter status</label><select id="rosterFilterStatus"><option value="ALL">All statuses</option><option value="RED">Critical</option><option value="YELLOW">Needs attention</option><option value="GREEN">No open alert</option><option value="GRAY">Not available</option></select></div>
-                <div class="medical-table-wrap"><table class="medical-table"><thead><tr><th>Status</th><th>Astronaut</th><th>Pulse</th><th>Blood Pressure</th><th>Temperature</th><th>Stress</th><th>Last evaluation</th><th>Last update</th><th>Actions</th></tr></thead><tbody id="rosterTableBody"><tr><td colspan="9">Loading…</td></tr></tbody></table></div>
+
+        <section class="medical-card medical-intelligence" aria-labelledby="medicalAIHeading">
+            <div class="medical-heading"><div><span class="medical-section-kicker">CONTEXT LONGITUDINAL</span><h2 id="medicalAIHeading">Inteligență medicală</h2><p class="medical-muted">Rapoarte și rezumate legate de sursă pentru fiecare astronaut. Observațiile nu sunt diagnostice.</p></div><span class="medical-card-symbol" aria-hidden="true">✧</span></div>
+            <div id="medicalAIOverview" class="medical-list"><div class="medical-state">Se încarcă istoricul autorizat…</div></div>
+        </section>
+
+        <section class="medical-grid medical-columns" aria-label="Monitorizare și alerte">
+            <article class="medical-card medical-roster-card">
+                <div class="medical-heading"><div><span class="medical-section-kicker">STAREA ECHIPAJULUI</span><h2>Privire asupra sănătății</h2><p class="medical-muted">Statusul reflectă severitatea alertelor backend și prospețimea datelor; nu reprezintă un diagnostic.</p></div><a class="medical-button" href="crew-monitoring.html">Deschide monitorizarea <span aria-hidden="true">→</span></a></div>
+                <div class="medical-filter-row"><label class="sr-only" for="rosterSearch">Caută astronaut</label><input id="rosterSearch" type="search" placeholder="Caută după nume sau ID…"><label class="sr-only" for="rosterFilterStatus">Filtrează după status</label><select id="rosterFilterStatus"><option value="ALL">Toate statusurile</option><option value="RED">Critic</option><option value="YELLOW">Necesită revizuire</option><option value="GREEN">Fără alertă deschisă</option><option value="GRAY">Date indisponibile</option></select></div>
+                <div class="medical-table-wrap"><table class="medical-table"><thead><tr><th>Status</th><th>Astronaut</th><th>Puls</th><th>Tensiune</th><th>Temperatură</th><th>Stres</th><th>Ultima evaluare</th><th>Ultima actualizare</th><th>Acțiuni</th></tr></thead><tbody id="rosterTableBody"><tr><td colspan="9">Se încarcă echipajul…</td></tr></tbody></table></div>
             </article>
-            <article class="medical-card"><div class="medical-heading"><div><h3>Priority Alerts</h3><p class="medical-muted">Active and acknowledged backend alerts.</p></div><a class="medical-button" href="alerts.html">All medical alerts →</a></div><div id="medicalAlertsFeed" class="medical-list"><div class="medical-state">Loading…</div></div></article>
+            <article class="medical-card medical-alerts-card">
+                <div class="medical-heading"><div><span class="medical-section-kicker">DE REVIZUIT</span><h2>Alerte prioritare</h2><p class="medical-muted">Alerte active și confirmate returnate de backend.</p></div><a class="medical-button" href="alerts.html">Centrul de alerte <span aria-hidden="true">↗</span></a></div>
+                <div id="medicalAlertsFeed" class="medical-list"><div class="medical-state">Se încarcă alertele…</div></div>
+            </article>
         </section>
-        <section class="medical-grid medical-columns-equal">
-            <article class="medical-card"><div class="medical-heading"><div><h3>Recent Medical Activity</h3><p class="medical-muted">Recorded check-ins, measurements, quick updates, and alerts.</p></div><a class="medical-button" href="medical-activity.html">Activity log →</a></div><div id="recentMedicalActivity" class="medical-list"><div class="medical-state">Loading…</div></div></article>
-            <article class="medical-card"><div class="medical-heading"><div><h3>Crew Communications</h3><p class="medical-muted">Private doctor–astronaut channels for authorized mission crew.</p></div><a class="medical-button" href="messages.html">Open secure messaging →</a></div><p class="medical-muted">Continue a conversation or open a secure channel from an astronaut profile.</p></article>
+
+        <section class="medical-grid medical-columns-equal" aria-label="Activitate recentă și comunicare">
+            <article class="medical-card">
+                <div class="medical-heading"><div><span class="medical-section-kicker">CRONOLOGIE</span><h2>Activitate medicală recentă</h2><p class="medical-muted">Check-in-uri, măsurători, Quick Updates și alerte înregistrate.</p></div><a class="medical-button" href="medical-activity.html">Jurnal complet <span aria-hidden="true">↗</span></a></div>
+                <div id="recentMedicalActivity" class="medical-list"><div class="medical-state">Se încarcă activitatea…</div></div>
+            </article>
+            <article class="medical-card medical-comms-card">
+                <div class="medical-heading"><div><span class="medical-section-kicker">LEGĂTURĂ CU ECHIPAJUL</span><h2>Comunicări</h2><p class="medical-muted">Conversații partajate prin serviciul de chat al aplicației.</p></div><a class="medical-button" href="messages.html">Deschide chatul <span aria-hidden="true">↗</span></a></div>
+                <div class="medical-chat-launch">
+                    <span class="medical-section-kicker">DOCTOR–ASTRONAUT CHANNEL</span>
+                    <p>Deschide comunicările securizate pentru a selecta un membru al echipajului, citi istoricul și trimite un mesaj.</p>
+                    <a class="medical-button" href="messages.html">Deschide comunicările <span aria-hidden="true">↗</span></a>
+                </div>
+            </article>
         </section>
-        <p class="medical-muted">GREEN means recent measurements and no unresolved backend alerts; it does not mean medically healthy. RED reflects a backend CRITICAL alert. Missing temperature and glucose are shown as Not available.</p>
-        <section class="nasa-panel"><div class="nasa-section-title"><div><span class="eyebrow">ADDITIONAL MISSION CONTEXT</span><h2>NASA Space Weather & Research</h2></div><a href="nasa.html">NASA Data Center →</a></div><p class="nasa-disclaimer">NASA events and research are kept separate from individual medical records. No personal radiation dose or diagnosis is inferred.</p><div id="nasaContextEvents" class="nasa-event-list"><div class="nasa-state">Loading space weather context…</div></div><h3>OSDR Biomedical Research</h3><div id="nasaContextResearch" class="nasa-study-grid"><div class="nasa-state">Loading research context…</div></div></section>
+
+        <p class="medical-meaning-note"><span aria-hidden="true">ⓘ</span><span><strong>Cum se citesc statusurile:</strong> „Fără alertă deschisă” nu înseamnă confirmarea stării de sănătate. „Critic” reflectă o alertă CRITICAL din backend. Măsurătorile lipsă rămân indisponibile și nu sunt estimate.</span></p>
+
+        <section class="nasa-panel medical-nasa-panel" aria-labelledby="medicalNasaTitle">
+            <div class="nasa-section-title"><div><span class="eyebrow">CONTEXTUL MISIUNII</span><h2 id="medicalNasaTitle">Mediul spațial și cercetarea NASA</h2></div><a href="nasa.html">Deschide NASA Data Center <span aria-hidden="true">→</span></a></div>
+            <p class="nasa-disclaimer">Evenimentele NASA și cercetările OSDR sunt păstrate separat de dosarele medicale individuale. Pagina nu deduce doza personală de radiații sau un diagnostic.</p>
+            <div id="nasaContextEvents" class="nasa-event-list"><div class="nasa-state">Se încarcă evenimentele spațiale…</div></div>
+            <div class="medical-nasa-research-heading"><h3>Cercetare biomedicală OSDR</h3><span>CONTEXT, NU DATE CLINICE</span></div>
+            <div id="nasaContextResearch" class="nasa-study-grid"><div class="nasa-state">Se încarcă referințele de cercetare…</div></div>
+        </section>
+        <footer class="medical-footer">ASTRA Health <span>·</span> Accesul la date urmează profilul autentificat și permisiunile medicale ale misiunii.</footer>
     </div>
 </main>
-<script src="js/demo-data.js"></script><script src="js/api.js"></script><script src="js/auth.js"></script><script src="js/nasa.js"></script><script src="js/medical-portal.js"></script><script src="js/medical-center.js"></script><script src="js/global-header.js"></script>
+<script src="js/demo-data.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/nasa.js"></script>
+<script src="js/medical-portal.js"></script>
+<script src="js/medical-center.js"></script>
+<script src="js/global-header.js"></script>
 </body>
 </html>
