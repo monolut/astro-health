@@ -277,6 +277,8 @@ class ApiService {
 
     getNasaSyncStatus(source) { return this.request(`/nasa/sync-status/${encodeURIComponent(source)}`); }
 
+    getNasaReferences() { return this.request("/nasa/references"); }
+
     syncNasa(source) {
         if (window.authService?.getSession()?.role !== "DOCTOR") throw new Error("Sincronizarea manuală este disponibilă medicilor autentificați.");
         return this.request(`/doctors/me/nasa/sync/${encodeURIComponent(source.toLowerCase())}`, {method: "POST"});

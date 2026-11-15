@@ -1,17 +1,17 @@
 /* ASTRA Health frontend statistical analysis. All functions are deterministic and operate on backend history. */
 const ASTRA_METRIC_LABELS = {
-    HEART_RATE: "Heart Rate", RESTING_HEART_RATE: "Resting heart rate", CARDIOVASCULAR_STATUS: "Cardiovascular status · self-reported",
-    SPO2: "SpO₂", BLOOD_PRESSURE_SYSTOLIC: "Blood Pressure · systolic",
-    BLOOD_PRESSURE_DIASTOLIC: "Blood Pressure · diastolic", BODY_TEMPERATURE: "Body temperature",
-    BLOOD_GLUCOSE: "Blood glucose", BODY_WEIGHT: "Body weight", BMI: "BMI", BONE_DENSITY: "Bone density", MUSCLE_MASS: "Muscle mass", SLEEP_DURATION: "Sleep Duration",
-    SLEEP_INTERRUPTION_COUNT: "Sleep interruptions", SLEEP_SCHEDULE_DEVIATION: "Sleep schedule deviation", RECOVERY_SCORE: "Recovery score",
-    SLEEP_QUALITY: "Sleep Quality · ordinal", MOOD_LEVEL: "Mood · ordinal", STRESS_LEVEL: "Stress · ordinal",
-    FATIGUE_LEVEL: "Fatigue · ordinal", WELLBEING_LEVEL: "Wellbeing · ordinal", ANXIETY_LEVEL: "Anxiety / strain · ordinal",
-    EXERCISE_DURATION: "Exercise duration", EXERCISE_INTENSITY: "Exercise intensity · ordinal", PHYSICAL_ACTIVITY_LEVEL: "Physical activity · ordinal",
-    POST_EXERCISE_RECOVERY: "Post-exercise recovery", WATER_INTAKE: "Water intake", CALORIE_INTAKE: "Calorie intake",
-    NUTRITION_SCORE: "Nutrition score", HYDRATION_STATUS: "Hydration status", RADIATION_EXPOSURE: "Radiation exposure",
-    OXYGEN_CONCENTRATION: "Cabin oxygen", CO2_CONCENTRATION: "Cabin CO₂", ENVIRONMENT_TEMPERATURE: "Cabin temperature",
-    HUMIDITY: "Cabin humidity", CABIN_PRESSURE: "Cabin pressure", SUIT_PRESSURE: "Suit pressure"
+    HEART_RATE: "Ritm cardiac", RESTING_HEART_RATE: "Ritm cardiac în repaus", CARDIOVASCULAR_STATUS: "Status cardiovascular · auto-raportat",
+    SPO2: "Saturație oxigen", BLOOD_PRESSURE_SYSTOLIC: "Tensiune arterială · sistolică",
+    BLOOD_PRESSURE_DIASTOLIC: "Tensiune arterială · diastolică", BODY_TEMPERATURE: "Temperatură corporală",
+    BLOOD_GLUCOSE: "Glicemie", BODY_WEIGHT: "Greutate", BMI: "IMC", BONE_DENSITY: "Densitate osoasă", MUSCLE_MASS: "Masă musculară", SLEEP_DURATION: "Durata somnului",
+    SLEEP_INTERRUPTION_COUNT: "Întreruperi ale somnului", SLEEP_SCHEDULE_DEVIATION: "Abatere program somn", RECOVERY_SCORE: "Scor de recuperare",
+    SLEEP_QUALITY: "Calitatea somnului · ordinal", MOOD_LEVEL: "Dispoziție · ordinal", STRESS_LEVEL: "Stres · ordinal",
+    FATIGUE_LEVEL: "Oboseală · ordinal", WELLBEING_LEVEL: "Stare generală · ordinal", ANXIETY_LEVEL: "Tensiune resimțită · ordinal",
+    EXERCISE_DURATION: "Durata exercițiului", EXERCISE_INTENSITY: "Intensitatea exercițiului · ordinal", PHYSICAL_ACTIVITY_LEVEL: "Activitate fizică · ordinal",
+    POST_EXERCISE_RECOVERY: "Recuperare după efort", WATER_INTAKE: "Aport de apă", CALORIE_INTAKE: "Aport caloric",
+    NUTRITION_SCORE: "Scor nutrițional", HYDRATION_STATUS: "Nivel de hidratare", RADIATION_EXPOSURE: "Expunere la radiații",
+    OXYGEN_CONCENTRATION: "Oxigen în cabină", CO2_CONCENTRATION: "CO₂ în cabină", ENVIRONMENT_TEMPERATURE: "Temperatură cabină",
+    HUMIDITY: "Umiditate cabină", CABIN_PRESSURE: "Presiune cabină", SUIT_PRESSURE: "Presiune costum"
 };
 const ASTRA_CONTINUOUS_METRICS = new Set(["HEART_RATE", "RESTING_HEART_RATE", "SPO2", "BLOOD_PRESSURE_SYSTOLIC", "BLOOD_PRESSURE_DIASTOLIC", "BODY_TEMPERATURE", "BLOOD_GLUCOSE", "BODY_WEIGHT", "BMI", "BONE_DENSITY", "MUSCLE_MASS", "SLEEP_DURATION", "SLEEP_INTERRUPTION_COUNT", "SLEEP_SCHEDULE_DEVIATION", "RECOVERY_SCORE", "EXERCISE_DURATION", "POST_EXERCISE_RECOVERY", "WATER_INTAKE", "CALORIE_INTAKE", "NUTRITION_SCORE", "HYDRATION_STATUS", "RADIATION_EXPOSURE", "OXYGEN_CONCENTRATION", "CO2_CONCENTRATION", "ENVIRONMENT_TEMPERATURE", "HUMIDITY", "CABIN_PRESSURE", "SUIT_PRESSURE"]);
 const ASTRA_MIN_BASELINE = 20;
@@ -178,6 +178,8 @@ class HealthInsightsManager {
     }
     async load() {
         const button = document.getElementById("analyzeBtn"); button.disabled = true; button.textContent = "Se analizează…";
+        const sourceState = document.getElementById("insightsSourceState");
+        if (sourceState && window.apiService?.isApiMode) { sourceState.dataset.state = "loading"; sourceState.querySelector("strong").textContent = "Se încarcă datele…"; sourceState.querySelector("small").textContent = "Se verifică accesul la backend"; }
         try {
             if (!window.apiService?.isApiMode) return this.renderDemoUnavailable();
             const session = window.authService?.getSession();
@@ -211,6 +213,11 @@ class HealthInsightsManager {
             this.timeline = timelineResult.status === "fulfilled" ? timelineResult.value?.items || [] : [];
             const simulated = this.rawMetrics.some(point => String(point.source || "").toUpperCase() === "DEMO" || [point.externalReference, point.datasetId, point.sourceFileName].some(value => /demo|simulat/i.test(String(value || ""))));
             this.sourceLabel = simulated ? "DEMO" : "REAL";
+            if (sourceState) {
+                sourceState.dataset.state = simulated ? "demo" : "api";
+                sourceState.querySelector("strong").textContent = simulated ? "Date demonstrative" : "Date din backend";
+                sourceState.querySelector("small").textContent = `${this.rawMetrics.length} măsurători în interval · fără senzori live`;
+            }
             this.prepareSeries();
             this.renderAll();
             if (patternsResult.status === "rejected" || timelineResult.status === "rejected") this.showPartialApiWarning(patternsResult, timelineResult);
@@ -221,14 +228,16 @@ class HealthInsightsManager {
 
     renderDemoUnavailable() {
         this.sourceLabel = "DEMO"; this.rawMetrics = []; this.dailySeries = []; this.analyses.clear(); this.events = [];
+        const sourceState = document.getElementById("insightsSourceState");
+        if (sourceState) { sourceState.dataset.state = "demo"; sourceState.querySelector("strong").textContent = "Mod demonstrativ"; sourceState.querySelector("small").textContent = "Seria locală nu are date calendaristice"; }
         const series = DEMO_DATA?.history;
         const available = (series?.heartRate?.length || 0) + (series?.spo2?.length || 0);
-        document.getElementById("overviewGrid").innerHTML = `<div class="stat"><small>Sursă</small><strong>DEMO</strong></div><div class="stat"><small>Valori demo fără date</small><strong>${available}</strong></div><div class="stat"><small>Monitorizare</small><strong>Insufficient Data</strong></div>`;
+        document.getElementById("overviewGrid").innerHTML = `<div class="stat"><small>Sursă de date</small><strong>DEMO</strong><small>Set local demonstrativ</small></div><div class="stat"><small>Valori demo</small><strong>${available}</strong><small>Fără calendar verificabil</small></div><div class="stat"><small>Monitorizare</small><strong>Date insuficiente</strong><small>Nu se estimează scor de sănătate</small></div>`;
         document.getElementById("overviewNote").textContent = "Seria locală demo are doar șase valori fără dată calendaristică verificabilă pentru fiecare punct. Nu este posibilă o analiză temporală reproductibilă; nu generăm puncte sau date artificiale.";
         document.getElementById("metricSelect").innerHTML = "<option>Fără serie temporală calendarizată</option>";
         document.getElementById("eventMetricFilter").innerHTML = "<option value=\"all\">Toți</option>";
         document.getElementById("baselineGrid").innerHTML = "<div class=\"empty\">DEMO · Insufficient Data for Statistical Analysis</div>";
-        document.getElementById("metricSummary").innerHTML = "<strong>DEMO · Insufficient Data for Statistical Analysis</strong><p>Nu există cel puțin 20 zile de baseline și 15 zile monitorizate, cu timestamps reale.</p>";
+        document.getElementById("metricSummary").innerHTML = "<strong>DEMO · date insuficiente</strong><p>Sunt necesare minimum 20 de zile de referință și 15 zile de monitorizare, cu momente calendaristice verificabile.</p>";
         document.getElementById("methodsStatus").textContent = "Nelson, Western Electric, Shewhart, EWMA și CUSUM inactive: date calendaristice insuficiente.";
         document.getElementById("trendCards").innerHTML = "<div class=\"empty\">Mediile mobile și rata schimbării necesită o serie cu date fiabile.</div>";
         document.getElementById("correlationResults").innerHTML = "<div class=\"empty\">DEMO · Insufficient Data for Statistical Analysis</div>";
@@ -347,16 +356,16 @@ class HealthInsightsManager {
 
     renderOverview() {
         const grid = document.getElementById("overviewGrid");
-        if (!this.dailySeries.length) { grid.innerHTML = `<div class="stat"><small>Sursă</small><strong>${this.sourceLabel}</strong></div><div class="empty">Insufficient Data for Statistical Analysis · nu există măsurători în perioada selectată.</div>`; document.getElementById("overviewNote").textContent = "Fără valori se păstrează statusul necunoscut; valorile lipsă nu sunt înlocuite cu zero."; return; }
-        const cards = this.dailySeries.slice(0, 6).map(item => { const latest = item.daily.at(-1); return `<div class="stat"><small>${this.escape(ASTRA_METRIC_LABELS[item.metricType] || item.metricType)} · ${this.sourceLabel}</small><strong>${latest.value.toFixed(2)} ${this.escape(item.unit)}</strong><small>${this.escape(latest.day)} · ${item.daily.length} zile cu date</small></div>`; }).join("");
+        if (!this.dailySeries.length) { grid.innerHTML = `<div class="stat"><small>Sursă de date</small><strong>${this.sourceLabel}</strong><small>Istoric backend</small></div><div class="empty">Nu există măsurători calendarizate în intervalul selectat, deci nu se poate calcula o analiză statistică.</div>`; document.getElementById("overviewNote").textContent = "Status necunoscut: valorile lipsă nu sunt înlocuite cu zero."; return; }
+        const cards = this.dailySeries.slice(0, 6).map(item => { const latest = item.daily.at(-1); return `<div class="stat"><small>${this.escape(ASTRA_METRIC_LABELS[item.metricType] || item.metricType)} · ${this.sourceLabel}</small><strong>${latest.value.toFixed(2)} ${this.escape(item.unit)}</strong><small>Ultima zi: ${this.escape(latest.day)} · ${item.daily.length} zile cu date</small></div>`; }).join("");
         const signalCount = this.events.filter(event => event.category === "Statistical Signal").length;
-        grid.innerHTML = `<div class="stat"><small>Sursă</small><strong>${this.sourceLabel}</strong><small>Backend · nevalidat clinic</small></div>${cards}<div class="stat"><small>Status monitorizare</small><strong>${signalCount ? `${signalCount} semnale statistice` : "Date inspectate"}</strong><small>Nu este scor de sănătate</small></div>`;
-        document.getElementById("overviewNote").textContent = `${this.rawMetrics.length} observații brute · ${this.dailySeries.length} combinații indicator/unitate. Nu se calculează scor clinic. Sursă: API ${this.sourceLabel} (înregistrări backend; nu reprezintă validare independentă).`;
+        grid.innerHTML = `<div class="stat"><small>Sursă de date</small><strong>${this.sourceLabel}</strong><small>Înregistrări returnate de backend</small></div>${cards}<div class="stat"><small>Semnale statistice</small><strong>${signalCount ? signalCount : "Niciunul"}</strong><small>Nu este scor de sănătate</small></div>`;
+        document.getElementById("overviewNote").textContent = `${this.rawMetrics.length} înregistrări analizate · ${this.dailySeries.length} combinații indicator/unitate. Datele vin din backend și nu sunt validate clinic aici.`;
     }
 
     renderSelectedAnalysis() {
         const series = this.dailySeries.find(item => item.key === this.selectedMetricKey);
-        if (!series) { this.clearChart(); document.getElementById("metricSummary").innerHTML = "<strong>Insufficient Data for Statistical Analysis</strong>"; document.getElementById("baselineGrid").innerHTML = "<div class=\"empty\">Nu există baseline pentru indicatorul selectat.</div>"; document.getElementById("methodsStatus").textContent = "Nicio serie compatibilă."; return; }
+        if (!series) { this.clearChart(); document.getElementById("metricSummary").innerHTML = "<strong>Date insuficiente pentru analiza statistică</strong>"; document.getElementById("baselineGrid").innerHTML = "<div class=\"empty\">Nu există un baseline disponibil pentru indicatorul selectat.</div>"; document.getElementById("methodsStatus").textContent = "Nu există o serie compatibilă."; return; }
         this.renderChart(series); this.renderSummary(series);
     }
 
@@ -367,7 +376,7 @@ class HealthInsightsManager {
         const baselineMean = AstraStatisticalAnalysis.mean(baseline), baselineMedian = AstraStatisticalAnalysis.median(baseline), baselineSd = AstraStatisticalAnalysis.sampleStd(baseline);
         const deviation = baselineSd > 0 ? (latest.value - baselineMean) / baselineSd : null;
         const events = this.events.filter(event => event.key === series.key && event.category === "Statistical Signal");
-        document.getElementById("metricSummary").innerHTML = `<p><strong>${this.escape(ASTRA_METRIC_LABELS[metricType] || metricType)}</strong> · ${this.escape(unit)} · ${this.sourceLabel}</p><p>${daily.length} zile valide · ${series.points.length} măsurători brute · latest ${this.escape(latest.day)}: ${latest.value.toFixed(3)} ${this.escape(unit)}</p><p>Schimbare față de ziua anterioară: ${delta == null ? "N/A" : `${delta > 0 ? "+" : ""}${delta.toFixed(3)} ${this.escape(unit)}${pct == null ? "" : ` (${pct.toFixed(1)}%)`}`}</p><p>Abatere față de baseline: ${deviation == null ? "N/A" : `${deviation.toFixed(2)}σ`} · semnale statistice ${events.length}</p><p class="subtle">${stat.sufficient ? "Baseline fix: primele 20 de zile valide ale intervalului selectat; analiza regulilor începe după baseline." : `Insufficient Data for Statistical Analysis · ${daily.length} observații zilnice, necesar ${ASTRA_MIN_TOTAL}.`}</p>`;
+        document.getElementById("metricSummary").innerHTML = `<p><strong>${this.escape(ASTRA_METRIC_LABELS[metricType] || metricType)}</strong> · ${this.escape(unit)} · ${this.sourceLabel}</p><p>${daily.length} zile valide · ${series.points.length} măsurători · ultima zi: ${this.escape(latest.day)} (${latest.value.toFixed(3)} ${this.escape(unit)})</p><p>Schimbare față de ziua precedentă: ${delta == null ? "N/A" : `${delta > 0 ? "+" : ""}${delta.toFixed(3)} ${this.escape(unit)}${pct == null ? "" : ` (${pct.toFixed(1)}%)`}`}</p><p>Abatere față de baseline: ${deviation == null ? "N/A" : `${deviation.toFixed(2)}σ`} · semnale statistice: ${events.length}</p><p class="subtle">${stat.sufficient ? "Baseline fix: primele 20 de zile valide din interval; apoi începe monitorizarea statistică." : `Date insuficiente: sunt necesare ${ASTRA_MIN_TOTAL} zile, disponibile ${daily.length}.`}</p>`;
         document.getElementById("baselineGrid").innerHTML = `<div class="stat"><small>Personal Baseline · mean</small><strong>${baselineMean?.toFixed(3) ?? "N/A"} ${this.escape(unit)}</strong><small>${stat.sufficient ? "20 zile de referință înghețate" : `${baseline.length} zile, baseline descriptiv`}</small></div><div class="stat"><small>Personal Baseline · median</small><strong>${baselineMedian?.toFixed(3) ?? "N/A"} ${this.escape(unit)}</strong></div><div class="stat"><small>Personal Baseline · sample SD</small><strong>${baselineSd?.toFixed(3) ?? "N/A"} ${this.escape(unit)}</strong></div><div class="stat"><small>Descriptiv · întreg intervalul</small><strong>mean ${mean?.toFixed(3) ?? "N/A"} · median ${median?.toFixed(3) ?? "N/A"}</strong><small>SD ${sd?.toFixed(3) ?? "N/A"}</small></div><div class="stat"><small>Medical Reference Range</small><strong>Nu este configurat</strong><small>Nu sunt inventate praguri medicale.</small></div><div class="stat"><small>Statistical Control Limits</small><strong>${stat.sufficient ? `${(stat.center - 3 * stat.sigma).toFixed(2)} – ${(stat.center + 3 * stat.sigma).toFixed(2)}` : "Insufficient Data"}</strong><small>Personal baseline ±3σ; nu este prag de siguranță medicală.</small></div>`;
         const methodStatus = stat.sufficient && ASTRA_CONTINUOUS_METRICS.has(metricType)
             ? "Shewhart ±3σ · Nelson 1–8 · Western Electric 1–4 · EWMA λ=0,2 / 3σ · CUSUM k=0,5σ, h=5σ. Nelson/WE activate după 20 baseline + 15 puncte evaluate; numai variabile continue."
@@ -423,7 +432,8 @@ class HealthInsightsManager {
         if (!this.dailySeries.length) { container.innerHTML = `<div class="empty">Insufficient Data for Statistical Analysis.</div>`; return; }
         container.innerHTML = this.dailySeries.map(series => {
             const values = series.daily.map(point => point.value), latest = values.at(-1), first = values[0], delta = latest - first, pct = first === 0 ? null : delta / Math.abs(first) * 100, days = Math.max(1, (Date.parse(`${series.daily.at(-1).day}T00:00:00Z`) - Date.parse(`${series.daily[0].day}T00:00:00Z`)) / 86400000), perWeek = delta / days * 7, direction = delta > 0 ? "ascending" : delta < 0 ? "descending" : "stable";
-            return `<div class="stat"><strong>${this.escape(ASTRA_METRIC_LABELS[series.metricType] || series.metricType)}</strong><small>${values.length} daily medians · ${this.sourceLabel}</small><p>Change: ${delta > 0 ? "+" : ""}${delta.toFixed(3)} ${this.escape(series.unit)} (${pct == null ? "N/A" : `${pct.toFixed(1)}%`})</p><p>Rate: ${perWeek > 0 ? "+" : ""}${perWeek.toFixed(3)} ${this.escape(series.unit)}/week · ${direction}</p><p>MA3 ${AstraStatisticalAnalysis.movingAverage(values, 3).at(-1)?.toFixed(2) ?? "N/A"} · MA7 ${AstraStatisticalAnalysis.movingAverage(values, 7).at(-1)?.toFixed(2) ?? "N/A"} · MA14 ${AstraStatisticalAnalysis.movingAverage(values, 14).at(-1)?.toFixed(2) ?? "N/A"}</p></div>`;
+            const directionLabel = direction === "ascending" ? "în creștere" : direction === "descending" ? "în scădere" : "stabil";
+            return `<div class="stat"><strong>${this.escape(ASTRA_METRIC_LABELS[series.metricType] || series.metricType)}</strong><small>${values.length} mediane zilnice · ${this.sourceLabel}</small><p>Schimbare totală: ${delta > 0 ? "+" : ""}${delta.toFixed(3)} ${this.escape(series.unit)} (${pct == null ? "N/A" : `${pct.toFixed(1)}%`})</p><p>Ritm mediu: ${perWeek > 0 ? "+" : ""}${perWeek.toFixed(3)} ${this.escape(series.unit)}/săptămână · ${directionLabel}</p><p>Medii mobile · 3 zile: ${AstraStatisticalAnalysis.movingAverage(values, 3).at(-1)?.toFixed(2) ?? "N/A"} · 7 zile: ${AstraStatisticalAnalysis.movingAverage(values, 7).at(-1)?.toFixed(2) ?? "N/A"} · 14 zile: ${AstraStatisticalAnalysis.movingAverage(values, 14).at(-1)?.toFixed(2) ?? "N/A"}</p></div>`;
         }).join("");
     }
 
@@ -435,9 +445,9 @@ class HealthInsightsManager {
             const a = this.dailySeries.find(series => series.metricType === left), b = this.dailySeries.find(series => series.metricType === right);
             const dayA = new Map((a?.daily || []).map(point => [point.day, point.value])), dayB = new Map((b?.daily || []).map(point => [point.day, point.value]));
             const days = [...dayA.keys()].filter(day => dayB.has(day)).sort(), x = days.map(day => dayA.get(day)), y = days.map(day => dayB.get(day));
-            const label = `${ASTRA_METRIC_LABELS[left]} vs ${ASTRA_METRIC_LABELS[right]}`;
-            if (days.length < 10) cards.push(`<div class="stat"><strong>${this.escape(label)}</strong><p>Insufficient Data for Statistical Analysis · ${days.length}/10 synchronized days.</p></div>`);
-            else { const rho = AstraStatisticalAnalysis.correlation(AstraStatisticalAnalysis.rank(x), AstraStatisticalAnalysis.rank(y)); const strength = Math.abs(rho) < .3 ? "weak" : Math.abs(rho) < .6 ? "moderate" : "strong"; cards.push(`<div class="stat"><strong>${this.escape(label)}</strong><p>Spearman ρ=${rho.toFixed(2)} · ${strength} ${rho >= 0 ? "positive" : "negative"} association · n=${days.length} days.</p><small>Daily medians; no causal conclusion.</small></div>`); }
+            const label = `${ASTRA_METRIC_LABELS[left]} și ${ASTRA_METRIC_LABELS[right]}`;
+            if (days.length < 10) cards.push(`<div class="stat"><strong>${this.escape(label)}</strong><p>Date insuficiente · ${days.length}/10 zile sincronizate.</p></div>`);
+            else { const rho = AstraStatisticalAnalysis.correlation(AstraStatisticalAnalysis.rank(x), AstraStatisticalAnalysis.rank(y)); const strength = Math.abs(rho) < .3 ? "slabă" : Math.abs(rho) < .6 ? "moderată" : "puternică"; cards.push(`<div class="stat"><strong>${this.escape(label)}</strong><p>Spearman ρ=${rho.toFixed(2)} · asociere ${strength}, ${rho >= 0 ? "pozitivă" : "negativă"} · n=${days.length} zile.</p><small>Mediane zilnice; asocierea nu demonstrează cauzalitate.</small></div>`); }
         });
         document.getElementById("correlationResults").innerHTML = cards.join("");
         this.renderCorrelationChart();
@@ -489,6 +499,8 @@ class HealthInsightsManager {
         document.getElementById("overviewNote").textContent += ` Endpoint-uri indisponibile: ${failures.join(", ")}. Analiza calculată din istoricul de măsurători rămâne afișată.`;
     }
     renderLoadError(message) {
+        const sourceState = document.getElementById("insightsSourceState");
+        if (sourceState) { sourceState.dataset.state = "unavailable"; sourceState.querySelector("strong").textContent = "Date indisponibile"; sourceState.querySelector("small").textContent = "Verifică accesul și conexiunea backend"; }
         this.rawMetrics = []; this.dailySeries = []; this.events = []; this.backendPatterns = []; this.timeline = []; this.quality = {invalid: 0, duplicates: 0, missingUnit: 0, mixedSources: 0, gaps: 0};
         this.updateMetricOptions(); this.renderAll();
         document.getElementById("overviewGrid").innerHTML = `<div class="empty error">${this.escape(message)}</div>`;

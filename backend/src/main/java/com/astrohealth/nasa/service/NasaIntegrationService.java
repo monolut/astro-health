@@ -37,7 +37,15 @@ public class NasaIntegrationService {
     private final ObjectMapper objectMapper;
     private final NasaDonkiEventRepository eventRepository;
     private final NasaResearchStudyRepository studyRepository;
+    private final NasaReferenceTopicRepository referenceTopicRepository;
     private final NasaSyncStateRepository stateRepository;
+
+    public List<NasaReferenceTopicResponse> referenceTopics() {
+        return referenceTopicRepository.findAllByOrderByCategoryAscIdAsc().stream()
+                .map(topic -> new NasaReferenceTopicResponse(topic.getId(), topic.getCategory(), topic.getTitle(),
+                        topic.getSummary(), topic.getRelevance(), topic.getLimitation(), topic.getSourceUrl(), topic.getSourceLabel()))
+                .toList();
+    }
 
     public List<NasaDonkiEventResponse> events(String type, Instant from, Instant to) {
         String normalized = type == null || type.isBlank() ? null : type.trim().toUpperCase(Locale.ROOT);
