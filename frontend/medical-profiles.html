@@ -1,15 +1,91 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ASTRA Medical Profiles</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/medical-portal.css"><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>    <link rel="stylesheet" href="css/global-layout.css">
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0a0f1d">
+    <title>ASTRA Health — Profil medical</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/medical-portal.css">
+    <link rel="stylesheet" href="css/global-layout.css">
+    <link rel="stylesheet" href="css/medical-profiles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body class="medical-console"><aside><ul class="nav-links"></ul></aside><main class="medical-main"><div class="medical-content">
-    <div class="medical-heading"><div><h2>Medical Profiles</h2><p>Authorized astronaut medical records and longitudinal data</p></div><div class="medical-toolbar"><label for="profileAstronautSelect">Astronaut</label><select id="profileAstronautSelect"><option>Loading crew…</option></select><span id="profileSource" class="medical-source">LOADING</span></div></div>
-    <div id="profileStatus" class="medical-notice" role="status">Loading profile…</div>
-    <section class="medical-card"><div class="medical-heading"><div><h3 id="profileName">Select an astronaut</h3><p id="profileIdentity" class="medical-muted"></p></div><div id="profileStatusBadge"></div><a id="profileMessageLink" class="medical-button" href="messages.html">Message astronaut</a></div><div id="profileOverview" class="medical-grid medical-profile-grid"></div></section>
-    <section class="medical-card"><div class="medical-heading"><div><h3>Clinical snapshot</h3><p class="medical-muted">Most useful recent measurements. Source and timestamp are shown for each value.</p></div></div><div id="profileQuickMetrics" class="medical-grid medical-profile-grid"></div></section>
-    <details class="medical-card profile-all-metrics"><summary>All measurements · grouped by system</summary><p class="medical-muted">Grouped by clinical context for easier review. Missing fields are shown as Not available. Demo values are synthetic and do not describe a real person.</p><div id="profileMetrics" class="profile-measurement-groups"></div></details>
-    <section class="medical-card profile-history-card"><div class="medical-heading"><div><h3>Metric history</h3><p class="medical-muted">Select one metric, or compare up to four trends as an index (first week = 100). This shows co-variation over time, not causation.</p></div><div class="medical-toolbar profile-history-toolbar"><label for="profileMetricSelect">Metric</label><select id="profileMetricSelect"></select><label for="profileRangeSelect">Period</label><select id="profileRangeSelect"><option value="7">7 days</option><option value="30">30 days</option><option value="90" selected>90 days</option><option value="365">365 days</option></select><label class="profile-compare-toggle"><input id="profileCompareMode" type="checkbox"> Compare trends</label></div></div><div id="profileComparePicker" class="profile-compare-picker" hidden><div class="profile-compare-heading"><strong>Choose indicators to compare</strong><span id="profileCompareCount">0 / 4 selected</span></div><div id="profileCompareOptions" class="profile-compare-options"></div></div><div class="medical-chart"><canvas id="profileHistoryChart" aria-label="Astronaut metric history and comparison"></canvas></div><div id="profileChartMessage" class="medical-muted" role="status"></div></section>
-    <section class="medical-grid medical-columns-equal"><article class="medical-card"><h3>Medical alert history</h3><div id="profileAlerts" class="medical-list"></div></article><article class="medical-card"><h3>Medical timeline</h3><div id="profileTimeline" class="medical-list"></div></article></section>
-    <section class="medical-card"><h3>Submitted assessments & observations</h3><div id="profileAssessments" class="medical-list"><div class="medical-state">Loading authorized check-in data…</div></div></section>
-    <section class="medical-card"><h3>Exercise & recovery history</h3><div id="profileExerciseSessions" class="medical-list"><div class="medical-state">Loading authorized exercise data…</div></div></section>
-    <p class="medical-muted">GREEN/YELLOW/RED is a data-status summary based on alert records and recency; it is not a clinical diagnosis. Review source, timestamp and astronaut context before interpreting any measurement. Demo records are synthetic.</p>
-</div></main><script src="js/demo-data.js"></script><script src="js/api.js"></script><script src="js/auth.js"></script><script src="js/medical-portal.js"></script><script src="js/medical-profiles.js"></script><script src="js/global-header.js"></script></body></html>
+<body class="medical-console">
+<aside><ul class="nav-links"></ul></aside>
+<main class="medical-main">
+    <div class="medical-content medical-profiles-page">
+        <section class="profile-page-hero" aria-labelledby="profilesTitle">
+            <div class="profile-hero-copy">
+                <span class="profile-eyebrow"><i></i> ASTRA HEALTH <b>·</b> CREW MEDICAL RECORD</span>
+                <h1 id="profilesTitle">Profil medical</h1>
+                <p>Istoricul, măsurătorile și activitatea unui astronaut, reunite într-o singură fișă pentru revizuire.</p>
+            </div>
+            <div class="profile-hero-controls">
+                <label for="profileAstronautSelect">Astronaut<select id="profileAstronautSelect"><option>Se încarcă echipajul…</option></select></label>
+                <span id="profileSource" class="medical-source">LOADING</span>
+            </div>
+        </section>
+
+        <div id="profileStatus" class="medical-notice" role="status" aria-live="polite">Se încarcă profilul…</div>
+
+        <section class="medical-card profile-identity-card" aria-labelledby="profileName">
+            <div class="profile-identity-top">
+                <div class="profile-avatar" aria-hidden="true">◉</div>
+                <div class="profile-identity-copy"><span class="profile-section-kicker">FIȘĂ DE ECHIPAJ</span><h2 id="profileName">Selectează un astronaut</h2><p id="profileIdentity" class="medical-muted"></p></div>
+                <div id="profileStatusBadge" class="profile-status-wrap"></div>
+                <a id="profileMessageLink" class="medical-button profile-message-link" href="messages.html"><span aria-hidden="true">✉</span> Trimite mesaj</a>
+            </div>
+            <div id="profileOverview" class="profile-overview-grid"></div>
+        </section>
+
+        <section class="medical-card" aria-labelledby="clinicalSnapshotTitle">
+            <div class="profile-section-heading"><div><span class="profile-section-kicker">VALORI RECENTE</span><h2 id="clinicalSnapshotTitle">Rezumat clinic</h2><p class="medical-muted">Fiecare valoare păstrează sursa și momentul înregistrării.</p></div></div>
+            <div id="profileQuickMetrics" class="profile-quick-grid"></div>
+        </section>
+
+        <details class="medical-card profile-all-metrics">
+            <summary><span><span class="profile-section-kicker">DOSAR COMPLET</span><strong>Toate măsurătorile</strong><small>Grupate după context pentru o revizuire mai ușoară.</small></span><span class="profile-details-chevron" aria-hidden="true">⌄</span></summary>
+            <p class="profile-disclaimer">Valorile lipsă apar ca indisponibile. Înregistrările DEMO sunt sintetice și nu descriu o persoană reală.</p>
+            <div id="profileMetrics" class="profile-measurement-groups"></div>
+        </details>
+
+        <section class="medical-card profile-history-card" aria-labelledby="profileHistoryTitle">
+            <div class="profile-section-heading profile-history-heading">
+                <div><span class="profile-section-kicker">EVOLUȚIE ÎN TIMP</span><h2 id="profileHistoryTitle">Istoricul măsurătorilor</h2><p class="medical-muted">Alege un indicator sau compară până la patru tendințe, raportate la media proprie din prima săptămână.</p></div>
+                <div class="profile-history-toolbar">
+                    <label for="profileMetricSelect">Indicator<select id="profileMetricSelect"></select></label>
+                    <label for="profileRangeSelect">Perioadă<select id="profileRangeSelect"><option value="7">7 zile</option><option value="30">30 de zile</option><option value="90" selected>90 de zile</option><option value="365">365 de zile</option></select></label>
+                    <label class="profile-compare-toggle" for="profileCompareMode"><input id="profileCompareMode" type="checkbox"><span>Compară tendințe</span></label>
+                </div>
+            </div>
+            <div id="profileComparePicker" class="profile-compare-picker" hidden>
+                <div class="profile-compare-heading"><div><strong>Alege indicatorii de comparat</strong><small>Indicele compară variația relativă în timp, nu valorile cu unități diferite.</small></div><span id="profileCompareCount">0 / 4 selectate</span></div>
+                <div id="profileCompareOptions" class="profile-compare-options"></div>
+            </div>
+            <div class="profile-chart-frame"><canvas id="profileHistoryChart" aria-label="Istoricul și comparația măsurătorilor astronautului"></canvas></div>
+            <div id="profileChartMessage" class="profile-chart-message" role="status"></div>
+        </section>
+
+        <section class="medical-grid medical-columns-equal profile-history-columns" aria-label="Alerte și cronologie medicală">
+            <article class="medical-card"><div class="profile-section-heading"><div><span class="profile-section-kicker">REVIZUIRE</span><h2>Alerte medicale</h2></div></div><div id="profileAlerts" class="medical-list"></div></article>
+            <article class="medical-card"><div class="profile-section-heading"><div><span class="profile-section-kicker">ACTIVITATE ÎN TIMP</span><h2>Cronologie medicală</h2></div></div><div id="profileTimeline" class="medical-list"></div></article>
+        </section>
+
+        <section class="medical-grid medical-columns-equal profile-history-columns">
+            <article class="medical-card"><div class="profile-section-heading"><div><span class="profile-section-kicker">CHECK-IN ȘI RAPOARTE</span><h2>Autoevaluări și observații</h2></div></div><div id="profileAssessments" class="medical-list"><div class="medical-state">Se încarcă datele autorizate de check-in…</div></div></article>
+            <article class="medical-card"><div class="profile-section-heading"><div><span class="profile-section-kicker">ACTIVITATE FIZICĂ</span><h2>Exerciții și recuperare</h2></div></div><div id="profileExerciseSessions" class="medical-list"><div class="medical-state">Se încarcă istoricul exercițiilor…</div></div></article>
+        </section>
+
+        <p class="profile-meaning-note"><span aria-hidden="true">ⓘ</span><span>Statusurile GREEN / YELLOW / RED rezumă datele și alertele disponibile; nu sunt diagnostice. Revizuiește sursa, momentul și contextul astronautului înainte de interpretarea unei măsurători.</span></p>
+    </div>
+</main>
+<script src="js/demo-data.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/medical-portal.js"></script>
+<script src="js/medical-profiles.js"></script>
+<script src="js/global-header.js"></script>
+</body>
+</html>
