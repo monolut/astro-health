@@ -2,5 +2,6 @@ package com.astrohealth.auth.entity;
 
 public enum UserRole {
     ASTRONAUT,
-    DOCTOR
+    DOCTOR,
+    MISSION_COMMANDER
 }

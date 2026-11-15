@@ -22,19 +22,25 @@ class AuthService {
         if (!user) return;
 
         const doctor = ["DOCTOR", "MEDICAL_OFFICER", "ADMINISTRATOR"].includes(user.role);
-        const doctorPages = new Set(["medical-center.html", "crew-monitoring.html", "medical-profiles.html", "medical-activity.html"]);
-        const doctorShellPages = new Set(["medical-center.html", "crew-monitoring.html", "medical-profiles.html", "medical-activity.html", "alerts.html", "messages.html", "settings.html", "nasa.html"]);
+        const commander = user.role === "MISSION_COMMANDER";
+        const doctorPages = new Set(["medical-center.html", "medical-profiles.html", "medical-activity.html"]);
+        const operatorPages = new Set(["crew-monitoring.html"]);
+        const doctorShellPages = new Set(["medical-center.html", "medical-profiles.html", "medical-activity.html", "alerts.html", "messages.html", "settings.html", "nasa.html"]);
         if (doctorPages.has(page) && !doctor) { window.location.replace("index.html"); return; }
-        if (doctor && !doctorShellPages.has(page) && !this.isPublicPage()) { window.location.replace("medical-center.html"); return; }
-        if (["login.html", "signup.html"].includes(page)) window.location.replace(doctor ? "medical-center.html" : "index.html");
+        if (operatorPages.has(page) && !doctor && !commander) { window.location.replace("index.html"); return; }
+        if (doctor && !doctorShellPages.has(page) && !operatorPages.has(page) && !this.isPublicPage()) { window.location.replace("medical-center.html"); return; }
+        if (commander && page !== "crew-monitoring.html" && !this.isPublicPage()) { window.location.replace("crew-monitoring.html"); return; }
+        if (["login.html", "signup.html"].includes(page)) window.location.replace(doctor ? "medical-center.html" : commander ? "crew-monitoring.html" : "index.html");
     }
 
     isDoctor(user = this.getCurrentUser()) {
         return ["DOCTOR", "MEDICAL_OFFICER", "ADMINISTRATOR"].includes(user?.role);
     }
 
+    isMissionCommander(user = this.getCurrentUser()) { return user?.role === "MISSION_COMMANDER"; }
+
     landingPage(user = this.getCurrentUser()) {
-        return this.isDoctor(user) ? "medical-center.html" : "index.html";
+        return this.isDoctor(user) ? "medical-center.html" : this.isMissionCommander(user) ? "crew-monitoring.html" : "index.html";
     }
 
     initDemoUsers() {

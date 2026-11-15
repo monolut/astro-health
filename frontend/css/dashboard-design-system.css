@@ -1,0 +1,134 @@
+/* AstroHealth dashboard design layer. Loaded after page styles so existing
+   layouts and feature-specific semantics remain authoritative. */
+:root {
+    color-scheme: dark;
+    --bg-primary: #091321;
+    --bg-secondary: #0e1b2d;
+    --bg-card: #14253b;
+    --border-color: #263a50;
+    --text-main: #e6edf5;
+    --text-muted: #91a3b7;
+    --accent-cyan: #62cde0;
+    --accent-green: #4bc49b;
+    --accent-yellow: #e9b765;
+    --accent-red: #e77b7b;
+    --font-tech: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+    --app-sidebar-width: 290px;
+    --app-header-height: 68px;
+    --ui-space-1: 4px;
+    --ui-space-2: 8px;
+    --ui-space-3: 12px;
+    --ui-space-4: 16px;
+    --ui-space-5: 20px;
+    --ui-space-6: 24px;
+    --ui-radius-sm: 8px;
+    --ui-radius-md: 12px;
+    --ui-radius-lg: 16px;
+    --ui-shadow-card: 0 8px 24px rgba(0, 0, 0, .16);
+    --metric-heart-rate: #e77b7b;
+    --metric-sleep: #9b91ed;
+    --metric-activity: #4bc49b;
+    --metric-stress: #e9b765;
+}
+
+body:not(.auth-page) {
+    color: var(--text-main);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    letter-spacing: .005em;
+    background: var(--bg-primary);
+}
+
+body:not(.auth-page) > main {
+    scrollbar-color: rgba(127, 158, 185, .35) transparent;
+}
+
+/* Consistent content canvas and section rhythm across the existing routes. */
+body:not(.auth-page) > main :is(.dashboard-container, .medical-content, .assessment-page, .emergency-page, .exercise-page, .insights-page, .records-page, .chat-workspace, .procedures-workspace, .autonomy-page, .nasa-main, .telemetry-page, .twin-page, .twin-dashboard, .command-page, .alerts-page) {
+    width: min(100%, 1600px);
+    margin-inline: auto;
+    padding: clamp(18px, 2.2vw, 32px);
+}
+
+body:not(.auth-page) > main :is(.dashboard-container, .medical-content, .assessment-page, .emergency-page, .exercise-page, .insights-page, .records-page, .chat-workspace, .procedures-workspace, .autonomy-page, .nasa-main, .telemetry-page, .twin-page, .twin-dashboard, .command-page, .alerts-page) {
+    gap: 20px;
+}
+
+body:not(.auth-page) > main :is(h1, h2, h3, h4) {
+    color: var(--text-main);
+    letter-spacing: -.025em;
+    line-height: 1.25;
+}
+
+body:not(.auth-page) > main :is(h1, .page-title) { font-size: clamp(1.65rem, 2.2vw, 2rem); font-weight: 680; }
+body:not(.auth-page) > main :is(h2, .section-title) { font-size: clamp(1.12rem, 1.5vw, 1.35rem); font-weight: 640; }
+body:not(.auth-page) > main :is(h3, .card-title) { font-size: 1rem; font-weight: 630; }
+body:not(.auth-page) > main :is(p, .description, .muted) { line-height: 1.6; }
+
+/* Cards share the same quiet surface, border, radius and elevation. */
+body:not(.auth-page) > main :is(.panel-box, .metric-card, .medical-card, .alerts-filter-card, .alerts-history, .assessment-card, .exercise-card, .procedure-card, .record-card, .records-panel, .emergency-panel, .autonomy-card, .telemetry-card, .insight-card, .chat-panel, .twin-info-panel, .dashboard-panel, .alerts-overview-card, .chart-container, .chart-card) {
+    border-color: var(--border-color);
+    border-radius: var(--ui-radius-md);
+    box-shadow: var(--ui-shadow-card);
+}
+
+body:not(.auth-page) > main :is(.panel-box, .medical-card, .alerts-filter-card, .alerts-history, .assessment-card, .exercise-card, .procedure-card, .record-card, .records-panel, .emergency-panel, .autonomy-card, .telemetry-card, .insight-card, .chat-panel, .twin-info-panel, .dashboard-panel, .chart-container, .chart-card) {
+    background-color: var(--bg-secondary);
+}
+
+body:not(.auth-page) > main :is(.metric-card, .medical-stat, .alerts-overview-card) {
+    background-color: var(--bg-card);
+}
+
+/* Shared control geometry while preserving each page's action colors. */
+body:not(.auth-page) > main :is(button, input:not([type="checkbox"]):not([type="radio"]), select, textarea, .button, [role="button"]) {
+    font: inherit;
+}
+
+body:not(.auth-page) > main :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    min-height: 42px;
+    border-radius: var(--ui-radius-sm);
+    border-color: var(--border-color);
+    color: var(--text-main);
+}
+
+body:not(.auth-page) > main textarea { min-height: 96px; }
+body:not(.auth-page) > main select option,
+body:not(.auth-page) > main select optgroup {
+    background: var(--bg-secondary);
+    color: var(--text-main);
+}
+body:not(.auth-page) > main :is(button, .button, [role="button"]) { border-radius: var(--ui-radius-sm); }
+body:not(.auth-page) > main :is(button, a, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--accent-cyan);
+    outline-offset: 2px;
+}
+body:not(.auth-page) > main :is(button, a) { transition-duration: .18s; }
+body:not(.auth-page) > main :is(button:disabled, [aria-disabled="true"]) { cursor: not-allowed; opacity: .58; }
+
+/* Tables and chart surfaces use one divider and header treatment. */
+body:not(.auth-page) > main :is(table, .medical-table) { border-color: var(--border-color); }
+body:not(.auth-page) > main :is(th, thead) { color: var(--text-muted); }
+body:not(.auth-page) > main :is(th, td) { border-color: var(--border-color); }
+body:not(.auth-page) > main :is(.chart-wrapper, .medical-chart, .chart-container, .chart-card) { min-width: 0; }
+
+@media (max-width: 980px) {
+    :root { --app-header-height: 62px; }
+    body:not(.auth-page) > main :is(.dashboard-container, .medical-content, .assessment-page, .emergency-page, .exercise-page, .insights-page, .records-page, .chat-workspace, .procedures-workspace, .autonomy-page, .nasa-main, .telemetry-page, .twin-page, .twin-dashboard, .command-page, .alerts-page) {
+        padding: 20px clamp(16px, 3vw, 26px);
+        gap: 18px;
+    }
+}
+
+@media (max-width: 560px) {
+    :root { --app-header-height: 58px; }
+    body:not(.auth-page) > main :is(.dashboard-container, .medical-content, .assessment-page, .emergency-page, .exercise-page, .insights-page, .records-page, .chat-workspace, .procedures-workspace, .autonomy-page, .nasa-main, .telemetry-page, .twin-page, .twin-dashboard, .command-page, .alerts-page) {
+        padding: 16px 14px 24px;
+        gap: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body:not(.auth-page) > main :is(button, a) { transition: none !important; }
+}

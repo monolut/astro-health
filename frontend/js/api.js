@@ -362,28 +362,6 @@ class ApiService {
     generateAIDailySummary(date) { return this.request(`/astronauts/me/ai/summaries/generate${date ? `?date=${encodeURIComponent(date)}` : ""}`, {method: "POST"}); }
     getAIAssistantHistory() { return this.request("/astronauts/me/ai/assistant/messages"); }
     sendAIAssistantMessage(content) { return this.request("/astronauts/me/ai/assistant/messages", {method: "POST", body: JSON.stringify({content})}); }
-    getAIVoiceStatus() { return this.request("/astronauts/me/ai/voice/status"); }
-    sendAIVoiceMessage(blob) {
-        const form = new FormData();
-        form.append("audio", blob, "voice-message.webm");
-        const headers = {Accept: "application/json"};
-        const token = this.token();
-        if (token) headers.Authorization = `Bearer ${token}`;
-        return fetch(`${API_BASE_URL}/astronauts/me/ai/assistant/voice`, {method: "POST", headers, body: form})
-            .then(async response => {
-                const body = await response.json().catch(() => null);
-                if (!response.ok) {
-                    if (response.status === 401) window.authService?.handleSessionExpired?.();
-                    const error = new Error(body?.message || body?.detail || (response.status === 401 ? "Your session expired. Sign in again." : `Voice request failed (HTTP ${response.status}).`));
-                    error.status = response.status;
-                    throw error;
-                }
-                return body;
-            }).catch(error => {
-                if (error.status) throw error;
-                throw new Error("The voice service could not be reached. Check that the backend is running and try again.");
-            });
-    }
     getAICareInstructions() { return this.request("/astronauts/me/ai/instructions"); }
     completeAICareInstruction(id) { return this.request(`/astronauts/me/ai/instructions/${encodeURIComponent(id)}/complete`, {method: "POST"}); }
     getDoctorAIOverview() { return this.request("/doctors/me/ai/overview"); }

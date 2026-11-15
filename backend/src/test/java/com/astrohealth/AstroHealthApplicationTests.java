@@ -54,18 +54,6 @@ class AstroHealthApplicationTests {
 				.andExpect(status().isForbidden());
 	}
 
-	@Test
-	void astronautVoiceStatusRequiresAstronautRole() throws Exception {
-		String path = "/api/v1/astronauts/me/ai/voice/status";
-		mockMvc.perform(get(path)).andExpect(status().isUnauthorized());
-		mockMvc.perform(get(path).with(user("doctor-test").roles("DOCTOR"))).andExpect(status().isForbidden());
-		mockMvc.perform(get(path).with(user("astronaut-test").roles("ASTRONAUT"))).andExpect(status().isOk())
-				.andExpect(jsonPath("$.whisper.available").exists())
-				.andExpect(jsonPath("$.ffmpeg.available").exists())
-				.andExpect(jsonPath("$.ollama.available").exists())
-				.andExpect(jsonPath("$.piper.available").exists());
-	}
-
 	private long count(String sql) {
 		Long result = jdbc.queryForObject(sql, Long.class);
 		return result == null ? 0 : result;

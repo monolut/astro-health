@@ -1,43 +1,61 @@
-<!DOCTYPE html>
-<html lang="ro">
+<!doctype html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ASTRA Health - Mesaje echipaj medical</title>
+    <meta name="theme-color" content="#080f19">
+    <title>Crew Communications · AstroHealth</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/responsive.css">
-    <link rel="stylesheet" href="css/messages.css">
     <link rel="stylesheet" href="css/global-layout.css">
+    <link rel="stylesheet" href="css/chat-page.css">
+    <link rel="stylesheet" href="css/dashboard-design-system.css">
 </head>
 <body>
-<aside><ul class="nav-links">
-    <li><a href="index.html">📊 Dashboard</a></li><li><a href="twin.html">🧬 Digital Twin</a></li><li><a href="telemetry.html">📈 Telemetry</a></li>
-    <li><a href="ai.html">🤖 AI Companion</a></li><li><a href="insights.html">🛡️ Insights & Risks</a></li><li><a href="assessment.html">📝 Self-Assessment</a></li>
-      <li><a href="exercise.html">💪 Exercise</a></li><li><a href="procedures.html">🩺 Guided Procedures</a></li>
-     <li><a href="records.html">📋 Medical Records</a></li><li><a href="offline.html">🛰️ Mission Autonomy</a></li>
-    <li><a href="emergency.html">🚨 Emergency Center</a></li><li><a href="alerts.html">🔔 Smart Alerts</a></li><li><a href="medical-center.html">🩺 Medical Operations</a></li>
-</ul></aside>
-<main>
-    <div class="messages-layout">
-        <section class="messages-panel messages-sidebar-panel">
-            <h1>Conversații</h1>
-            <p class="messages-subtitle">Mesagerie privată astronaut–echipă medicală</p>
-            <p id="messagesStatus" role="status" style="color:var(--text-muted);margin-top:8px">Se încarcă conversațiile…</p>
-            <div id="openConversationControls" hidden style="margin-top:14px"><h2 class="crew-list-heading">Membrii echipajului</h2></div>
-            <div id="conversationList" class="conversation-list" aria-label="Conversații"></div>
-        </section>
-        <section class="messages-panel chat-thread-panel">
-            <h2 id="conversationTitle" style="font-size:1rem">Alege o conversație</h2>
-            <div id="chatNotice" class="message-notice" hidden></div>
-            <button type="button" id="loadOlderMessages" class="btn-action" hidden>Încarcă mesaje mai vechi</button>
-            <div id="messageList" class="message-list" aria-live="polite"><p style="color:var(--text-muted)">Mesajele vor apărea aici.</p></div>
-            <form id="messageComposeForm" class="message-compose" hidden>
-                <textarea id="messageInput" maxlength="5000" required placeholder="Scrie un mesaj…"></textarea>
-                <button type="submit" class="btn-action">Trimite</button>
-            </form>
-        </section>
-    </div>
+<aside aria-label="Application navigation"><ul class="nav-links"></ul></aside>
+<main class="chat-main">
+<div class="chat-workspace">
+    <section class="conversation-rail" aria-label="Conversations">
+        <div class="rail-header">
+            <div class="rail-overline">MISSION COMMUNICATIONS</div>
+            <div class="rail-title-row"><h1>Messages</h1><span class="secure-mark" title="Private medical channel">✳</span></div>
+            <p id="railDescription">Doctor and astronaut channels</p>
+        </div>
+        <label class="search-box"><span aria-hidden="true">⌕</span><input id="conversationSearch" type="search" placeholder="Search conversations" autocomplete="off"><kbd>⌘ K</kbd></label>
+        <div class="conversation-section-heading"><span id="conversationSectionTitle">CONVERSATIONS</span><span id="conversationCount">—</span></div>
+        <p class="rail-status" id="messagesStatus" role="status">Connecting to the medical network…</p>
+        <div class="conversation-list" id="conversationList" role="listbox" aria-label="Available conversations" aria-busy="true"></div>
+        <div class="rail-footer"><span class="pulse-indicator"></span><span>PRIVATE DOCTOR–ASTRONAUT CHANNEL</span></div>
+    </section>
+
+    <section class="conversation-stage" aria-label="Selected conversation">
+        <div class="thread-header" id="threadHeader" hidden>
+            <div class="thread-person-avatar" id="contactAvatar">—</div>
+            <div class="thread-person-copy"><div class="thread-kicker">MEDICAL COMMUNICATIONS</div><h2 id="conversationTitle">Select a conversation</h2><p id="conversationSubhead">Secure crew channel</p></div>
+            <div class="thread-status"><span class="thread-status-dot"></span><span>SECURE CHANNEL</span></div>
+        </div>
+        <div id="chatNotice" class="medical-notice" hidden></div>
+        <button class="older-button" id="loadOlderMessages" type="button" hidden>↑ &nbsp; Load earlier messages</button>
+        <div class="thread-content" id="threadContent" aria-live="polite" aria-relevant="additions text">
+            <section class="empty-state" id="emptyState">
+                <div class="orbit-illustration" aria-hidden="true"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="orbit-core">✳</span><span class="orbit-star star-one">·</span><span class="orbit-star star-two">·</span></div>
+                <div class="empty-kicker">ASTROHEALTH · MISSION NETWORK</div>
+                <h2>Care travels<br><em>with the crew.</em></h2>
+                <p>Choose a conversation to open a secure medical channel between the astronaut and their mission doctor.</p>
+                <div class="empty-assurance"><span>⌑</span> PRIVATE MEDICAL COMMUNICATION</div>
+            </section>
+        </div>
+        <form class="composer" id="messageComposeForm" hidden>
+            <div class="send-error" id="sendError" role="alert" hidden></div>
+            <div class="composer-shell"><textarea id="messageInput" maxlength="5000" rows="1" placeholder="Write a secure message…" aria-label="Message" required></textarea><button class="send-button" id="sendButton" type="submit" aria-label="Send message" disabled><span>↑</span></button></div>
+            <div class="composer-hint"><span>Messages are saved to the mission medical record.</span><span><kbd>ENTER</kbd> Send <b>·</b> <kbd>SHIFT + ENTER</kbd> New line</span></div>
+        </form>
+    </section>
+</div>
 </main>
-<script src="js/api.js"></script><script src="js/auth.js"></script><script src="js/messages.js"></script><script src="js/global-header.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/global-header.js"></script>
+<script type="module" src="js/chat/chat-page.js"></script>
 </body>
 </html>

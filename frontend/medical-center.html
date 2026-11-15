@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ASTRA Medical Operations Center</title>
     <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/medical-portal.css"><link rel="stylesheet" href="css/nasa.css">
-    <style>.messages-layout{display:contents}.messages-panel{min-width:0}.conversation-choice.active{border-color:var(--accent-cyan)!important;color:var(--accent-cyan)!important}.message-notice{margin:8px 0;padding:9px;border:1px solid rgba(245,158,11,.4);border-radius:7px;color:#fcd34d;font-size:.82rem}.message-list{display:flex;flex-direction:column;gap:8px;overflow:auto;padding:10px;background:#0a0f1d;border-radius:7px}.message-bubble{max-width:78%;padding:9px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-secondary);overflow-wrap:anywhere;align-self:flex-start}.message-bubble.own{align-self:flex-end;border-color:rgba(0,240,255,.45);background:rgba(0,240,255,.07)}.message-meta{display:flex;gap:9px;justify-content:space-between;color:var(--text-muted);font-size:.7rem;margin-top:5px}.message-compose{display:flex;align-items:flex-end;gap:8px;margin-top:9px;padding:7px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:9px}.message-compose textarea{box-sizing:border-box;flex:1;min-width:0;min-height:34px;max-height:120px;resize:none;overflow-y:hidden;padding:6px 8px}.message-compose button{box-sizing:border-box;flex:0 0 auto;align-self:center;height:38px;min-height:38px;padding:0 12px;color:#07111e;background:var(--accent-cyan);border:1px solid var(--accent-cyan);line-height:1}.message-compose button:disabled{opacity:.72}
-    </style>
     <link rel="stylesheet" href="css/global-layout.css">
+    <link rel="stylesheet" href="css/dashboard-design-system.css">
 </head>
 <body class="medical-console">
 <aside><ul class="nav-links"></ul></aside>
@@ -34,15 +33,12 @@
         </section>
         <section class="medical-grid medical-columns-equal">
             <article class="medical-card"><div class="medical-heading"><div><h3>Recent Medical Activity</h3><p class="medical-muted">Recorded check-ins, measurements, quick updates, and alerts.</p></div><a class="medical-button" href="medical-activity.html">Activity log →</a></div><div id="recentMedicalActivity" class="medical-list"><div class="medical-state">Loading…</div></div></article>
-            <article class="medical-card"><div class="medical-heading"><div><h3>Crew Communications</h3><p class="medical-muted">Shared conversation history from the existing chat service.</p></div><a class="medical-button" href="messages.html">Open full chat →</a></div>
-                <p id="messagesStatus" class="medical-muted" role="status">Loading conversations…</p><div id="openConversationControls" hidden style="margin:8px 0"><h3 class="crew-list-heading">Crew members</h3></div><div id="conversationList" class="medical-conversation-list" aria-label="Crew members and conversations"></div>
-                <div class="medical-chat-panel" style="margin-top:10px"><h4 id="conversationTitle">Select a conversation</h4><div id="chatNotice" class="message-notice" hidden></div><button id="loadOlderMessages" class="medical-button" type="button" hidden>Load older messages</button><div id="messageList" class="message-list" style="height:250px;margin-top:8px" aria-live="polite"><span class="medical-muted">Messages appear here.</span></div><form id="messageComposeForm" class="message-compose" hidden><textarea id="messageInput" maxlength="5000" required placeholder="Write a message…"></textarea><button type="submit" class="medical-button">Send</button></form></div>
-            </article>
+            <article class="medical-card"><div class="medical-heading"><div><h3>Crew Communications</h3><p class="medical-muted">Private doctor–astronaut channels for authorized mission crew.</p></div><a class="medical-button" href="messages.html">Open secure messaging →</a></div><p class="medical-muted">Continue a conversation or open a secure channel from an astronaut profile.</p></article>
         </section>
         <p class="medical-muted">GREEN means recent measurements and no unresolved backend alerts; it does not mean medically healthy. RED reflects a backend CRITICAL alert. Missing temperature and glucose are shown as Not available.</p>
         <section class="nasa-panel"><div class="nasa-section-title"><div><span class="eyebrow">ADDITIONAL MISSION CONTEXT</span><h2>NASA Space Weather & Research</h2></div><a href="nasa.html">NASA Data Center →</a></div><p class="nasa-disclaimer">NASA events and research are kept separate from individual medical records. No personal radiation dose or diagnosis is inferred.</p><div id="nasaContextEvents" class="nasa-event-list"><div class="nasa-state">Loading space weather context…</div></div><h3>OSDR Biomedical Research</h3><div id="nasaContextResearch" class="nasa-study-grid"><div class="nasa-state">Loading research context…</div></div></section>
     </div>
 </main>
-<script src="js/demo-data.js"></script><script src="js/api.js"></script><script src="js/auth.js"></script><script src="js/nasa.js"></script><script src="js/medical-portal.js"></script><script src="js/medical-center.js"></script><script src="js/messages.js"></script><script src="js/global-header.js"></script>
+<script src="js/demo-data.js"></script><script src="js/api.js"></script><script src="js/auth.js"></script><script src="js/nasa.js"></script><script src="js/medical-portal.js"></script><script src="js/medical-center.js"></script><script src="js/global-header.js"></script>
 </body>
 </html>

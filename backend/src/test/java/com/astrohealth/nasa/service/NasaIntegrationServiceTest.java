@@ -24,15 +24,16 @@ class NasaIntegrationServiceTest {
     private MockRestServiceServer server;
     private NasaDonkiEventRepository events;
     private NasaResearchStudyRepository studies;
+    private NasaReferenceTopicRepository referenceTopics;
     private NasaSyncStateRepository states;
     private NasaIntegrationService service;
 
     @BeforeEach void setUp() {
         RestClient.Builder builder = RestClient.builder();
         server = MockRestServiceServer.bindTo(builder).build();
-        events = mock(NasaDonkiEventRepository.class); studies = mock(NasaResearchStudyRepository.class); states = mock(NasaSyncStateRepository.class);
+        events = mock(NasaDonkiEventRepository.class); studies = mock(NasaResearchStudyRepository.class); referenceTopics = mock(NasaReferenceTopicRepository.class); states = mock(NasaSyncStateRepository.class);
         NasaProperties properties = new NasaProperties("test-key", "https://api.nasa.test/DONKI", "https://osdr.nasa.test/osdr/data/search", true, true, 45_000, 21_600_000, 60_000, 86_400_000);
-        service = new NasaIntegrationService(builder.build(), properties, new ObjectMapper(), events, studies, states);
+        service = new NasaIntegrationService(builder.build(), properties, new ObjectMapper(), events, studies, referenceTopics, states);
     }
 
     @Test void donkiSyncMapsAndPersistsEventWithOptionalFields() {

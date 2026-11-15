@@ -1,5 +1,5 @@
 class CrewMonitoringPage {
-    constructor() { this.portal = new MedicalPortalData(); this.crew = []; this.alerts = []; this.bind(); this.load(); }
+    constructor() { if (window.authService?.getCurrentUser?.()?.role === "MISSION_COMMANDER") { document.querySelectorAll(".medical-content > .medical-heading, .medical-content > #monitorStatus, .medical-content > .medical-card, .medical-content > .medical-muted").forEach(element => { element.hidden = true; }); return; } this.portal = new MedicalPortalData(); this.crew = []; this.alerts = []; this.bind(); this.load(); }
     bind() {
         ["crewSearch", "crewStatusFilter", "crewSort"].forEach(id => document.getElementById(id).addEventListener(id === "crewSearch" ? "input" : "change", () => this.render()));
         document.getElementById("refreshCrew").addEventListener("click", () => this.load());
