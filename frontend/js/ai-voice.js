@@ -52,11 +52,11 @@ class AIVoiceConversation {
         }
         try {
             const state = await window.apiService.getAIVoiceStatus();
-            this.isReady = Boolean(state?.speechReady);
+            this.isReady = Boolean(state?.available);
             this.setRuntime(this.isReady ? "Whisper · Piper gata" : "Serviciile vocale nu sunt gata");
             this.setStatus(this.isReady
                 ? "Alege un mod, înregistrează, apoi apasă din nou pentru a trimite. Live folosește schimburi pe rând."
-                : [state?.whisperMessage, state?.audioConverterMessage, state?.piperMessage].filter(Boolean).join(" · ") || "Verifică serviciile vocale locale.");
+                : Object.entries(state || {}).filter(([key, value]) => key !== "available" && !value?.available).map(([key]) => key).join(" · ") || "Verifică serviciile vocale locale.");
             this.recordButton.disabled = !this.isReady;
         } catch (error) {
             this.setRuntime("Backend indisponibil");
@@ -145,15 +145,13 @@ class AIVoiceConversation {
         try {
             const result = await window.apiService.sendAIVoiceMessage(blob);
             pending?.remove();
-            const reply = result?.reply;
-            if (!reply?.assistantMessage?.content) throw new Error("Backendul nu a returnat răspunsul ASTRO.");
-            window.aiCompanion?.renderMessage?.("ASTRONAUT", result.transcript, reply.astronautMessage?.createdAt || new Date().toISOString());
-            window.aiCompanion?.renderMessage?.("ASSISTANT", reply.assistantMessage.content, reply.assistantMessage.createdAt || new Date().toISOString());
+            if (!result?.assistantResponse) throw new Error("Backendul nu a returnat răspunsul ASTRO.");
+            window.aiCompanion?.renderMessage?.("ASTRONAUT", result.transcription, new Date().toISOString());
+            window.aiCompanion?.renderMessage?.("ASSISTANT", result.assistantResponse, new Date().toISOString());
             window.aiCompanion?.scrollChat?.();
-            if (reply.assistantMessage.modelVersion) window.aiCompanion?.setText?.("runtimeModel", `Modelă: ${reply.assistantMessage.modelVersion}`);
             this.audioBase64 = result.audioBase64 || null;
-            this.setStatus(reply.trendNotice
-                ? `Transcriere salvată. Răspunsul include o observație: ${reply.trendNotice}`
+            this.setStatus(result.trendNotice
+                ? `Transcriere salvată. Răspunsul include o observație: ${result.trendNotice}`
                 : this.mode === "live" ? "ASTRO a răspuns. Poți începe următoarea tură când ești gata." : "Mesajul vocal a fost răspuns. Poți reda vocea din nou sau continua în text.");
             if (this.audioBase64) await this.playLatest();
             else this.setStatus("Textul a fost salvat, dar serviciul Piper nu a returnat audio.");
