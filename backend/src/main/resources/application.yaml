@@ -5,8 +5,8 @@ spring:
 
   servlet:
     multipart:
-      max-file-size: 10MB
-      max-request-size: 10MB
+      max-file-size: ${VOICE_MULTIPART_MAX_FILE_SIZE:16MB}
+      max-request-size: ${VOICE_MULTIPART_MAX_REQUEST_SIZE:17MB}
 
   datasource:
     url: jdbc:postgresql://localhost:5432/astro_health
@@ -64,3 +64,19 @@ app:
     ollama:
       base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
       model: ${OLLAMA_MODEL:qwen3.5:4b}
+
+  voice:
+    max-upload-bytes: ${VOICE_MAX_UPLOAD_BYTES:15728640}
+    max-recording-seconds: ${VOICE_MAX_RECORDING_SECONDS:120}
+    temp-directory: ${VOICE_TEMP_DIRECTORY:${java.io.tmpdir}/astrohealth-voice}
+    whisper:
+      command: ${WHISPER_CPP_BIN:whisper-cli}
+      model: ${WHISPER_MODEL_PATH:}
+      threads: ${WHISPER_THREADS:4}
+      timeout-seconds: ${WHISPER_TIMEOUT_SECONDS:180}
+    ffmpeg:
+      command: ${FFMPEG_BIN:ffmpeg}
+      timeout-seconds: ${FFMPEG_TIMEOUT_SECONDS:30}
+    piper:
+      base-url: ${PIPER_BASE_URL:http://127.0.0.1:5000}
+      timeout-seconds: ${PIPER_TIMEOUT_SECONDS:60}

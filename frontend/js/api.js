@@ -362,6 +362,35 @@ class ApiService {
     generateAIDailySummary(date) { return this.request(`/astronauts/me/ai/summaries/generate${date ? `?date=${encodeURIComponent(date)}` : ""}`, {method: "POST"}); }
     getAIAssistantHistory() { return this.request("/astronauts/me/ai/assistant/messages"); }
     sendAIAssistantMessage(content) { return this.request("/astronauts/me/ai/assistant/messages", {method: "POST", body: JSON.stringify({content})}); }
+    getAIVoiceStatus() { return this.request("/astronauts/me/ai/voice/status"); }
+    async sendAIVoiceMessage(blob, signal) {
+        const form = new FormData();
+        const extension = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : blob.type.includes("wav") ? "wav" : "webm";
+        form.append("audio", blob, `astro-voice.${extension}`);
+        const headers = {Accept: "application/json"};
+        const token = this.token();
+        if (token) headers.Authorization = `Bearer ${token}`;
+        let response;
+        try {
+            response = await fetch(`${API_BASE_URL}/astronauts/me/ai/assistant/voice`, {method: "POST", headers, body: form, signal});
+        } catch (error) {
+            if (error?.name === "AbortError") throw error;
+            throw new Error("Backendul ASTRA nu este disponibil. Verifică dacă Spring Boot rulează și încearcă din nou.");
+        }
+        const raw = await response.text();
+        let body = null;
+        try { body = raw ? JSON.parse(raw) : null; } catch (_) { body = raw; }
+        if (!response.ok) {
+            if (response.status === 401) {
+                if (window.authService?.handleSessionExpired) window.authService.handleSessionExpired();
+                else window.authService?.clearSession();
+                throw new Error("Sesiunea a expirat. Autentifică-te din nou.");
+            }
+            if (response.status === 403) throw new Error("Vocea ASTRO este disponibilă doar în contul unui astronaut.");
+            throw new Error(body?.detail || body?.message || body?.error || `Cererea vocală a eșuat (HTTP ${response.status}).`);
+        }
+        return body;
+    }
     getAICareInstructions() { return this.request("/astronauts/me/ai/instructions"); }
     completeAICareInstruction(id) { return this.request(`/astronauts/me/ai/instructions/${encodeURIComponent(id)}/complete`, {method: "POST"}); }
     getDoctorAIOverview() { return this.request("/doctors/me/ai/overview"); }
