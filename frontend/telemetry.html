@@ -50,6 +50,15 @@
             </div>
         </section>
 
+        <section class="watch-bridge-card" aria-labelledby="watchBridgeTitle">
+            <div class="watch-bridge-indicator" id="watchBridgeIndicator" data-state="waiting" aria-hidden="true"></div>
+            <div class="watch-bridge-copy">
+                <div><span class="telemetry-kicker">SURSA LIVE</span><h2 id="watchBridgeTitle">Apple Watch</h2></div>
+                <p id="watchBridgeStatus" role="status" aria-live="polite">Așteaptă prima măsurătoare. Pornește fluxul din aplicația ASTRA de pe Apple Watch.</p>
+            </div>
+            <span class="watch-bridge-sample" id="watchBridgeSample">Nu există date live</span>
+        </section>
+
         <section class="telemetry-section" aria-labelledby="latestTitle">
             <div class="telemetry-section-heading">
                 <div><span class="telemetry-kicker">ULTIMELE ÎNREGISTRĂRI</span><h2 id="latestTitle">Starea măsurătorilor</h2></div>
@@ -93,7 +102,7 @@
             <div class="telemetry-chart-grid">
                 <article class="telemetry-chart-card">
                     <div class="telemetry-chart-heading"><div><span class="chart-accent heart-accent"></span><h3>Ritm cardiac</h3></div><span>bpm</span></div>
-                    <p class="telemetry-chart-caption">Măsurători succesive · etichetele arată ora din setul demonstrativ sau momentul din backend.</p>
+                    <p class="telemetry-chart-caption">Istoric backend și ritm cardiac Apple Watch transmis în sesiunea activă.</p>
                     <div class="telemetry-chart-frame"><canvas id="vitalsChart" aria-label="Grafic ritm cardiac"></canvas></div>
                 </article>
                 <article class="telemetry-chart-card">

@@ -1,0 +1,66 @@
+name: AstraHealthCompanion
+options:
+  bundleIdPrefix: org.astrahealth
+  deploymentTarget:
+    iOS: "17.0"
+    watchOS: "10.0"
+targets:
+  AstraHealthiPhone:
+    type: application
+    platform: iOS
+    sources:
+      - path: iOS
+    dependencies:
+      - target: AstraHealthWatchContainer
+    info:
+      properties:
+        NSLocalNetworkUsageDescription: ASTRA Health folosește rețeaua locală pentru a transmite măsurătorile Apple Watch către backendul tău.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.astrahealth.companion
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: 5.9
+  AstraHealthWatch:
+    type: application.watchapp2
+    platform: watchOS
+    sources: []
+    dependencies:
+      - target: AstraHealthWatchExtension
+    info:
+      properties:
+        WKWatchKitApp: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.astrahealth.companion.watchkitapp
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: org.astrahealth.companion
+        INFOPLIST_KEY_WKWatchKitApp: YES
+        SWIFT_VERSION: 5.9
+  AstraHealthWatchExtension:
+    type: watchkit2-extension
+    platform: watchOS
+    sources:
+      - path: watchOS
+    info:
+      properties:
+        WKWatchOnly: true
+        NSExtension:
+          NSExtensionAttributes:
+            WKAppBundleIdentifier: org.astrahealth.companion.watchkitapp
+          NSExtensionPointIdentifier: com.apple.watchkit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.astrahealth.companion.watchkitapp.extension
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_WKAppBundleIdentifier: org.astrahealth.companion.watchkitapp
+        INFOPLIST_KEY_NSHealthShareUsageDescription: ASTRA Health citește ritmul cardiac în timpul unei sesiuni pornite de tine și îl trimite în contul tău ASTRA.
+        INFOPLIST_KEY_NSHealthUpdateUsageDescription: ASTRA Health pornește o sesiune temporară necesară măsurării live a pulsului; sesiunea este eliminată la oprire și nu este salvată ca antrenament.
+        CODE_SIGN_ENTITLEMENTS: watchOS/AstraHealthWatch.entitlements
+        SWIFT_VERSION: 5.9
+  AstraHealthWatchContainer:
+    type: application.watchapp2-container
+    platform: watchOS
+    dependencies:
+      - target: AstraHealthWatch

@@ -259,6 +259,10 @@ class ApiService {
         return this.request(this.analyticsPath("health-summary", astronautId));
     }
 
+    getLatestAppleWatchHeartRate() {
+        return this.request("/astronauts/me/sensors/apple-watch/heart-rate/latest");
+    }
+
     getNasaEvents({type, from, to} = {}) {
         const params = new URLSearchParams();
         if (type) params.set("type", type);

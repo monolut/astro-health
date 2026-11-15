@@ -9,10 +9,21 @@
 .telemetry-mode { display: flex; align-items: center; gap: 11px; min-width: 230px; padding: 13px 15px; border: 1px solid rgba(93, 149, 170, .22); border-radius: 12px; background: linear-gradient(140deg, rgba(17, 35, 50, .88), rgba(11, 23, 37, .9)); }
 .telemetry-mode-dot { width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%; background: #efbd71; box-shadow: 0 0 10px rgba(239, 189, 113, .52); }
 .telemetry-mode[data-state="api"] .telemetry-mode-dot { background: #59d8bb; box-shadow: 0 0 10px rgba(89, 216, 187, .5); }
+.telemetry-mode[data-state="watch-live"] .telemetry-mode-dot { background: #55dfb7; box-shadow: 0 0 12px rgba(85,223,183,.7); animation: watch-pulse 1.5s ease-in-out infinite; }
 .telemetry-mode[data-state="unavailable"] .telemetry-mode-dot { background: #ec927f; box-shadow: 0 0 10px rgba(236, 146, 127, .4); }
 .telemetry-mode > span:last-child { display: grid; gap: 4px; }
 .telemetry-mode strong { color: #dceaf0; font-size: .77rem; font-weight: 650; }
 .telemetry-mode small { color: #8197a7; font-size: .65rem; }
+.watch-bridge-card { display:flex; align-items:center; gap:13px; min-width:0; padding:14px 17px; border:1px solid rgba(91,151,170,.2); border-radius:13px; background:linear-gradient(110deg,rgba(15,36,49,.88),rgba(12,25,39,.9)); }
+.watch-bridge-indicator { width:10px; height:10px; flex:0 0 auto; border-radius:50%; background:#e8b45f; box-shadow:0 0 10px rgba(232,180,95,.35); }
+.watch-bridge-indicator[data-state="live"] { background:#55dfb7; box-shadow:0 0 12px rgba(85,223,183,.7); animation:watch-pulse 1.5s ease-in-out infinite; }
+.watch-bridge-indicator[data-state="stale"] { background:#92a8b7; box-shadow:none; }
+.watch-bridge-copy { display:flex; align-items:center; justify-content:space-between; flex:1; gap:18px; min-width:0; }
+.watch-bridge-copy > div { flex:0 0 auto; }
+.watch-bridge-copy h2 { margin-top:3px; color:#e3eff3; font-size:.86rem; }
+.watch-bridge-copy p { color:#8ea4b1; font-size:.7rem; line-height:1.45; }
+.watch-bridge-sample { flex:0 0 auto; padding:6px 9px; border:1px solid rgba(95,147,165,.18); border-radius:8px; color:#9ab4c0; font: .62rem var(--font-tech,monospace); }
+@keyframes watch-pulse { 50% { box-shadow:0 0 5px rgba(85,223,183,.28); } }
 .telemetry-section { display: grid; gap: 14px; }
 .telemetry-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; }
 .telemetry-section-heading h2,.telemetry-panel-heading h2,.telemetry-nasa h2 { margin-top: 5px; color: #e6f0f4; font-size: 1.12rem; font-weight: 620; letter-spacing: -.02em; }
@@ -102,6 +113,9 @@
     .telemetry-hero h1 { font-size: 2rem; }
     .telemetry-hero p { font-size: .83rem; }
     .telemetry-mode { width: 100%; }
+    .watch-bridge-card { align-items:flex-start; flex-wrap:wrap; }
+    .watch-bridge-copy { align-items:flex-start; flex-direction:column; gap:5px; }
+    .watch-bridge-sample { margin-left:23px; }
     .telemetry-section-heading,.telemetry-trends-heading,.telemetry-history-heading,.telemetry-nasa-heading { align-items: flex-start; flex-direction: column; }
     .telemetry-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .telemetry-metric { padding: 14px 12px 12px; }

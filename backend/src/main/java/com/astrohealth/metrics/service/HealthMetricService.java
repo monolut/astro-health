@@ -9,6 +9,7 @@ import com.astrohealth.auth.entity.UserRole;
 import com.astrohealth.exception.ResourceNotFoundException;
 import com.astrohealth.metrics.dto.CreateHealthMetricRequest;
 import com.astrohealth.metrics.dto.CreateQuickUpdateRequest;
+import com.astrohealth.metrics.dto.CreateAppleWatchHeartRateRequest;
 import com.astrohealth.metrics.dto.HealthMetricResponse;
 import com.astrohealth.metrics.entity.HealthMetric;
 import com.astrohealth.metrics.enums.MetricSource;
@@ -62,6 +63,46 @@ public class HealthMetricService {
         healthAlertEngine.analyze(savedMetric);
 
         return mapToResponse(savedMetric);
+    }
+
+    @Transactional
+    public HealthMetricResponse createAppleWatchHeartRate(
+            CreateAppleWatchHeartRateRequest request
+    ) {
+        MetricType type = MetricType.HEART_RATE;
+        MetricDefinition.validate(type, request.beatsPerMinute(), "bpm");
+        Astronaut astronaut = getCurrentAstronaut();
+        String externalReference = "apple-watch:" + request.sampleId().trim();
+
+        var existing = healthMetricRepository.findByAstronaut_IdAndSourceAndExternalReference(
+                astronaut.getId(), MetricSource.SENSOR, externalReference);
+        if (existing.isPresent()) {
+            return mapToResponse(existing.get());
+        }
+
+        HealthMetric metric = HealthMetric.builder()
+                .astronaut(astronaut)
+                .checkIn(null)
+                .metricType(type)
+                .value(request.beatsPerMinute())
+                .unit("bpm")
+                .measuredAt(request.measuredAt())
+                .source(MetricSource.SENSOR)
+                .externalReference(externalReference)
+                .build();
+
+        // Raw wearable samples are recorded as telemetry; they do not trigger
+        // a clinical alert for every sensor update.
+        return mapToResponse(healthMetricRepository.save(metric));
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.Optional<HealthMetricResponse> getLatestAppleWatchHeartRate() {
+        Astronaut astronaut = getCurrentAstronaut();
+        return healthMetricRepository
+                .findFirstByAstronaut_IdAndMetricTypeAndSourceAndExternalReferenceStartingWithOrderByMeasuredAtDescIdDesc(
+                        astronaut.getId(), MetricType.HEART_RATE, MetricSource.SENSOR, "apple-watch:")
+                .map(this::mapToResponse);
     }
 
     @Transactional(readOnly = true)

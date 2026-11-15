@@ -40,6 +40,12 @@ public interface HealthMetricRepository
             Long astronautId
     );
 
+    Optional<HealthMetric> findFirstByAstronaut_IdAndMetricTypeAndSourceAndExternalReferenceStartingWithOrderByMeasuredAtDescIdDesc(
+            Long astronautId, MetricType metricType, MetricSource source, String externalReferencePrefix);
+
+    Optional<HealthMetric> findByAstronaut_IdAndSourceAndExternalReference(
+            Long astronautId, MetricSource source, String externalReference);
+
     List<HealthMetric> findAllByCheckInIdOrderByMeasuredAtDesc(
             Long checkInId
     );

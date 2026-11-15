@@ -4,6 +4,8 @@ class ChartsManager {
         this.spo2Chart = null;
         this.historyMetricChart = null;
         this.metrics = [];
+        this.watchPollTimer = null;
+        this.watchListenersBound = false;
         this.init();
     }
 
@@ -11,7 +13,10 @@ class ChartsManager {
         this.bindQuickUpdateForm();
         this.bindMetricType();
         document.getElementById("historyMetricType")?.addEventListener("change", event => this.renderHistoryChart(event.target.value));
-        if (window.apiService?.isApiMode) await this.loadBackendData();
+        if (window.apiService?.isApiMode) {
+            await this.loadBackendData();
+            this.startAppleWatchPolling();
+        }
         else {
             this.setTelemetryMode("demo", "Mod demonstrativ", "Exemple locale · fără senzori live");
             this.updateMetricSummary([], true);
@@ -85,7 +90,7 @@ class ChartsManager {
         try {
             const summary = await window.apiService.getHealthSummary(user.astronautId);
             this.metrics = [...(summary.history || []), ...(summary.latest || [])];
-            this.setTelemetryMode("api", "Conectat la backend", `${this.metrics.length} înregistrări disponibile · fără senzori live`);
+            this.setTelemetryMode("api", "Conectat la backend", `${this.metrics.length} înregistrări · așteaptă Apple Watch`);
             this.updateMetricSummary(this.metrics);
             this.renderMetricCharts(this.metrics);
             this.populateHistoryMetricSelect();
@@ -105,6 +110,63 @@ class ChartsManager {
         });
     }
 
+    startAppleWatchPolling() {
+        if (this.watchPollTimer) clearInterval(this.watchPollTimer);
+        const poll = () => {
+            if (document.visibilityState === "visible") this.pollAppleWatch();
+        };
+        poll();
+        this.watchPollTimer = setInterval(poll, 5000);
+        if (!this.watchListenersBound) {
+            this.watchListenersBound = true;
+            document.addEventListener("visibilitychange", poll);
+            window.addEventListener("astra:modechange", event => {
+                if (event.detail?.apiMode) {
+                    this.loadBackendData().then(() => this.startAppleWatchPolling());
+                } else {
+                    clearInterval(this.watchPollTimer);
+                    this.watchPollTimer = null;
+                    this.setWatchBridgeState("waiting", "API Mode este dezactivat. Datele live nu sunt preluate.", "Flux oprit");
+                }
+            });
+        }
+    }
+
+    async pollAppleWatch() {
+        if (!window.apiService?.isApiMode || window.authService?.getCurrentUser()?.role !== "ASTRONAUT") return;
+        try {
+            const latest = await window.apiService.getLatestAppleWatchHeartRate();
+            if (!latest) {
+                this.setWatchBridgeState("waiting", "Așteaptă prima măsurătoare. Pornește fluxul din aplicația ASTRA de pe Apple Watch.", "Nu există date live");
+                return;
+            }
+            const measuredAt = Date.parse(latest.measuredAt || "") || 0;
+            const ageMs = Math.max(0, Date.now() - measuredAt);
+            const isLive = ageMs <= 30000;
+            const time = latest.measuredAt ? new Date(latest.measuredAt).toLocaleTimeString("ro-RO", {hour:"2-digit", minute:"2-digit", second:"2-digit"}) : "oră necunoscută";
+            this.setTelemetryMode(isLive ? "watch-live" : "api", isLive ? "Apple Watch · live" : "Conectat la backend", isLive ? `Ultimul puls primit la ${time}` : `Ultimul puls Apple Watch: ${time}`);
+            this.setWatchBridgeState(isLive ? "live" : "stale", isLive ? `Flux activ · ultima actualizare ${time}.` : `Ultima măsurătoare a fost la ${time}; pornește fluxul pe ceas pentru valori noi.`, `${latest.value} bpm · ${time}`);
+            if (!this.metrics.some(metric => metric.id === latest.id)) {
+                this.metrics.push(latest);
+                const heartRate = this.metrics.filter(metric => metric.metricType === "HEART_RATE").sort((a,b) => new Date(a.measuredAt) - new Date(b.measuredAt));
+                this.updateMetricSummary(this.metrics);
+                this.renderOneMetricChart("vitalsChart", heartRate.slice(-120), "Ritm cardiac", "#00f0ff");
+                if (document.getElementById("historyMetricType")?.value === "HEART_RATE") this.renderHistoryChart("HEART_RATE");
+            }
+        } catch (_) {
+            this.setWatchBridgeState("stale", "Nu s-a putut verifica fluxul Apple Watch. Verifică backendul și autentificarea.", "Conexiune indisponibilă");
+        }
+    }
+
+    setWatchBridgeState(state, message, sample) {
+        const indicator = document.getElementById("watchBridgeIndicator");
+        const status = document.getElementById("watchBridgeStatus");
+        const reading = document.getElementById("watchBridgeSample");
+        if (indicator) indicator.dataset.state = state;
+        if (status) status.textContent = message;
+        if (reading) reading.textContent = sample;
+    }
+
     populateHistoryMetricSelect() {
         const select = document.getElementById("historyMetricType");
         if (!select) return;
@@ -117,7 +179,7 @@ class ChartsManager {
         this.historyMetricChart?.destroy(); this.historyMetricChart = null;
         const canvas = document.getElementById("healthHistoryChart");
         if (!canvas) return;
-        const rows = this.metrics.filter(metric => metric.metricType === type).sort((a,b) => new Date(a.measuredAt) - new Date(b.measuredAt));
+        const rows = this.metrics.filter(metric => metric.metricType === type).sort((a,b) => new Date(a.measuredAt) - new Date(b.measuredAt)).slice(-500);
         if (!rows.length) { this.showChartMessage("healthHistoryChart", "Nu există puncte istorice pentru metrica selectată în backend."); return; }
         if (canvas.nextElementSibling?.classList.contains("no-data-message")) canvas.nextElementSibling.remove();
         canvas.hidden = false;
@@ -134,6 +196,8 @@ class ChartsManager {
     renderOneMetricChart(canvasId, rows, label, color) {
         const canvas = document.getElementById(canvasId);
         if (!canvas) return;
+        if (canvasId === "vitalsChart") { this.heartRateChart?.destroy(); this.heartRateChart = null; }
+        else if (canvasId === "vitalsChartSpo2") { this.spo2Chart?.destroy(); this.spo2Chart = null; }
         if (canvas.nextElementSibling?.classList.contains("no-data-message")) canvas.nextElementSibling.remove();
         canvas.hidden = false;
         if (typeof Chart === "undefined") {
