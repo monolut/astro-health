@@ -53,7 +53,7 @@ class ApiService {
         try {
             response = await fetch(`${API_BASE_URL}${path}`, {...options, headers});
         } catch (_) {
-            throw new Error("Backendul ASTRA nu este disponibil. Verifică dacă Spring Boot rulează și încearcă din nou.");
+            throw new Error("ASTRA backend is unavailable. Check if Spring Boot is running and try again.");
         }
         const raw = await response.text();
         let body = null;
@@ -68,14 +68,14 @@ class ApiService {
                     if (window.authService?.handleSessionExpired) window.authService.handleSessionExpired();
                     else window.authService?.clearSession();
                 }
-                throw new Error("Sesiunea a expirat sau datele de autentificare sunt invalide. Autentifică-te din nou.");
+                throw new Error("Session expired or credentials are invalid. Please sign in again.");
             }
-            if (response.status === 403) throw new Error("Nu ai permisiunea necesară pentru această acțiune.");
+            if (response.status === 403) throw new Error("You do not have permission for this action.");
             const detail = body?.detail || body?.message || body?.error || (typeof body === "string" ? body : "");
-            const statusMessage = response.status === 404 ? "Resursa solicitată nu există sau nu este disponibilă." :
-                response.status === 409 ? "Operațiunea intră în conflict cu datele existente (de exemplu, check-in-ul a fost deja trimis)." :
-                response.status >= 500 ? "Backendul a întâmpinat o eroare. Încearcă din nou mai târziu." : "";
-            const error = new Error(detail || statusMessage || `Cererea a eșuat (HTTP ${response.status}).`);
+            const statusMessage = response.status === 404 ? "The requested resource does not exist or is unavailable." :
+                response.status === 409 ? "The operation conflicts with existing data (for example, check-in was already submitted)." :
+                    response.status >= 500 ? "The backend encountered an error. Please try again later." : "";
+            const error = new Error(detail || statusMessage || `Request failed (HTTP ${response.status}).`);
             error.status = response.status;
             error.payload = body;
             throw error;
@@ -132,7 +132,7 @@ class ApiService {
         const basePath = session?.role === "DOCTOR"
             ? `/doctor/astronauts/${encodeURIComponent(id)}/metrics`
             : "/astronauts/me/metrics";
-        const params = new URLSearchParams({page:"0",size:"100"});
+        const params = new URLSearchParams({page: "0", size: "100"});
         ["metricType", "source", "from", "to"].forEach(key => { if (filters[key]) params.set(key, filters[key]); });
         const loadPage = pageNumber => { params.set("page", String(pageNumber)); return this.request(`${basePath}?${params.toString()}`); };
         return loadPage(0).then(async firstPage => {
@@ -161,7 +161,7 @@ class ApiService {
             })
         }).then(saved => {
             if (!saved || saved.id == null || saved.metricType !== metric.metricType) {
-                throw new Error("Backendul nu a confirmat salvarea măsurătorii.");
+                throw new Error("The backend did not confirm saving the measurement.");
             }
             return saved;
         });
@@ -202,7 +202,7 @@ class ApiService {
     }
 
     createExerciseSession(session) {
-        return this.request("/astronauts/me/exercise-sessions", {method:"POST", body:JSON.stringify(session)});
+        return this.request("/astronauts/me/exercise-sessions", {method: "POST", body: JSON.stringify(session)});
     }
 
     getTodayCheckIns() {
@@ -284,7 +284,7 @@ class ApiService {
     getNasaReferences() { return this.request("/nasa/references"); }
 
     syncNasa(source) {
-        if (window.authService?.getSession()?.role !== "DOCTOR") throw new Error("Sincronizarea manuală este disponibilă medicilor autentificați.");
+        if (window.authService?.getSession()?.role !== "DOCTOR") throw new Error("Manual synchronization is available only to authenticated doctors.");
         return this.request(`/doctors/me/nasa/sync/${encodeURIComponent(source.toLowerCase())}`, {method: "POST"});
     }
 

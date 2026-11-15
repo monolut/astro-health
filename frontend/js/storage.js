@@ -3,7 +3,7 @@ class AssessmentStorage {
         this.storageKey = "astra_health_user_assessments";
     }
 
-    // Preluarea sigură a evaluărilor din localStorage pentru astronautul curent
+    // Safely retrieve assessments from localStorage for the current astronaut
     getAssessments(astronautId) {
         try {
             const data = localStorage.getItem(`${this.storageKey}_${astronautId}`);
@@ -11,17 +11,17 @@ class AssessmentStorage {
             const parsed = JSON.parse(data);
             return Array.isArray(parsed) ? parsed : [];
         } catch (error) {
-            console.error("[ASTRA Storage] Eroare la citirea din localStorage:", error);
+            console.error("[ASTRA Storage] Error reading from localStorage:", error);
             return [];
         }
     }
 
-    // Salvarea unei noi evaluări cu ID unic și timestamp
+    // Save a new assessment with a unique ID and timestamp
     saveAssessment(astronautId, assessmentData) {
         try {
             const currentList = this.getAssessments(astronautId);
 
-            // Corectat: .toString(36) aplicat corect înainte de .substring()
+            // Fixed: .toString(36) applied properly before .substring()
             const uniqueId = `assess-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
             const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 19) + " UTC";
 
@@ -30,20 +30,20 @@ class AssessmentStorage {
                 astronautId: astronautId,
                 createdAt: timestamp,
                 ...assessmentData,
-                syncedWithServer: false // Indicator clar de stocare locală
+                syncedWithServer: false // Clear indicator of local storage
             };
 
-            currentList.unshift(payload); // Cele mai noi primele
+            currentList.unshift(payload); // Newest first
             localStorage.setItem(`${this.storageKey}_${astronautId}`, JSON.stringify(currentList));
 
             return {success: true, data: payload};
         } catch (error) {
-            console.error("[ASTRA Storage] Eroare la scrierea în localStorage:", error);
+            console.error("[ASTRA Storage] Error writing to localStorage:", error);
             return {success: false, error: error.message};
         }
     }
 
-    // Găsirea unei evaluări după ID pentru revizuire
+    // Find an assessment by ID for review
     getAssessmentById(astronautId, assessmentId) {
         const list = this.getAssessments(astronautId);
         return list.find(item => item.id === assessmentId) || null;

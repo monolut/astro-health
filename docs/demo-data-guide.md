@@ -1,17 +1,26 @@
-# Demo health data
+# Demo data setup and boundaries
 
-ASTRA can populate both the database and local demo screens with clearly marked synthetic records.
+The backend seeder is optional and runs only when both conditions are met:
 
-## Backend database
+- Spring profile `dev` or `demo` is active.
+- `ASTRA_DEMO_DATA_ENABLED=true` is set.
 
-`app.demo-data.enabled` is enabled by default for local development and can be disabled with `ASTRA_DEMO_DATA_ENABLED=false`. On startup, the backend creates synthetic astronaut profiles for doctor crews that do not already have a demo crew. It creates 90 days of metric history, daily check-ins, exercise sessions, and limited example alerts. A startup backfill completes missing morning, afternoon, or evening check-ins for existing profiles whose names start with `DEMO ·`.
+The `demo` profile enables the seeder through `application-demo.yaml`; launch with `SPRING_PROFILES_ACTIVE=demo` or `--spring.profiles.active=demo`. Configure the local PostgreSQL credentials and JWT secret before startup. The normal profile remains opt-in and does not seed data.
 
-Synthetic measurements use source `SIMULATED` and a demo dataset reference. Example alerts are informational workflow examples, read-only, and explicitly say they are not diagnoses or clinical thresholds. The seeded astronaut accounts have random unusable passwords and cannot be used to sign in.
+It inserts clearly marked synthetic examples in the PostgreSQL database configured by the process. Use a dedicated local/demo database. It only touches astronaut profiles named `DEMO · …`; real astronaut records are not populated or overwritten. The application uses Flyway and Hibernate schema updates; do not use the demo profile against production or a database whose Flyway history is uncertain.
 
-## Browser demo mode
+## New demo crews
 
-Medical Profiles and Medical Activity generate repeatable-shape, date-stamped examples in memory for charts, check-ins, exercise history, and review screens. Smart Alerts saves its clearly labeled demo workflow examples in browser local storage per demo astronaut. These records are separate from backend records and do not represent real crew members or sensor readings.
+For each crew, the seeder completes a four-profile synthetic roster, retaining existing demo profiles and adding only missing demo members. It backfills missing 90-day metric points, morning/afternoon/evening check-ins, and exercise sessions without duplicating matching seeded records. The four narratives are a steady baseline; recent short sleep and fatigue; a multi-day monitoring trend; and a critical SpO₂ workflow example. It also adds marked sample symptoms, a daily summary, an assistant conversation, a care-instruction example, and a doctor/astronaut chat when a doctor exists for the crew. Records carry `SIMULATED`/`DEMO` labels. Alerts and care examples illustrate workflows; they are not diagnoses or treatment plans.
 
-## Before using real records
+Seeded astronaut accounts use random unusable passwords. A doctor must be registered with the same crew identifier (`DEMO-CREW` for the default demo roster) to access crew views. Do not tell the jury that seeded values are real or NASA data.
 
-Disable backend seeding outside local development, verify the API mode and source labels, and keep demo and real crews separate. Avoid using generated records to evaluate clinical rules, train a medical model, or make care decisions.
+The initializer is repeatable for its marked records: it adds missing examples and does not delete or update existing measurements, check-ins, or user records. It does not attempt to repair Flyway history or alter schema objects.
+
+## Browser-local demo data
+
+`frontend/js/demo-data.js` and page-specific local demo handlers are separate from DB seed records. Browser local storage demo workflows are not persisted to the backend. In API mode, the dashboard and medical views read the PostgreSQL demo records; in local browser mode they continue to use browser-side sample data.
+
+## Current review state
+
+No database connection was available at `localhost:5432`, and no database credentials were available in the process environment. No SQL operation or demo insert was performed in the live local database. Run the application with the `demo` profile after verifying the intended local database and its Flyway history; the startup seeder then adds the marked sample records.

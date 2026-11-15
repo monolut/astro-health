@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ro">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#080f1d">
-    <title>ASTRO AI — AstroHealth</title>
+    <title>ASTRA Health — AI Companion</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="css/ai-command-center.css">
@@ -13,67 +13,172 @@
 </head>
 <body>
 <aside>
-    <ul class="nav-links"></ul>
+    <ul class="nav-links">
+        <li><a href="index.html">📊 Dashboard</a></li>
+        <li><a href="twin.html">🧬 Digital Twin</a></li>
+        <li><a href="telemetry.html">📈 Telemetry</a></li>
+        <li class="active"><a href="ai.html">🤖 AI Companion</a></li>
+        <li><a href="insights.html">🛡️ Insights &amp; Risks</a></li>
+        <li><a href="assessment.html">📝 Self-Assessment</a></li>
+        <li><a href="exercise.html">💪 Exercise &amp; Countermeasures</a></li>
+        <li><a href="procedures.html">🩺 Guided Procedures</a></li>
+        <li><a href="records.html">📋 Medical Records</a></li>
+        <li><a href="offline.html">🛰️ Mission Autonomy</a></li>
+        <li><a href="emergency.html">🚨 Emergency Center</a></li>
+        <li><a href="alerts.html">🔔 Smart Alerts</a></li>
+        <li><a href="medical-center.html">🩺 Medical Operations</a></li>
+    </ul>
 </aside>
 <main id="aiCommandCenter">
     <header>
-        <div class="mission-info">ASTRO HEALTH <span>INTELIGENȚĂ DE MISIUNE</span></div>
-        <div class="astronaut-selector" id="missionLabel">ASTRO AI</div>
+        <div class="mission-info"><span>ASTRA AI Command Center</span></div>
+        <div class="astronaut-selector" id="missionLabel"></div>
     </header>
     <div class="command-page">
         <section class="command-hero" aria-labelledby="heroTitle">
             <div class="hero-copy">
-                <div class="eyebrow"><span class="live-dot"></span> INTELIGENȚĂ MEDICALĂ DE BORD <span class="eyebrow-divider">/</span> ASISTENT LOCAL</div>
-                <p class="hero-greeting" id="heroGreeting">COMPANIONUL MISIUNII</p>
-                <h1 id="heroTitle">Sănătatea echipajului,<br><em>în contextul timpului.</em></h1>
-                <p class="hero-intro" id="heroIntro">Sunt ASTRO. Te ajut să înțelegi înregistrările de monitorizare, simptomele și recomandările medicului.</p>
-                <div class="hero-actions"><button class="primary-action" id="askAstro" type="button">Întreabă ASTRO <span aria-hidden="true">↗</span></button><span class="privacy-note"><span aria-hidden="true">◈</span> Procesare locală, când configurația curentă o confirmă</span></div>
-                <div class="hero-status"><span class="status-chip"><i></i><span id="runtimeStatus">Starea modelului nu este confirmată</span></span><span class="status-model" id="runtimeModel">Date din profilul tău</span></div>
+                <div class="eyebrow"><span class="live-dot"></span><span class="eyebrow-divider"></span></div>
+                <p class="hero-greeting" id="heroGreeting"></p>
+                <h1 id="heroTitle"><br><em></em></h1>
+                <p class="hero-intro" id="heroIntro"></p>
+                <div class="hero-actions">
+                    <button class="primary-action" id="askAstro" type="button"><span aria-hidden="true"></span></button>
+                    <span class="privacy-note"><span aria-hidden="true"></span></span>
+                </div>
+                <div class="hero-status">
+                    <span class="status-chip"><i></i><span id="runtimeStatus"></span></span>
+                    <span class="status-model" id="runtimeModel"></span>
+                </div>
             </div>
-            <div class="hero-visual" id="astroHeroRobot" data-state="idle" aria-label="ASTRO, robotul asistent">
-                <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
-                <div class="hero-star star-a">✳</div><div class="hero-star star-b">·</div><div class="hero-star star-c">+</div>
+            <div class="hero-visual" id="astroHeroRobot" data-state="idle" aria-label="ASTRO assistant">
+                <div class="orbit orbit-one"></div>
+                <div class="orbit orbit-two"></div>
+                <div class="orbit orbit-three"></div>
+                <div class="hero-star star-a"></div>
+                <div class="hero-star star-b"></div>
+                <div class="hero-star star-c"></div>
                 <div class="hero-robot-shell" id="astroRobotMount"></div>
-                <div class="hero-caption"><span>ASTRO</span><small id="astroStateLabel">GATA DE DIALOG</small></div>
-                <div class="hero-speech" id="heroSpeech" aria-live="polite">Sunt aici când vrei să înțelegi mai bine înregistrările.</div>
+                <div class="hero-caption"><span></span><small id="astroStateLabel"></small></div>
+                <div class="hero-speech" id="heroSpeech" aria-live="polite"></div>
             </div>
-            <div class="hero-index">01 <span>/</span> HEALTH INTELLIGENCE</div>
+            <div class="hero-index"><span></span></div>
         </section>
 
-        <div class="section-heading"><div><span class="section-kicker">DATELE MISIUNII</span><h2>Privire de ansamblu asupra sănătății</h2></div><span class="updated-label" id="dataUpdated">Se încarcă datele…</span></div>
-        <section class="overview-grid" aria-label="Privire de ansamblu asupra sănătății">
-            <article class="overview-card overview-measure"><div class="card-top"><span>ULTIMELE MĂSURĂTORI</span><span class="card-mark">01</span></div><div id="latestMeasurements" class="measurement-list"><p class="muted">Se încarcă înregistrările…</p></div><div class="card-foot" id="measurementFoot">Înregistrări manuale și de la senzori</div></article>
-            <article class="overview-card overview-symptoms"><div class="card-top"><span>SIMPTOME</span><span class="card-mark">02</span></div><strong class="metric-count" id="symptomCount">—</strong><p class="metric-caption">raportări în istoric</p><div class="card-foot" id="symptomFoot">În ultimele 30 de zile</div></article>
-            <article class="overview-card overview-exercise"><div class="card-top"><span>EXERCIȚII</span><span class="card-mark">03</span></div><strong class="metric-count" id="exerciseCount">—</strong><p class="metric-caption">sesiuni în 30 de zile</p><div class="card-foot" id="exerciseFoot">Din jurnalul de exerciții</div></article>
-            <article class="overview-card overview-instructions"><div class="card-top"><span>RECOMANDĂRILE MEDICULUI</span><span class="card-mark">04</span></div><strong class="metric-count" id="instructionCount">—</strong><p class="metric-caption">recomandări active</p><a class="card-foot card-link" href="messages.html">Deschide conversația <span>↗</span></a></article>
+        <div class="section-heading">
+            <div><span class="section-kicker"></span><h2></h2></div>
+            <span class="updated-label" id="dataUpdated"></span>
+        </div>
+
+        <section class="overview-grid" aria-label="Health overview">
+            <article class="overview-card overview-measure">
+                <div class="card-top"><span></span><span class="card-mark"></span></div>
+                <div id="latestMeasurements" class="measurement-list"><p class="muted"></p></div>
+                <div class="card-foot" id="measurementFoot"></div>
+            </article>
+            <article class="overview-card overview-symptoms">
+                <div class="card-top"><span></span><span class="card-mark"></span></div>
+                <strong class="metric-count" id="symptomCount"></strong>
+                <p class="metric-caption"></p>
+                <div class="card-foot" id="symptomFoot"></div>
+            </article>
+            <article class="overview-card overview-exercise">
+                <div class="card-top"><span></span><span class="card-mark"></span></div>
+                <strong class="metric-count" id="exerciseCount"></strong>
+                <p class="metric-caption"></p>
+                <div class="card-foot" id="exerciseFoot"></div>
+            </article>
+            <article class="overview-card overview-instructions">
+                <div class="card-top"><span></span><span class="card-mark"></span></div>
+                <strong class="metric-count" id="instructionCount"></strong>
+                <p class="metric-caption"></p>
+                <a class="card-foot card-link" href="messages.html"><span></span></a>
+            </article>
         </section>
 
         <section class="workspace-grid">
             <article class="chat-panel" id="astro-chat" aria-labelledby="chatTitle" tabindex="-1">
-                <div class="panel-heading"><div class="astro-mini">A</div><div><span class="section-kicker">ASISTENT PRIVAT</span><h2 id="chatTitle">Întreabă-l pe ASTRO</h2></div><span class="conversation-tag">ISTORIC PERSISTENT</span></div>
-                <div class="chat-context-note">Răspunsurile te ajută să înțelegi înregistrările și nu înlocuiesc medicul. ASTRO nu modifică recomandările medicale.</div>
-                <div id="chatContainer" class="chat-messages" aria-live="polite" aria-label="Istoricul conversației"><div class="chat-loading"><span class="loading-orbit"></span>Se conectează la istoricul ASTRO…</div></div>
-                <div class="chat-compose"><label class="sr-only" for="chatInput">Întrebarea ta pentru ASTRO</label><textarea id="chatInput" rows="1" placeholder="Întreabă despre înregistrări sau recomandări…" maxlength="4000"></textarea><button id="sendChatBtn" class="send-button" type="button" aria-label="Trimite mesajul" disabled><span aria-hidden="true">↑</span></button><div class="compose-hint">Enter — trimite <span>·</span> Shift + Enter — rând nou</div></div>
+                <div class="panel-heading">
+                    <div class="astro-mini"></div>
+                    <div><span class="section-kicker"></span><h2 id="chatTitle"></h2></div>
+                    <span class="conversation-tag"></span>
+                </div>
+                <div class="chat-context-note"></div>
+                <div id="chatContainer" class="chat-messages" aria-live="polite" aria-label="Conversation history">
+                    <div class="chat-loading"><span class="loading-orbit"></span></div>
+                </div>
+                <div class="chat-compose">
+                    <label class="sr-only" for="chatInput"></label>
+                    <textarea id="chatInput" rows="1" placeholder="Ask about records or guidance…" maxlength="4000"></textarea>
+                    <button id="sendChatBtn" class="send-button" type="button" aria-label="Send message" disabled><span aria-hidden="true"></span></button>
+                    <div class="compose-hint"><span></span></div>
+                </div>
             </article>
-            <aside class="context-panel" aria-label="Înregistrări disponibile">
-                <div class="panel-heading context-heading"><div><span class="section-kicker">SURSE DISPONIBILE</span><h2>Contextul înregistrărilor</h2></div><span class="context-spark">✳</span></div>
-                <p class="context-explainer">Surse disponibile sistemului. Răspunsul nu include trimiteri exacte la înregistrările folosite.</p>
-                <div class="context-section"><div class="context-section-title"><span>SIMPTOME ȘI TENDINȚE</span><span id="trendCount" class="tiny-count">—</span></div><div id="aiSymptomTrends" class="context-items"><p class="muted">Se încarcă…</p></div></div>
-                <div class="context-section"><div class="context-section-title"><span>RECOMANDĂRI</span><a href="messages.html">CHAT ↗</a></div><div id="aiCareInstructions" class="context-items"><p class="muted">Se încarcă…</p></div></div>
-                <div class="context-section"><div class="context-section-title"><span>COMPARAȚII DE MĂSURĂTORI</span><span class="tiny-label">DINAMICĂ PERSONALĂ</span></div><div id="metricComparisons" class="context-items"><p class="muted">Se încarcă…</p></div></div>
-                <details class="source-limit"><summary>Cum formulează ASTRO răspunsurile</summary><p>Serverul poate include în context înregistrări recente, exerciții, simptome, sinteze și recomandări. API-ul nu dezvăluie sursele exacte pentru fiecare răspuns.</p></details>
+            <aside class="context-panel" aria-label="Available records">
+                <div class="panel-heading context-heading">
+                    <div><span class="section-kicker"></span><h2></h2></div>
+                    <span class="context-spark"></span>
+                </div>
+                <p class="context-explainer"></p>
+                <div class="context-section">
+                    <div class="context-section-title"><span></span><span id="trendCount" class="tiny-count"></span></div>
+                    <div id="aiSymptomTrends" class="context-items"><p class="muted"></p></div>
+                </div>
+                <div class="context-section">
+                    <div class="context-section-title"><span></span><a href="messages.html"></a></div>
+                    <div id="aiCareInstructions" class="context-items"><p class="muted"></p></div>
+                </div>
+                <div class="context-section">
+                    <div class="context-section-title"><span></span><span class="tiny-label"></span></div>
+                    <div id="metricComparisons" class="context-items"><p class="muted"></p></div>
+                </div>
+                <details class="source-limit"><summary></summary><p></p></details>
             </aside>
         </section>
 
         <section class="longitudinal-section">
-            <div class="section-heading"><div><span class="section-kicker">MEMORIE LONGITUDINALĂ</span><h2>Istoricul simptomelor</h2></div><span class="quiet-tag">OBSERVAȚII, NU DIAGNOSTICE</span></div>
-            <div class="longitudinal-grid"><article class="trend-panel"><div class="subpanel-title"><div><span class="section-kicker">TIPARE RAPORTATE</span><h3>Istoricul raportărilor tale</h3></div><span class="trend-symbol">⌁</span></div><div id="symptomTimeline" class="symptom-timeline"><p class="muted">Se încarcă înregistrările…</p></div><div class="confidence-note"><span>i</span><p>Tendința descrie doar raportările înregistrate. Nu determină cauza simptomului; când datele sunt insuficiente, nu se formulează concluzii.</p></div></article>
-                <article class="daily-panel"><div class="subpanel-title"><div><span class="section-kicker">INTELIGENȚĂ ZILNICĂ</span><h3>Sinteza zilei</h3></div><button id="refreshDailySummary" type="button" class="refresh-button" aria-label="Actualizează sinteza">↻</button></div><div id="aiDailySummary" class="daily-summary" aria-live="polite"><p class="muted">Se încarcă sinteza…</p></div><div class="daily-foot">Sinteză automată a datelor înregistrate · fără diagnostic</div></article></div>
+            <div class="section-heading">
+                <div><span class="section-kicker"></span><h2></h2></div>
+                <span class="quiet-tag"></span>
+            </div>
+            <div class="longitudinal-grid">
+                <article class="trend-panel">
+                    <div class="subpanel-title">
+                        <div><span class="section-kicker"></span><h3></h3></div>
+                        <span class="trend-symbol"></span>
+                    </div>
+                    <div id="symptomTimeline" class="symptom-timeline"><p class="muted"></p></div>
+                    <div class="confidence-note"><span></span><p></p></div>
+                </article>
+                <article class="daily-panel">
+                    <div class="subpanel-title">
+                        <div><span class="section-kicker"></span><h3></h3></div>
+                        <button id="refreshDailySummary" type="button" class="refresh-button" aria-label="Refresh summary"></button>
+                    </div>
+                    <div id="aiDailySummary" class="daily-summary" aria-live="polite"><p class="muted"></p></div>
+                    <div class="daily-foot"></div>
+                </article>
+            </div>
         </section>
-        <section class="activity-section"><div class="section-heading"><div><span class="section-kicker">SEMNALE RECENTE</span><h2>Activitate recentă</h2></div><a href="records.html" class="text-link">Înregistrări medicale ↗</a></div><div id="recentActivity" class="activity-list"><p class="muted">Se încarcă evenimentele…</p></div></section>
-        <footer class="command-footer"><span>ASTRO HEALTH <i>·</i> SISTEM MEDICAL DE MISIUNE</span><span>Deciziile medicale se iau împreună cu medicul tău.</span></footer>
+
+        <section class="activity-section">
+            <div class="section-heading">
+                <div><span class="section-kicker"></span><h2></h2></div>
+                <a href="records.html" class="text-link"></a>
+            </div>
+            <div id="recentActivity" class="activity-list"><p class="muted"></p></div>
+        </section>
+
+        <footer class="command-footer">
+            <span><i></i></span>
+            <span></span>
+        </footer>
     </div>
 </main>
-<script src="js/api.js"></script><script src="js/auth.js"></script><script src="js/astro-character.js"></script><script src="js/ai-companion.js"></script><script src="js/global-header.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/astro-character.js"></script>
+<script src="js/astro-local-knowledge.js"></script>
+<script src="js/ai-companion.js"></script>
+<script src="js/global-header.js"></script>
 </body>
 </html>

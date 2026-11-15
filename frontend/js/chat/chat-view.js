@@ -42,7 +42,9 @@ export class ChatView {
         document.getElementById("conversationCount").textContent = String(visible.length).padStart(2, "0");
         if (loading) {
             this.list.replaceChildren(...Array.from({length: 5}, (_, index) => {
-                const row = document.createElement("div"); row.className = "conversation-item"; row.style.opacity = String(.75 - index * .08);
+                const row = document.createElement("div");
+                row.className = "conversation-item";
+                row.style.opacity = String(.75 - index * .08);
                 row.innerHTML = '<span class="skeleton-line" style="width:38px;height:38px;flex:0 0 38px;border-radius:50%"></span><span style="display:grid;gap:8px;flex:1"><span class="skeleton-line wide"></span><span class="skeleton-line short"></span></span>';
                 return row;
             }));
@@ -124,14 +126,14 @@ export class ChatView {
             const date = new Date(message.createdAt); const dateKey = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
             if (dateKey !== lastDate) {
                 const divider = document.createElement("div"); divider.className = "date-divider";
-                divider.textContent = date.toLocaleDateString(undefined, {weekday:"long", month:"long", day:"numeric", year:"numeric"}); this.thread.append(divider); lastDate = dateKey; lastRole = "";
+                divider.textContent = date.toLocaleDateString(undefined, {weekday: "long", month: "long", day: "numeric", year: "numeric"}); this.thread.append(divider); lastDate = dateKey; lastRole = "";
             }
             const own = message.senderRole === conversation.viewerRole;
             const row = document.createElement("article"); row.className = `message-row${own ? " own" : ""}${lastRole === message.senderRole ? " grouped" : ""}`; row.dataset.messageId = String(message.id);
             if (!own && lastRole !== message.senderRole) { const author = document.createElement("div"); author.className = "message-author"; author.textContent = conversation.displayName; row.append(author); }
             const bubble = document.createElement("div"); bubble.className = "message-bubble"; bubble.textContent = message.content;
             const meta = document.createElement("div"); meta.className = "message-meta";
-            const time = document.createElement("time"); time.dateTime = message.createdAt; time.textContent = date.toLocaleTimeString(undefined, {hour:"2-digit", minute:"2-digit"}); meta.append(time);
+            const time = document.createElement("time"); time.dateTime = message.createdAt; time.textContent = date.toLocaleTimeString(undefined, {hour: "2-digit", minute: "2-digit"}); meta.append(time);
             if (own) { const receipt = document.createElement("span"); receipt.className = "read-state"; receipt.textContent = message.readAt ? "Read" : "Sent"; meta.append(receipt); }
             row.append(bubble, meta); this.thread.append(row); lastRole = message.senderRole;
         });
@@ -146,7 +148,7 @@ export class ChatView {
         const symbol = document.createElement("span"); symbol.className = "state-symbol"; symbol.textContent = "!";
         const title = document.createElement("h3"); title.textContent = "Could not open this channel";
         const detail = document.createElement("p"); detail.textContent = message;
-        const retry = document.createElement("button"); retry.className = "list-retry"; retry.type = "button"; retry.textContent = "Retry"; retry.addEventListener("click", onRetry, {once:true});
+        const retry = document.createElement("button"); retry.className = "list-retry"; retry.type = "button"; retry.textContent = "Retry"; retry.addEventListener("click", onRetry, {once: true});
         panel.append(symbol, title, detail, retry); this.thread.append(panel);
     }
 
@@ -163,6 +165,6 @@ export class ChatView {
 
     shortTime(value) {
         const date = new Date(value); const today = new Date();
-        return date.toDateString() === today.toDateString() ? date.toLocaleTimeString(undefined, {hour:"2-digit", minute:"2-digit"}) : date.toLocaleDateString(undefined, {month:"short", day:"numeric"});
+        return date.toDateString() === today.toDateString() ? date.toLocaleTimeString(undefined, {hour: "2-digit", minute: "2-digit"}) : date.toLocaleDateString(undefined, {month: "short", day: "numeric"});
     }
 }

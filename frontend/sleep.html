@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="ro">
+<html lang="en">
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ASTRA Health · Somn & recuperare</title>
+    <title>ASTRA Health · Sleep &amp; Recovery</title>
     <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="css/global-layout.css">
@@ -11,21 +11,21 @@
 <body>
 <aside><ul class="nav-links">
     <li><a href="index.html">📊 Dashboard</a></li><li><a href="twin.html">🧬 Digital Twin</a></li><li><a href="telemetry.html">📈 Telemetry</a></li>
-    <li><a href="ai.html">🤖 AI Companion</a></li><li><a href="insights.html">🛡️ Insights & Risks</a></li><li><a href="assessment.html">📝 Self-Assessment</a></li>
-    <li class="active"><a href="sleep.html">🌙 Sleep & Recovery</a></li><li><a href="exercise.html">💪 Exercise & Countermeasures</a></li>
+    <li><a href="ai.html">🤖 AI Companion</a></li><li><a href="insights.html">🛡️ Insights &amp; Risks</a></li><li><a href="assessment.html">📝 Self-Assessment</a></li>
+    <li class="active"><a href="sleep.html" aria-current="page">🌙 Sleep &amp; Recovery</a></li><li><a href="exercise.html">💪 Exercise &amp; Countermeasures</a></li>
     <li><a href="procedures.html">🩺 Guided Procedures</a></li><li><a href="records.html">📋 Medical Records</a></li>
     <li><a href="offline.html">🛰️ Mission Autonomy</a></li><li><a href="emergency.html">🚨 Emergency Center</a></li>
     <li><a href="alerts.html">🔔 Smart Alerts</a></li><li><a href="medical-center.html">🩺 Medical Operations</a></li>
 </ul><div class="mode-toggle-box"><label><span>API Mode · Backend</span><input type="checkbox" id="apiModeToggle"></label></div></aside>
-<main><header><div class="mission-info">Somn & recuperare · valori și istoric din backend</div></header>
-<div class="dashboard-container">
-    <div class="panel-box"><div class="panel-title">Date sleep & recovery</div><p id="sleepStatus" role="status" style="color:var(--text-muted)">Se încarcă datele autorizate…</p>
-        <label id="sleepAstronautPickerLabel" for="sleepAstronautPicker" hidden>Astronaut</label>
-        <select id="sleepAstronautPicker" hidden></select><div id="sleepSource" class="medical-source" style="margin:10px 0">LOADING</div>
-        <div id="sleepMetrics" class="metrics-grid"></div>
-    </div>
-    <div class="panel-box"><div class="panel-title">Istoric · ultimele 90 de zile</div><div class="chart-wrapper" style="height:320px"><canvas id="sleepHistoryChart"></canvas></div><p id="sleepChartMessage" role="status" class="subtle"></p></div>
-    <p class="subtle">Valorile sunt date înregistrate și nu reprezintă un diagnostic. `DEMO / SIMULATED` indică înregistrări sintetice create pentru demonstrație. Absența unei valori este afișată explicit.</p>
-</div></main>
+<main><header><div class="mission-info">Sleep &amp; recovery · values and history from backend</div></header>
+    <div class="dashboard-container">
+        <div class="panel-box"><div class="panel-title">Sleep &amp; recovery data</div><p id="sleepStatus" role="status" style="color:var(--text-muted)">Loading authorized data…</p>
+            <label id="sleepAstronautPickerLabel" for="sleepAstronautPicker" hidden>Astronaut</label>
+            <select id="sleepAstronautPicker" hidden></select><div id="sleepSource" class="medical-source" style="margin:10px 0">LOADING</div>
+            <div id="sleepMetrics" class="metrics-grid"></div>
+        </div>
+        <div class="panel-box"><div class="panel-title">History · latest 90 days</div><div class="chart-wrapper" style="height:320px"><canvas id="sleepHistoryChart"></canvas></div><p id="sleepChartMessage" role="status" class="subtle"></p></div>
+        <p class="subtle">These values are recorded data and are not a diagnosis. `DEMO / SIMULATED` indicates synthetic records created for demonstration. Missing values are shown explicitly.</p>
+    </div></main>
 <script src="js/demo-data.js"></script><script src="js/api.js"></script><script src="js/auth.js"></script><script src="js/sleep.js"></script><script src="js/global-header.js"></script>
 </body></html>

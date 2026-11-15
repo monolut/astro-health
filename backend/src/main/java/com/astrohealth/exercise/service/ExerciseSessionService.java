@@ -56,6 +56,9 @@ public class ExerciseSessionService {
     @Transactional
     public ExerciseSessionResponse seedDemo(Astronaut astronaut, Instant startedAt, String type, int duration,
                                              int effort, int heartRate, String notes) {
+        var existing = repository.findFirstByAstronaut_IdAndStartedAtAndSource(
+                astronaut.getId(), startedAt, com.astrohealth.metrics.enums.MetricSource.SIMULATED);
+        if (existing.isPresent()) return toResponse(existing.get());
         ExerciseType exerciseType = "Resistance".equalsIgnoreCase(type) ? ExerciseType.RESISTANCE_DEVICE : ExerciseType.TREADMILL;
         ExerciseSession session = ExerciseSession.builder().astronaut(astronaut).exerciseType(exerciseType)
                 .source(com.astrohealth.metrics.enums.MetricSource.SIMULATED)

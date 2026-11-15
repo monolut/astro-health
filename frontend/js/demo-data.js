@@ -7,14 +7,14 @@ const DEMO_DATA = {
     astronauts: [
         {
             id: "ast-01",
-            userId: "usr-01", // Legătura cu contul lui Mihail Ertea
+            userId: "usr-01", // Linked to Mihail Ertea's account
             name: "Mihail Ertea",
             role: "Astronaut / Software Engineer",
             mission: "ARTEMIS-IV LUNAR BASE"
         },
         {
             id: "ast-02",
-            userId: "usr-02", // Legătura cu contul Dr. Elena Vancea
+            userId: "usr-02", // Linked to Dr. Elena Vancea's account
             name: "Dr. Elena Vancea",
             role: "Medical Officer",
             mission: "ARTEMIS-IV LUNAR BASE"

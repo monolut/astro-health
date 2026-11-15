@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#07111f">
-    <title>ASTRA Health — Mișcare și antrenament</title>
+    <title>ASTRA Health — Movement and training</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="css/global-layout.css">
@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="css/dashboard-design-system.css">
 </head>
 <body>
-<aside aria-label="Navigare principală">
+<aside aria-label="Primary navigation">
     <ul class="nav-links">
         <li><a href="index.html">📊 Dashboard</a></li>
         <li><a href="twin.html">🧬 Digital Twin</a></li>
@@ -32,87 +32,87 @@
     <div class="mode-toggle-box"><label><span>API Mode · Dashboard API</span><input type="checkbox" id="apiModeToggle"></label></div>
 </aside>
 <main>
-    <header><div class="mission-info">Misiune: <span id="missionName">ARTEMIS-IV LUNAR BASE</span> | Exercise &amp; Countermeasures</div><div class="astronaut-selector"><select id="astronautSelect" aria-label="Selectează astronautul"></select></div></header>
+    <header><div class="mission-info">Mission: <span id="missionName">ARTEMIS-IV LUNAR BASE</span> | Exercise &amp; Countermeasures</div><div class="astronaut-selector"><select id="astronautSelect" aria-label="Select astronaut"></select></div></header>
     <div class="dashboard-container exercise-page">
         <section class="exercise-hero" aria-labelledby="exerciseTitle">
             <div class="exercise-hero-copy">
-                <span class="exercise-eyebrow"><span class="exercise-live-dot"></span> ASTRA HEALTH · RUTINĂ DE MISIUNE</span>
-                <h1 id="exerciseTitle">Mișcare și antrenament</h1>
-                <p>Înregistrează sesiunile tale și urmărește activitatea în timp. Jurnalul te ajută să păstrezi un istoric clar pentru tine și echipa misiunii.</p>
+                <span class="exercise-eyebrow"><span class="exercise-live-dot"></span> ASTRA HEALTH · MISSION ROUTINE</span>
+                <h1 id="exerciseTitle">Movement and training</h1>
+                <p>Log your sessions and track activity over time. The log helps you keep a clear history for yourself and the mission team.</p>
                 <div class="exercise-hero-actions">
-                    <a class="exercise-primary-link" href="#workoutLogForm">Înregistrează o sesiune <span aria-hidden="true">↓</span></a>
-                    <a class="exercise-secondary-link" href="#exerciseHistory">Vezi istoricul</a>
+                    <a class="exercise-primary-link" href="#workoutLogForm">Log a session <span aria-hidden="true">↓</span></a>
+                    <a class="exercise-secondary-link" href="#exerciseHistory">View history</a>
                 </div>
             </div>
-            <div class="exercise-hero-aside" aria-label="Echipamente de exercițiu">
-                <span class="hero-aside-kicker">MIȘCARE ÎN MICROGRAVITAȚIE</span>
+            <div class="exercise-hero-aside" aria-label="Exercise equipment">
+                <span class="hero-aside-kicker">MOVEMENT IN MICROGRAVITY</span>
                 <div class="equipment-orbit" aria-hidden="true"><span>✦</span><i></i><b></b></div>
-                <strong>3 tipuri de sesiuni</strong>
-                <small>Treadmill · cicluergometru · rezistență</small>
+                <strong>3 session types</strong>
+                <small>Treadmill · cycle ergometer · resistance</small>
             </div>
         </section>
 
-        <div class="exercise-data-notice" id="exerciseDataNotice" role="status" aria-live="polite"><span class="notice-icon" aria-hidden="true">◌</span><span>Se încarcă jurnalul exercițiilor…</span></div>
+        <div class="exercise-data-notice" id="exerciseDataNotice" role="status" aria-live="polite"><span class="notice-icon" aria-hidden="true">◌</span><span>Loading exercise log…</span></div>
 
         <section class="exercise-section" aria-labelledby="overviewTitle">
-            <div class="exercise-section-heading"><div><span class="exercise-kicker">ACTIVITATEA TA</span><h2 id="overviewTitle">Privire de ansamblu</h2><p>Sumar transparent al sesiunilor înregistrate.</p></div><span class="section-side-label">REZUMAT · 7 ZILE</span></div>
+            <div class="exercise-section-heading"><div><span class="exercise-kicker">YOUR ACTIVITY</span><h2 id="overviewTitle">Overview</h2><p>Clear summary of logged sessions.</p></div><span class="section-side-label">Summary · 7 DAYS</span></div>
             <div class="exercise-overview-grid" id="dailyOverviewGrid" aria-live="polite"></div>
-            <p class="exercise-footnote"><span aria-hidden="true">ⓘ</span> Sumarul folosește ziua UTC. Valorile descriu sesiunile salvate și nu reprezintă obiective sau evaluări medicale.</p>
+            <p class="exercise-footnote"><span aria-hidden="true">ⓘ</span> Summaries use UTC days. Values describe saved sessions and do not represent medical targets or assessments.</p>
         </section>
 
         <section class="equipment-section" aria-labelledby="equipmentTitle">
-            <div class="exercise-section-heading compact-heading"><div><span class="exercise-kicker">ECHIPAMENTE</span><h2 id="equipmentTitle">Alege tipul de sesiune</h2><p>Înregistrează activitatea făcută pe echipament sau o altă formă de mișcare.</p></div></div>
+            <div class="exercise-section-heading compact-heading"><div><span class="exercise-kicker">EQUIPMENT</span><h2 id="equipmentTitle">Choose session type</h2><p>Log activity performed on equipment or another form of movement.</p></div></div>
             <div class="equipment-grid">
-                <article class="equipment-card"><span class="equipment-number">01</span><div class="equipment-icon treadmill-icon" aria-hidden="true">↗</div><div><h3>Treadmill</h3><p>T2 / COLBERT · mers sau alergare</p></div><a href="#workoutLogForm" data-exercise-type="TREADMILL">Înregistrează <span aria-hidden="true">→</span></a></article>
-                <article class="equipment-card"><span class="equipment-number">02</span><div class="equipment-icon cycle-icon" aria-hidden="true">⟳</div><div><h3>Cicluergometru</h3><p>CEVIS · activitate pe bicicletă</p></div><a href="#workoutLogForm" data-exercise-type="CYCLE_ERGOMETER">Înregistrează <span aria-hidden="true">→</span></a></article>
-                <article class="equipment-card"><span class="equipment-number">03</span><div class="equipment-icon resistance-icon" aria-hidden="true">⌁</div><div><h3>Rezistență</h3><p>ARED · exerciții cu încărcare</p></div><a href="#workoutLogForm" data-exercise-type="RESISTANCE_DEVICE">Înregistrează <span aria-hidden="true">→</span></a></article>
+                <article class="equipment-card"><span class="equipment-number">01</span><div class="equipment-icon treadmill-icon" aria-hidden="true">↗</div><div><h3>Treadmill</h3><p>T2 / COLBERT · walk or run</p></div><a href="#workoutLogForm" data-exercise-type="TREADMILL">Log session <span aria-hidden="true">→</span></a></article>
+                <article class="equipment-card"><span class="equipment-number">02</span><div class="equipment-icon cycle-icon" aria-hidden="true">⟳</div><div><h3>Cycle Ergometer</h3><p>CEVIS · bicycle activity</p></div><a href="#workoutLogForm" data-exercise-type="CYCLE_ERGOMETER">Log session <span aria-hidden="true">→</span></a></article>
+                <article class="equipment-card"><span class="equipment-number">03</span><div class="equipment-icon resistance-icon" aria-hidden="true">⌁</div><div><h3>Resistance</h3><p>ARED · loaded exercise</p></div><a href="#workoutLogForm" data-exercise-type="RESISTANCE_DEVICE">Log session <span aria-hidden="true">→</span></a></article>
             </div>
-            <p class="equipment-note">Planul și intensitatea antrenamentului se stabilesc individual cu echipa de pregătire și personalul medical.</p>
+            <p class="equipment-note">Training plans and intensity are set individually with the training and medical teams.</p>
         </section>
 
         <section class="exercise-panel log-panel" aria-labelledby="logTitle">
-            <div class="exercise-section-heading"><div><span class="exercise-kicker">JURNAL DE ANTRENAMENT</span><h2 id="logTitle">Înregistrează o sesiune</h2><p>Adaugă durata și detaliile pe care le-ai măsurat sau observat.</p></div><span class="panel-step">PASUL 1 · COMPLETEAZĂ</span></div>
+            <div class="exercise-section-heading"><div><span class="exercise-kicker">WORKOUT JOURNAL</span><h2 id="logTitle">Log a session</h2><p>Add duration and details you measured or observed.</p></div><span class="panel-step">STEP 1 · Complete</span></div>
             <form id="workoutLogForm" class="exercise-form">
-                <div class="form-section-label"><span>DETALIILE SESIUNII</span><i></i></div>
+                <div class="form-section-label"><span>SESSION DETAILS</span><i></i></div>
                 <div class="exercise-form-grid">
-                    <div class="exercise-field-group"><label for="logType">Tipul activității</label><select id="logType" required><option value="TREADMILL">Treadmill · T2 / COLBERT</option><option value="CYCLE_ERGOMETER">Cicluergometru · CEVIS</option><option value="RESISTANCE_DEVICE">Exerciții de rezistență · ARED</option><option value="OTHER">Alt tip de exercițiu</option></select></div>
-                    <div class="exercise-field-group"><label for="logName">Numele activității</label><input id="logName" type="text" maxlength="100" placeholder="Ex.: alergare ușoară, intervale" required></div>
-                    <div class="exercise-field-group"><label for="logStartedAt">Data și ora</label><input id="logStartedAt" type="datetime-local" required></div>
-                    <div class="exercise-field-group"><label for="logDuration">Durată <span>(minute)</span></label><input id="logDuration" type="number" min="1" max="1440" step="1" placeholder="Ex.: 30" required></div>
-                    <div class="exercise-field-group"><label for="logIntensity">Efort perceput <span>(opțional)</span></label><select id="logIntensity"><option value="">Nespecificat</option><option value="LOW">Scăzut</option><option value="MODERATE">Moderat</option><option value="HIGH">Ridicat</option></select></div>
-                    <div class="exercise-field-group"><label for="logAverageHeartRate">Puls mediu <span>(bpm · opțional)</span></label><input id="logAverageHeartRate" type="number" min="1" max="250" placeholder="Dacă este disponibil"></div>
-                    <div class="exercise-field-group"><label for="logMaximumHeartRate">Puls maxim <span>(bpm · opțional)</span></label><input id="logMaximumHeartRate" type="number" min="1" max="250" placeholder="Dacă este disponibil"></div>
-                    <div class="exercise-field-group exercise-field" data-for="TREADMILL"><label for="logDistance">Distanță <span>(km · opțional)</span></label><input id="logDistance" type="number" min="0" max="99999" step="0.001" placeholder="0,0"></div>
-                    <div class="exercise-field-group exercise-field" data-for="TREADMILL"><label for="logSpeed">Viteză <span>(km/h · opțional)</span></label><input id="logSpeed" type="number" min="0" max="9999" step="0.01" placeholder="0,0"></div>
-                    <div class="exercise-field-group exercise-field" data-for="CYCLE_ERGOMETER"><label for="logWorkload">Putere <span>(W · opțional)</span></label><input id="logWorkload" type="number" min="0" max="5000" placeholder="Dacă este disponibilă"></div>
-                    <div class="exercise-field-group exercise-field" data-for="RESISTANCE_DEVICE"><label for="logResistance">Încărcare raportată <span>(kg · opțional)</span></label><input id="logResistance" type="number" min="0" max="99999" step="0.01" placeholder="Dacă este disponibilă"></div>
-                    <div class="exercise-field-group exercise-field" data-for="RESISTANCE_DEVICE"><label for="logSets">Seturi <span>(opțional)</span></label><input id="logSets" type="number" min="1" max="1000" placeholder="Număr de seturi"></div>
-                    <div class="exercise-field-group exercise-field" data-for="RESISTANCE_DEVICE"><label for="logReps">Repetări pe set <span>(opțional)</span></label><input id="logReps" type="number" min="1" max="1000" placeholder="Repetări"></div>
-                    <div class="exercise-field-group notes-field"><label for="logNotes">Notițe personale <span>(opțional)</span></label><textarea id="logNotes" maxlength="1000" rows="3" placeholder="Cum s-a desfășurat sesiunea? Notează orice detaliu util."></textarea></div>
+                    <div class="exercise-field-group"><label for="logType">Activity type</label><select id="logType" required><option value="TREADMILL">Treadmill · T2 / COLBERT</option><option value="CYCLE_ERGOMETER">Cycle Ergometer · CEVIS</option><option value="RESISTANCE_DEVICE">Resistance exercise · ARED</option><option value="OTHER">Other exercise type</option></select></div>
+                    <div class="exercise-field-group"><label for="logName">Activity name</label><input id="logName" type="text" maxlength="100" placeholder="e.g. light run, intervals" required></div>
+                    <div class="exercise-field-group"><label for="logStartedAt">Date and time</label><input id="logStartedAt" type="datetime-local" required></div>
+                    <div class="exercise-field-group"><label for="logDuration">Duration <span>(minutes)</span></label><input id="logDuration" type="number" min="1" max="1440" step="1" placeholder="e.g. 30" required></div>
+                    <div class="exercise-field-group"><label for="logIntensity">Perceived exertion <span>(optional)</span></label><select id="logIntensity"><option value="">Not specified</option><option value="LOW">Low</option><option value="MODERATE">Moderate</option><option value="HIGH">High</option></select></div>
+                    <div class="exercise-field-group"><label for="logAverageHeartRate">Average heart rate <span>(bpm · optional)</span></label><input id="logAverageHeartRate" type="number" min="1" max="250" placeholder="If available"></div>
+                    <div class="exercise-field-group"><label for="logMaximumHeartRate">Maximum heart rate <span>(bpm · optional)</span></label><input id="logMaximumHeartRate" type="number" min="1" max="250" placeholder="If available"></div>
+                    <div class="exercise-field-group exercise-field" data-for="TREADMILL"><label for="logDistance">Distance <span>(km · optional)</span></label><input id="logDistance" type="number" min="0" max="99999" step="0.001" placeholder="0.0"></div>
+                    <div class="exercise-field-group exercise-field" data-for="TREADMILL"><label for="logSpeed">Speed <span>(km/h · optional)</span></label><input id="logSpeed" type="number" min="0" max="9999" step="0.01" placeholder="0.0"></div>
+                    <div class="exercise-field-group exercise-field" data-for="CYCLE_ERGOMETER"><label for="logWorkload">Power <span>(W · optional)</span></label><input id="logWorkload" type="number" min="0" max="5000" placeholder="If available"></div>
+                    <div class="exercise-field-group exercise-field" data-for="RESISTANCE_DEVICE"><label for="logResistance">Reported load <span>(kg · optional)</span></label><input id="logResistance" type="number" min="0" max="99999" step="0.01" placeholder="If available"></div>
+                    <div class="exercise-field-group exercise-field" data-for="RESISTANCE_DEVICE"><label for="logSets">Sets <span>(optional)</span></label><input id="logSets" type="number" min="1" max="1000" placeholder="Number of sets"></div>
+                    <div class="exercise-field-group exercise-field" data-for="RESISTANCE_DEVICE"><label for="logReps">Repetitions per set <span>(optional)</span></label><input id="logReps" type="number" min="1" max="1000" placeholder="Repetitions"></div>
+                    <div class="exercise-field-group notes-field"><label for="logNotes">Personal notes <span>(optional)</span></label><textarea id="logNotes" maxlength="1000" rows="3" placeholder="How did the session go? Note any useful details."></textarea></div>
                 </div>
-                <p class="exercise-form-hint"><span aria-hidden="true">ⓘ</span> Completează doar valorile măsurate. Datele de puls și efort rămân atașate sesiunii și nu sunt adăugate automat în dosarul de măsurători medicale.</p>
+                <p class="exercise-form-hint"><span aria-hidden="true">ⓘ</span> Enter measured values only. Pulse and exertion data remain attached to the session and are not automatically added to medical records.</p>
                 <div id="exerciseFormMessage" class="exercise-form-message" role="status" aria-live="polite"></div>
-                <div class="exercise-form-footer"><span>Câmpurile marcate „opțional” pot rămâne necompletate.</span><button type="submit" class="exercise-submit-button">Salvează sesiunea <span aria-hidden="true">✓</span></button></div>
+                <div class="exercise-form-footer"><span>Fields marked "optional" can be left blank.</span><button type="submit" class="exercise-submit-button">Save session <span aria-hidden="true">✓</span></button></div>
             </form>
         </section>
 
         <section class="exercise-panel chart-panel" aria-labelledby="chartTitle">
-            <div class="exercise-section-heading"><div><span class="exercise-kicker">EVOLUȚIE ÎN TIMP</span><h2 id="chartTitle">Minute înregistrate</h2><p>Distribuția sesiunilor pe tip de activitate · ultimele 7 zile.</p></div><span class="chart-legend-hint">MINUTE / ZI</span></div>
-            <div class="chart-wrapper"><canvas id="trainingHistoryChart" aria-label="Durata sesiunilor înregistrate pe zi"></canvas></div>
-            <div id="exerciseChartEmpty" class="exercise-empty-state" hidden><span aria-hidden="true">▥</span><strong>Graficul se va completa pe măsură ce înregistrezi sesiuni.</strong><small>Înregistrările tale vor apărea aici, împărțite pe tipul activității.</small></div>
+            <div class="exercise-section-heading"><div><span class="exercise-kicker">TRENDS OVER TIME</span><h2 id="chartTitle">Minutes logged</h2><p>Session distribution by activity type · last 7 days.</p></div><span class="chart-legend-hint">MINUTES / DAY</span></div>
+            <div class="chart-wrapper"><canvas id="trainingHistoryChart" aria-label="Duration of logged sessions per day"></canvas></div>
+            <div id="exerciseChartEmpty" class="exercise-empty-state" hidden><span aria-hidden="true">▥</span><strong>The chart will fill in as you log sessions.</strong><small>Your entries will appear here, broken down by activity type.</small></div>
         </section>
 
         <section class="exercise-panel history-panel" id="exerciseHistory" aria-labelledby="historyTitle">
-            <div class="exercise-section-heading"><div><span class="exercise-kicker">ACTIVITATE ANTERIOARĂ</span><h2 id="historyTitle">Istoricul sesiunilor</h2><p>Deschide o sesiune pentru a vedea detaliile înregistrate.</p></div><span class="panel-step">DETALII DISPONIBILE LA SELECTARE</span></div>
+            <div class="exercise-section-heading"><div><span class="exercise-kicker">PAST ACTIVITY</span><h2 id="historyTitle">Session history</h2><p>Open a session to view its recorded details.</p></div><span class="panel-step">DETAILS AVAILABLE ON SELECTION</span></div>
             <div class="history-filter-row">
-                <div class="exercise-field-group"><label for="historyFrom">De la</label><input id="historyFrom" type="date"></div>
-                <div class="exercise-field-group"><label for="historyTo">Până la</label><input id="historyTo" type="date"></div>
-                <button type="button" id="filterExerciseHistory" class="exercise-filter-button">Filtrează istoricul <span aria-hidden="true">⌕</span></button>
+                <div class="exercise-field-group"><label for="historyFrom">From</label><input id="historyFrom" type="date"></div>
+                <div class="exercise-field-group"><label for="historyTo">To</label><input id="historyTo" type="date"></div>
+                <button type="button" id="filterExerciseHistory" class="exercise-filter-button">Filter history <span aria-hidden="true">⌕</span></button>
             </div>
             <div id="workoutHistoryList" class="workout-history-list" aria-live="polite"></div>
         </section>
 
-        <footer class="exercise-disclaimer"><span aria-hidden="true">✦</span><p>Acest jurnal păstrează activitatea raportată și oferă context echipei misiunii. Nu stabilește un plan de antrenament, un prag de siguranță sau o concluzie medicală.</p></footer>
+        <footer class="exercise-disclaimer"><span aria-hidden="true">✦</span><p>This journal stores reported activity and provides context for the mission team. It does not establish a training plan, safety threshold, or medical conclusion.</p></footer>
     </div>
 </main>
 <script src="js/demo-data.js"></script>

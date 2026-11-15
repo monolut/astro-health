@@ -1,113 +1,71 @@
 # ASTRA Health
 
-ASTRA Health is a Java 21 / Spring Boot 4 service with a PostgreSQL database and a static Vanilla JavaScript frontend. PostgreSQL is the source of truth for accounts, check-ins, measurements, exercise sessions, alerts, and analytics.
+ASTRA Health is a Java 21 / Spring Boot 4 backend, PostgreSQL persistence layer, and static Vanilla JavaScript frontend. It organizes astronaut-entered or sensor-supplied health observations, crew review, informational alerts, procedure references, and NASA research/context records. It is an MVP and is not a medical device or diagnostic system.
 
-## Start locally
+## Safe local setup
 
-1. Install Java 21, Maven, PostgreSQL, and Python 3. Create a database named `astro_health`.
-2. Set database credentials and a private JWT secret in PowerShell:
+Prerequisites: Java 21, PostgreSQL, and a browser. The Maven Wrapper is checked in (`backend/mvnw.cmd`), so a separate Maven installation is not required.
+
+1. Configure environment variables in PowerShell. Do not put real credentials in tracked files:
 
    ```powershell
    $env:DB_USERNAME = "postgres"
-   $env:DB_PASSWORD = "<your PostgreSQL password>"
+   $env:DB_PASSWORD = "<your local PostgreSQL password>"
    $env:JWT_SECRET = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-   $env:ASTRA_DEMO_DATA_ENABLED = "true"
    ```
 
-3. Start Spring Boot from `backend/`:
+2. Start the backend from `backend/`:
 
    ```powershell
-   mvn spring-boot:run
+   .\mvnw.cmd spring-boot:run
    ```
 
-   The API listens on `http://localhost:8080`; check `http://localhost:8080/actuator/health`.
-4. In a second terminal, serve the frontend from the repository root:
+   The API uses port 8080. Health endpoint: `http://localhost:8080/actuator/health`.
+3. In a second terminal from the repository root, serve the frontend:
 
    ```powershell
    python -m http.server 5500 --directory frontend
    ```
 
-5. Open `http://localhost:5500/login.html`. Use the API Mode checkbox. To view the seeded crew, register a doctor with crew ID `DEMO-CREW`, then sign in. If you register a different crew, restart the backend once to seed that crew's synthetic profiles.
+4. Open `http://localhost:5500/login.html` and enable API Mode for backend-backed views. The doctor and astronaut accounts must be registered through the application.
 
-Set `ASTRA_DEMO_DATA_ENABLED=false` outside development. Synthetic astronaut accounts have random, unusable passwords; the doctor roster can view their records only through normal crew authorization.
+### Optional synthetic demo crew
 
-The existing project has no checked-in Flyway migrations and has Flyway disabled. It uses the existing `spring.jpa.hibernate.ddl-auto=update` schema mechanism; an idempotent startup step removes stale Hibernate enum checks when expanding metric types. The demonstration data initializer is idempotent per crew and adds only profiles explicitly named `DEMO · …` and records with source `SIMULATED`. It does not alter user-submitted measurements. For production schema management, introduce versioned migrations before disabling Hibernate schema updates.
-
-## Data model
-
-- `HealthMetric` is the shared, timestamped, numeric measurement model. Its `MetricType` covers cardiovascular, body, sleep/recovery, mental wellbeing, nutrition/hydration, exercise projections, and mission environment measurements. Canonical units and broad data-quality ranges are enforced in `MetricDefinition`; ranges are not clinical thresholds.
-- `HealthCheckIn` stores the check-in type/date, associated measurements, symptom severity, reported symptoms, and observations.
-- `ExerciseSession` stores exercise type, duration, 1–5 intensity, optional recovery score, time, notes, and source. Its duration/intensity/recovery values are also projected into the shared `HealthMetric` history for charts and trends.
-- `MedicalAlert` links to the source measurement. Simulated alerts are marked `SIMULATED` in the API and are read-only.
-- Existing patterns/trend services calculate informational statistics from stored history. No predictive medical AI or diagnosis is introduced.
-
-The default development initializer creates three synthetic astronaut profiles per crew. Per crew it writes 90 days of daily history (34 generic metric types per day), 270 evening check-ins, 135 exercise sessions, three exercise metric projections per session, and three explicitly marked demonstration sleep alerts. Recent short sleep is reflected in the synthetic fatigue, stress, mood, and recovery records. Restarting the app does not duplicate the seeded set.
-
-## Main API routes
-
-All routes use the existing bearer-token authentication and crew authorization rules.
-
-| Route | Purpose |
-| --- | --- |
-| `GET /api/v1/astronauts/me/health-summary` | Latest values by metric type plus 90-day history in one response. |
-| `GET /api/v1/doctors/me/astronauts/{id}/health-summary` | Same summary for an astronaut in the signed-in doctor's crew. |
-| `GET /api/v1/astronauts/me/metrics` | Paginated metric history with type, source, and date filters. |
-| `POST /api/v1/astronauts/me/quick-updates` | Save a validated manual measurement. |
-| `GET/POST /api/v1/astronauts/me/check-ins` | Read or submit a check-in and its measurements, symptoms, and observations. Check-ins remain restricted to the configured mission-time windows. |
-| `GET /api/v1/doctors/me/astronauts/{id}/check-ins` | Authorized check-in history for a doctor's assigned astronaut. |
-| `GET/POST /api/v1/astronauts/me/exercise-sessions` | Read or save structured exercise and recovery records. |
-| `GET /api/v1/doctors/me/astronauts/{id}/exercise-sessions` | Authorized exercise history for a doctor's assigned astronaut. |
-| `GET /api/v1/astronauts/me/health-trends` | Historical aggregates and trend series. |
-| `GET /api/v1/doctors/me/astronauts/{id}/health-trends` | Crew-authorized historical aggregates and trend series. |
-
-The frontend centralizes API calls and errors in `frontend/js/api.js`. `window.ASTRA_API_ORIGIN` or `localStorage.astra_api_origin` can override the backend origin. CORS permits local development origins on `localhost` and `127.0.0.1`.
-
-## NASA space weather and research integration
-
-NASA records are a separate domain from astronaut `HealthMetric` records. DONKI events are not used to infer a person's radiation dose, and OSDR study metadata is not treated as live telemetry or a diagnosis.
-
-Optionally configure a NASA API key in the Spring Boot process environment (never in HTML, JavaScript, or a committed config file):
+Seeding is off by default. Use a dedicated, disposable local/demo database whose current schema and Flyway history you have checked first. Do not point the seeder at a database with real crew records.
 
 ```powershell
-$env:NASA_API_KEY = "<NASA API key>"
-$env:NASA_DONKI_SYNC_ENABLED = "true"
-$env:NASA_OSDR_SYNC_ENABLED = "true"
+$env:SPRING_PROFILES_ACTIVE = "demo"
+$env:ASTRA_DEMO_DATA_ENABLED = "true"
+.\mvnw.cmd spring-boot:run
 ```
 
-The backend uses these official interfaces:
+To seed the local PostgreSQL demo data, configure the local DB credentials and JWT secret, then run the backend with `SPRING_PROFILES_ACTIVE=demo` (or `--spring.profiles.active=demo`). This opt-in profile adds missing SIMULATED records for a four-profile demo roster, including health history, exercise, check-ins, sample alerts, summaries, symptoms, care workflow examples, and doctor/astronaut chat. It only writes records for astronauts whose names start with `DEMO ·`; it never replaces real health records. Seeded astronaut accounts have random unusable passwords; register a doctor with crew ID `DEMO-CREW` to view that roster. Demo records are fictional workflow examples, not NASA observations, medical advice, or clinically validated thresholds.
 
-- DONKI, `https://ccmc.gsfc.nasa.gov/DONKI-API/get/{FLR,CME,GST,SEP,IPS}` with UTC `startDate` and `endDate`. The CCMC endpoint became the official public DONKI API on 30 September 2026; the old `api.nasa.gov/DONKI` proxy now returns 404. `NASA_API_KEY`, when configured, remains server-side and is sent as `api_key`; the current public CCMC endpoint accepts requests without a key as well. DONKI retrieves a rolling 30-day window every 6 hours by default.
-- NASA OSDR's documented public dataset Search API, `https://osdr.nasa.gov/osdr/data/search?term=spaceflight&type=cgene`, paged by `from`/`size`. It retrieves up to 1,000 dataset metadata rows once per day and does not download study data files. The live Search API returned Elasticsearch JSON metadata during implementation; the newer Biological Data API query route timed out from this runtime, so the bounded Search API is used for reliable discovery.
+NASA DONKI and OSDR synchronization are off by default. To request them, set `NASA_DONKI_SYNC_ENABLED=true` and/or `NASA_OSDR_SYNC_ENABLED=true`; they require outbound network access. NASA API keys are optional and must remain environment-only. Gemini/Ollama behavior depends on provider configuration and may fall back to deterministic demo responses.
 
-The first scheduled sync runs 45 seconds (DONKI) and 60 seconds (OSDR) after startup. Doctors can trigger either sync from `nasa.html`; read-only NASA endpoints require a signed-in user. Existing event and research records remain available when an upstream NASA service is unavailable. Sync outcomes and timestamps are exposed by `GET /api/v1/nasa/sync-status/{DONKI|OSDR}`. The event feed accepts `type`, `from`, and `to`; the OSDR feed accepts `q`, `category`, `mission`, `page`, and `size`.
+## Persistence and Flyway caution
 
-NASA data is stored in `nasa_donki_events`, `nasa_osdr_studies`, and `nasa_sync_state`, created/updated by the project's existing Hibernate schema update configuration (the repository has Flyway dependencies but Flyway is disabled and has no applied migrations). Unique NASA event-type/identifier and OSDR accession constraints make sync repeatable. Existing user health measurements are not touched.
+The checked-in configuration enables Flyway with `baseline-on-migrate=true`, baseline version `1`, and Hibernate `ddl-auto: update`. The repository contains migrations `V2` through `V11` and no `V1` migration. This describes application configuration only: the PostgreSQL server used for this review was unavailable, so the actual `flyway_schema_history`, schema, migration checksums, and data were not inspected. Do not infer that baseline version 1 represents the current database. Do not start the application against a database whose history was deleted or whose migration state is uncertain until its schema and backup have been inspected and reconciled.
 
-The `NASA Data Center` page shows stored event history, optional event classification/links, OSDR studies and source timestamps. Dashboard, Telemetry, Insights & Risks, Medical Operations, and Environment Monitoring show relevant NASA context separately from individual measurements. If an explicitly configured `NASA_API_KEY` is rejected, DONKI sync status reports the upstream error; the current CCMC and OSDR endpoints work without a key.
+## Data and feature boundaries
 
-Optional sync interval overrides (milliseconds): `NASA_DONKI_INITIAL_DELAY_MS`, `NASA_DONKI_SYNC_INTERVAL_MS`, `NASA_OSDR_INITIAL_DELAY_MS`, and `NASA_OSDR_SYNC_INTERVAL_MS`.
-
-## Connected pages
-
-- **Dashboard:** fetches one health summary and renders current cardiovascular, body, sleep, wellbeing, exercise, nutrition/hydration, and environment values with timestamps and sources.
-- **Telemetry:** charts heart rate, SpO₂, and a selected metric's 90-day history; validated Quick Updates save to PostgreSQL.
-- **Sleep & Recovery:** displays latest sleep, interruption, recovery, fatigue, stress, mood, and wellbeing values plus the 90-day sleep trend.
-- **Self-Assessment:** saves supported measurements and check-in symptom/observation details. It reports failure if persistence fails.
-- **Exercise & Countermeasures:** saves structured exercise sessions to the backend; demo/local workouts remain separate in local mode.
-- **Health Insights:** reads historical backend trends, patterns, and timeline events. Statistical signals are informational and source-labeled.
-- **Medical Center and Medical Profiles:** load the authorized crew, latest metric summaries, alerts, measurements, timeline, submitted observations, and exercise history.
-- **Medical Records:** loads measurements from the API and labels simulated records as `DEMO / SIMULATED`.
-
-Digital Twin anatomical values, bone scan interaction, NASA import UI, and local demo mode are not connected to a live sensor/measurement service. API mode does not substitute static values when a backend metric is missing; it shows `Not available`, a backend error, or an empty state.
+- `HealthMetric` stores timestamped numeric measurements with source labels `MANUAL`, `SENSOR`, `NASA_OSDR`, or `SIMULATED`; `MetricDefinition` enforces canonical units and broad data-quality bounds, not clinical reference ranges.
+- Check-ins, exercise sessions, medical alerts, symptoms, doctor instructions, chat, mission tasks, NASA DONKI events, and OSDR study metadata use separate persistent models.
+- NASA DONKI events and OSDR study metadata are context/research records. The app does not convert DONKI solar events into individual astronaut radiation dose.
+- The Apple Watch companion posts heart-rate samples to the authenticated backend endpoint. This is an integration path, not a verified live Apple Watch connection in this Windows workspace.
+- Alerts are rule-based. Current automatic rules are called for manual measurements; the wearable sample endpoint records samples without firing an alert for each raw sample. Demo alerts are inserted as labeled examples and read-only.
+- Insights includes descriptive trends and prototype statistical process-control methods. It does not generate a medical risk score or a clinically validated prediction.
+- The Digital Twin's GLB is an interactive visualization; it is not computed from anatomy scans or a live physiological model.
+- Local browser demo values and database seed records are separate data sources. API mode does not silently replace missing backend records with browser demo values.
 
 ## Verification
 
-Run backend tests with `mvn test` from `backend/`. Frontend scripts can be syntax-checked with:
+Run existing non-database unit tests from `backend/` with the Maven Wrapper. PostgreSQL integration tests and Spring Boot context tests use the configured database; do not run them until the database state has been inspected and a safe test database selected.
+
+Frontend JavaScript syntax check from the repository root:
 
 ```powershell
-Get-ChildItem frontend/js/*.js | ForEach-Object { node --check $_.FullName }
+Get-ChildItem frontend/js -Filter *.js -Recurse | ForEach-Object { node --check $_.FullName }
 ```
 
-NASA unit tests use mocked upstream responses to check DONKI field mapping, optional values, OSDR accession deduplication, and category extraction. To verify a live DONKI sync, start the backend and sign in as a doctor; `NASA_API_KEY` is optional for the current public CCMC API. An upstream API failure is recorded as an error and does not prevent ASTRA startup.
-
-The initial integration test uses the configured PostgreSQL database; it verifies startup and persistent synthetic record counts. Do not point test runs at a production database. JWT access tokens expire after the configured TTL (15 minutes by default); there is no refresh-token endpoint.
+Presentation material and a source/claim audit are in [`presentation/`](presentation/).

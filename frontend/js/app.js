@@ -9,7 +9,7 @@ class App {
         this.user = user;
         const userName = user?.fullName || user?.email?.split?.("@")[0] || "astronaut";
         const nameTarget = document.getElementById("dashboardUserName");
-        if (nameTarget) nameTarget.textContent = userName.split(/\s+/)[0];
+        if (nameTarget) nameTarget.textContent = userName;
         const missionDay = document.getElementById("missionDay");
         if (missionDay) missionDay.textContent = DEMO_DATA.mission?.day ?? "—";
         if (apiService.isApiMode) {
@@ -28,7 +28,7 @@ class App {
                 } catch (error) {
                     this.astronauts = [];
                     const alerts = document.getElementById("alertsList");
-                    if (alerts) alerts.textContent = `Echipajul nu s-a putut încărca: ${error.message}`;
+                    if (alerts) alerts.textContent = `Could not load crew: ${error.message}`;
                 }
             } else {
                 this.currentAstronautId = user?.role === "ASTRONAUT" ? user.astronautId : null;
@@ -46,8 +46,8 @@ class App {
     async loadData() {
         if (!this.currentAstronautId && apiService.isApiMode) {
             this.renderVitals(null);
-            this.renderAlerts([{level:"info",timestamp:"API",message:this.user?.role === "DOCTOR" ? "Alege un astronaut din rosterul echipajului autorizat." : "Datele de sănătate sunt disponibile doar pentru sesiunea unui astronaut."}]);
-            this.renderDashboardCheckins(null, "Selectează un astronaut din echipaj pentru a vedea datele.");
+            this.renderAlerts([{level: "info", timestamp: "API", message: this.user?.role === "DOCTOR" ? "Select an astronaut from the authorized crew roster." : "Health data is available only during an astronaut session."}]);
+            this.renderDashboardCheckins(null, "Select a crew astronaut to view data.");
             return;
         }
         try {
@@ -63,27 +63,27 @@ class App {
             if (apiService.isApiMode && this.user?.role === "ASTRONAUT") {
                 try { this.renderDashboardCheckins(await apiService.getTodayCheckIns()); }
                 catch (error) { this.renderDashboardCheckins(null, error.message); }
-            } else if (apiService.isApiMode) this.renderDashboardCheckins(null, "Endpointul check-in-urilor pentru medic nu este disponibil.");
-            else this.renderDashboardCheckins(null, "Statusurile Check-in backend sunt disponibile numai în API Mode.");
+            } else if (apiService.isApiMode) this.renderDashboardCheckins(null, "The doctor check-ins endpoint is unavailable.");
+            else this.renderDashboardCheckins(null, "Backend check-in statuses are available only in API Mode.");
             const alertWidget = document.getElementById("dashboardAlertsContent");
             if (apiService.isApiMode && this.user?.role === "DOCTOR") {
                 const alerts = await apiService.getDoctorAlerts();
                 const crewAlerts = alerts.filter(alert => String(alert.astronautId) === String(this.currentAstronautId));
-                this.renderAlerts(crewAlerts.map(alert => ({timestamp:alert.createdAt, level:alert.severity, message:`${alert.title} · ${alert.status}`})));
+                this.renderAlerts(crewAlerts.map(alert => ({timestamp: alert.createdAt, level: alert.severity, message: `${alert.title} · ${alert.status}`})));
                 if (alertWidget) this.renderAlertWidget(crewAlerts);
             } else if (apiService.isApiMode) {
                 try {
                     const alerts = await apiService.getAstronautAlerts();
-                    this.renderAlerts(alerts.map(alert => ({timestamp:alert.createdAt,level:alert.severity,message:`${alert.title} · ${alert.status}`})));
+                    this.renderAlerts(alerts.map(alert => ({timestamp: alert.createdAt, level: alert.severity, message: `${alert.title} · ${alert.status}`})));
                     if (alertWidget) {
                         const active = alerts.filter(alert => alert.status !== "RESOLVED");
                         alertWidget.innerHTML = active.length
                             ? active.slice(0, 4).map(alert => `<div class="alert-item"><strong>${escapeHtml(alert.severity)} · ${escapeHtml(alert.title)}</strong><br><span>${escapeHtml(alert.status)} · ${escapeHtml(alert.createdAt)}</span></div>`).join("")
-                            : "Nu sunt alerte active returnate de backend. Lipsa alertelor nu confirmă o stare nominală.";
+                            : "No active alerts returned by the backend. Absence of alerts does not confirm a nominal state.";
                     }
                 } catch (error) {
-                    this.renderAlerts([{timestamp:"API",level:"warning",message:`Alertele nu s-au putut încărca: ${error.message}`}]);
-                    if (alertWidget) alertWidget.textContent = `Alertele nu s-au putut încărca: ${error.message}`;
+                    this.renderAlerts([{timestamp: "API", level: "warning", message: `Could not load alerts: ${error.message}`}]);
+                    if (alertWidget) alertWidget.textContent = `Could not load alerts: ${error.message}`;
                 }
             } else {
                 this.renderAlerts(DEMO_DATA.alerts);
@@ -100,7 +100,7 @@ class App {
             this.renderAlerts([{
                 level: "warning",
                 timestamp: "SYSTEM",
-                message: `Date indisponibile din API: ${error.message}`
+                message: `Data unavailable from API: ${error.message}`
             }]);
         }
     }
@@ -110,7 +110,7 @@ class App {
         if (!container) return;
         const active = alerts.filter(alert => alert.status !== "RESOLVED");
         if (!active.length) {
-            container.innerHTML = '<p class="dashboard-alert-empty">Nu sunt observații active pentru profilul selectat. Lipsa alertelor nu confirmă o stare medicală.</p>';
+            container.innerHTML = '<p class="dashboard-alert-empty">No active observations for the selected profile. Absence of alerts does not confirm a medical state.</p>';
             return;
         }
         container.replaceChildren(...active.slice(0, 2).map(alert => {
@@ -120,7 +120,7 @@ class App {
             const indicator = document.createElement("span");
             indicator.className = "alert-indicator";
             const message = document.createElement("p");
-            message.textContent = `${alert.severity || alert.level || "Observație"} · ${alert.title || alert.message || "Alertă fără titlu"}`;
+            message.textContent = `${alert.severity || alert.level || "Observation"} · ${alert.title || alert.message || "Untitled alert"}`;
             row.append(indicator, message);
             return row;
         }));
@@ -130,12 +130,12 @@ class App {
         const container = document.getElementById("dashboardCheckinsContent");
         if (!container) return;
         if (!Array.isArray(checkins)) {
-            container.innerHTML = `<p class="dashboard-alert-empty">${escapeHtml(error || "Statusul check-in-urilor nu este disponibil.")}</p><p class="checkin-footer">Poți înregistra cum te simți din pagina Self-Assessment. Apasă oriunde pe acest card pentru a-l deschide.</p>`;
+            container.innerHTML = `<p class="dashboard-alert-empty">${escapeHtml(error || "Check-in status is unavailable.")}</p><p class="checkin-footer">You can log how you feel from the Self-Assessment page. Click anywhere on this card to open it.</p>`;
             return;
         }
         const completed = new Set(checkins.map(item => item.type));
-        const steps = [["MORNING", "Dimineață"], ["AFTERNOON", "După-amiază"], ["EVENING", "Seară"]];
-        container.innerHTML = `<div class="checkin-steps">${steps.map(([type, label]) => `<div class="checkin-step${completed.has(type) ? " is-complete" : ""}"><span class="checkin-step-mark">${completed.has(type) ? "✓" : "·"}</span><span>${label}</span></div>`).join("")}</div><p class="checkin-footer">${completed.size ? `${completed.size} din 3 check-in-uri înregistrate azi.` : "Niciun check-in înregistrat azi."} Apasă oriunde pe acest card pentru a-l deschide.</p>`;
+        const steps = [["MORNING", "Morning"], ["AFTERNOON", "Afternoon"], ["EVENING", "Evening"]];
+        container.innerHTML = `<div class="checkin-steps">${steps.map(([type, label]) => `<div class="checkin-step${completed.has(type) ? " is-complete" : ""}"><span class="checkin-step-mark">${completed.has(type) ? "✓" : "·"}</span><span>${label}</span></div>`).join("")}</div><p class="checkin-footer">${completed.size ? `${completed.size} of 3 check-ins recorded today.` : "No check-ins recorded today."} Click anywhere on this card to open it.</p>`;
     }
 
     latestVitals(metrics) {
@@ -173,14 +173,14 @@ class App {
         grid.innerHTML = "";
 
         const mapping = [
-            {key: "heartRate", label: "Ritm cardiac", accent: "#50d8df"},
-            {key: "spo2", label: "Oxigen în sânge", accent: "#66c9c3"},
-            {key: "bloodPressure", label: "Tensiune arterială", accent: "#86a8df"},
-            {key: "temperature", label: "Temperatură corporală", accent: "#d9a977"}
+            {key: "heartRate", label: "Heart rate", accent: "#50d8df"},
+            {key: "spo2", label: "Blood oxygen", accent: "#66c9c3"},
+            {key: "bloodPressure", label: "Blood pressure", accent: "#86a8df"},
+            {key: "temperature", label: "Body temperature", accent: "#d9a977"}
         ];
 
         if (!vitals || typeof vitals !== "object") {
-            grid.innerHTML = `<div class="vital-placeholder">${apiService.isApiMode ? "Datele nu sunt disponibile momentan. Încearcă din nou după conectarea backendului." : "Datele demonstrative nu sunt disponibile momentan."}</div>`;
+            grid.innerHTML = `<div class="vital-placeholder">${apiService.isApiMode ? "Data is currently unavailable. Try again after connecting to the backend." : "Demo data is currently unavailable."}</div>`;
             return;
         }
         mapping.forEach(m => {
@@ -191,17 +191,17 @@ class App {
             card.className = "dashboard-vital-card";
             card.style.setProperty("--vital-accent", m.accent);
             if (!item) {
-                card.innerHTML = `<div class="vital-label">${escapeHtml(m.label)}</div><div class="vital-reading"><strong>—</strong></div><div class="vital-meta"><span class="vital-status-dot"></span>Nicio măsurătoare disponibilă</div>`;
+                card.innerHTML = `<div class="vital-label">${escapeHtml(m.label)}</div><div class="vital-reading"><strong>—</strong></div><div class="vital-meta"><span class="vital-status-dot"></span>No measurement available</div>`;
                 grid.appendChild(card);
                 return;
             }
-            const time = item.measuredAt ? new Date(item.measuredAt).toLocaleString("ro-RO", {dateStyle:"short",timeStyle:"short"}) : "timp indisponibil";
+            const time = item.measuredAt ? new Date(item.measuredAt).toLocaleString("en-GB", {dateStyle: "short", timeStyle: "short"}) : "timestamp unavailable";
             card.innerHTML = `<div class="vital-label">${escapeHtml(m.label)}</div><div class="vital-reading"><strong>${escapeHtml(item.value)}</strong><span>${escapeHtml(item.unit || "")}</span></div><div class="vital-meta"><span class="vital-status-dot"></span>${item.source === "SIMULATED" ? "DEMO · " : ""}${escapeHtml(time)}</div>`;
             grid.appendChild(card);
         });
         const dates = mapping.map(item => vitals[item.key]?.measuredAt).filter(Boolean).map(value => new Date(value).getTime()).filter(Number.isFinite);
         const updated = document.getElementById("dashboardUpdatedAt");
-        if (updated) updated.textContent = dates.length ? new Date(Math.max(...dates)).toLocaleTimeString("ro-RO", {hour:"2-digit", minute:"2-digit"}) : (apiService.isApiMode ? "Așteaptă date" : "Date demonstrative");
+        if (updated) updated.textContent = dates.length ? new Date(Math.max(...dates)).toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"}) : (apiService.isApiMode ? "Awaiting data" : "Demo data");
     }
 
     renderAlerts(alerts) {

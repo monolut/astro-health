@@ -166,8 +166,7 @@ public class HealthAlertEngine {
                     AlertType.ELEVATED_HEART_RATE,
                     AlertSeverity.HIGH,
                     "High Heart Rate",
-                    "Heart rate is above 120 bpm. "
-                            + "Medical review is recommended."
+                    "Heart rate is above the fixed demonstration reference of 120 bpm. Verify the source and mission context; this rule is not a diagnosis."
             );
         }
 
@@ -176,8 +175,7 @@ public class HealthAlertEngine {
                     AlertType.ELEVATED_HEART_RATE,
                     AlertSeverity.MEDIUM,
                     "Elevated Heart Rate",
-                    "Heart rate is above the configured "
-                            + "demonstration threshold of 100 bpm."
+                    "Heart rate is above the fixed demonstration reference of 100 bpm. This rule is not a diagnosis."
             );
         }
 
@@ -197,8 +195,7 @@ public class HealthAlertEngine {
                     AlertType.LOW_SPO2,
                     AlertSeverity.CRITICAL,
                     "Critically Low SpO2",
-                    "Oxygen saturation is below 90%. "
-                            + "Immediate medical review is required."
+                    "Oxygen saturation is below the fixed demonstration reference of 90%. Verify the measurement and follow approved mission procedures; this rule is not a diagnosis."
             );
         }
 
@@ -207,8 +204,7 @@ public class HealthAlertEngine {
                     AlertType.LOW_SPO2,
                     AlertSeverity.HIGH,
                     "Low SpO2",
-                    "Oxygen saturation is below the configured "
-                            + "demonstration threshold of 94%."
+                    "Oxygen saturation is below the fixed demonstration reference of 94%. This rule is not a diagnosis."
             );
         }
 
@@ -224,8 +220,7 @@ public class HealthAlertEngine {
                     AlertType.SLEEP_DEFICIT,
                     AlertSeverity.MEDIUM,
                     "Sleep Deficit",
-                    "Recorded sleep duration is below "
-                            + "the demonstration threshold of 6 hours."
+                    "Recorded sleep duration is below the fixed demonstration reference of 6 hours. This rule is not a diagnosis."
             );
         }
 
@@ -234,15 +229,16 @@ public class HealthAlertEngine {
 
     private AlertRuleResult evaluateFatigue(BigDecimal value) {
 
-        if (value.compareTo(BigDecimal.valueOf(8)) >= 0
-                && value.compareTo(BigDecimal.TEN) <= 0) {
+        // The stored scale is 1–5. This demonstration workflow rule is not
+        // a clinically validated cutoff.
+        if (value.compareTo(BigDecimal.valueOf(4)) >= 0
+                && value.compareTo(BigDecimal.valueOf(5)) <= 0) {
 
             return new AlertRuleResult(
                     AlertType.HIGH_FATIGUE,
                     AlertSeverity.HIGH,
-                    "High Fatigue Level",
-                    "Fatigue level is 8 or higher on the "
-                            + "assumed 1-10 scale."
+                    "High Self-Reported Fatigue",
+                    "Self-reported fatigue is at or above the configured demonstration reference of 4/5. Review mission context; this is not a diagnosis."
             );
         }
 

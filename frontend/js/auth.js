@@ -90,7 +90,7 @@ class AuthService {
     }
 
     async hashPassword(password, saltBytes = globalThis.crypto?.getRandomValues(new Uint8Array(16))) {
-        if (!globalThis.crypto?.subtle || !saltBytes) throw new Error("Autentificarea demo necesită localhost sau HTTPS.");
+        if (!globalThis.crypto?.subtle || !saltBytes) throw new Error("Demo sign-in requires localhost or HTTPS.");
         const key = await globalThis.crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
         const bits = await globalThis.crypto.subtle.deriveBits({name: "PBKDF2", salt: saltBytes, iterations: 210000, hash: "SHA-256"}, key, 256);
         const toBase64 = bytes => btoa(String.fromCharCode(...bytes));
@@ -109,7 +109,7 @@ class AuthService {
     }
 
     saveApiSession(response) {
-        if (!response?.accessToken) throw new Error("Backendul nu a returnat un token de acces.");
+        if (!response?.accessToken) throw new Error("The backend did not return an access token.");
         const expiresIn = Number(response.expiresIn);
         const session = {
             ...response,
@@ -149,7 +149,7 @@ class AuthService {
         const users = this.readDemoUsers();
         const user = users.find(candidate => String(candidate.email).toLowerCase() === normalizedEmail);
         if (!user || !(await this.verifyPassword(String(password || ""), user.passwordHash, user))) {
-            throw new Error("Emailul sau parola demo nu sunt corecte.");
+            throw new Error("Incorrect demo email or password.");
         }
         return this.startDemoSession(user);
     }
@@ -170,9 +170,9 @@ class AuthService {
                 : await window.apiService.registerAstronaut(normalized);
             return this.saveApiSession(response);
         }
-        if (requestedRole === "DOCTOR") throw new Error("Înregistrarea medicilor este disponibilă doar prin backend.");
+        if (requestedRole === "DOCTOR") throw new Error("Doctor registration is only available through the backend.");
         const users = this.readDemoUsers();
-        if (users.some(user => String(user.email).toLowerCase() === normalized.email)) throw new Error("Există deja un cont demo cu această adresă de email.");
+        if (users.some(user => String(user.email).toLowerCase() === normalized.email)) throw new Error("A demo account already exists with this email address.");
         const passwordHash = await this.hashPassword(normalized.password);
         const user = {id: `demo-${Date.now()}`, ...normalized, role: "ASTRONAUT", avatar: "🧑‍🚀", passwordHash};
         users.push(user);

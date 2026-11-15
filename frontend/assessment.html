@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="css/dashboard-design-system.css">
 </head>
 <body>
-<aside aria-label="Navigare principală">
+<aside aria-label="Primary navigation">
     <ul class="nav-links">
         <li><a href="index.html">📊 Dashboard</a></li><li><a href="twin.html">🧬 Digital Twin</a></li>
         <li><a href="telemetry.html">📈 Telemetry</a></li><li><a href="ai.html">🤖 AI Companion</a></li>
@@ -28,107 +28,107 @@
     <div class="assessment-page">
         <section class="assessment-heading" aria-labelledby="assessmentPageTitle">
             <div class="assessment-heading-copy">
-                <span class="assessment-eyebrow"><span class="assessment-live-dot"></span> ARTEMIS-IV · CHECK-IN PERSONAL</span>
-                <h1 id="assessmentPageTitle">Cum te simți astăzi?</h1>
-                <p>Un check-in scurt te ajută să notezi cum te simți și să urmărești schimbările de-a lungul misiunii.</p>
+                <span class="assessment-eyebrow"><span class="assessment-live-dot"></span> ARTEMIS-IV · PERSONAL CHECK-IN</span>
+                <h1 id="assessmentPageTitle">How are you feeling today?</h1>
+                <p>A brief check-in helps you record how you feel and track changes throughout the mission.</p>
             </div>
             <div class="assessment-heading-controls">
-                <label id="astronautLabel" for="astronautSelect">Profil<select id="astronautSelect" aria-label="Alege profilul astronautului"></select></label>
-                <button type="button" id="enableNotifBtn" class="assessment-notification-button">🔔 Activează mementouri</button>
+                <label id="astronautLabel" for="astronautSelect">Profile<select id="astronautSelect" aria-label="Select astronaut profile"></select></label>
+                <button type="button" id="enableNotifBtn" class="assessment-notification-button">🔔 Enable reminders</button>
             </div>
         </section>
 
-        <section class="assessment-context" aria-label="Starea check-in-urilor">
-            <div class="assessment-context-item"><span class="assessment-context-icon" aria-hidden="true">✓</span><div><small>Evaluări înregistrate</small><strong id="storageCountBadge">0 salvate</strong></div></div>
+        <section class="assessment-context" aria-label="Check-in status">
+            <div class="assessment-context-item"><span class="assessment-context-icon" aria-hidden="true">✓</span><div><small>Recorded assessments</small><strong id="storageCountBadge">0 saved</strong></div></div>
             <span class="assessment-context-divider" aria-hidden="true"></span>
-            <div class="assessment-context-item"><span class="assessment-context-icon assessment-context-icon-blue" aria-hidden="true">◷</span><div><small>Ultimul check-in</small><strong id="lastAssessmentTime">Niciunul încă</strong></div></div>
-            <span class="assessment-context-note" id="assessmentStorageMode">Verificare sursă de salvare…</span>
+            <div class="assessment-context-item"><span class="assessment-context-icon assessment-context-icon-blue" aria-hidden="true">◷</span><div><small>Latest check-in</small><strong id="lastAssessmentTime">None yet</strong></div></div>
+            <span class="assessment-context-note" id="assessmentStorageMode">Checking save source…</span>
         </section>
 
-        <div class="deadline-alert-banner" id="deadlineAlertBanner" role="alert"><div class="deadline-alert-copy"><strong>Următorul check-in</strong><span id="deadlineAlertText">Se apropie ora check-in-ului.</span></div><button type="button" class="assessment-primary-button" id="deadlineQuickStartBtn">Începe acum</button></div>
-        <div class="emergency-banner" id="emergencyBanner" role="alert"><span aria-hidden="true">⚠</span><div><strong>Ai indicat un simptom care necesită atenție imediată.</strong><p>Urmează protocolul medical aprobat al misiunii și contactează echipa.</p></div><a href="emergency.html">Deschide Centrul de Urgență ↗</a></div>
+        <div class="deadline-alert-banner" id="deadlineAlertBanner" role="alert"><div class="deadline-alert-copy"><strong>Next check-in</strong><span id="deadlineAlertText">Your check-in time is approaching.</span></div><button type="button" class="assessment-primary-button" id="deadlineQuickStartBtn">Start now</button></div>
+        <div class="emergency-banner" id="emergencyBanner" role="alert"><span aria-hidden="true">⚠</span><div><strong>You reported a symptom that needs immediate attention.</strong><p>Follow the mission-approved medical protocol and contact the team.</p></div><a href="emergency.html">Open Emergency Center ↗</a></div>
         <p class="assessment-feedback" id="assessmentFeedback" role="status" aria-live="polite"></p>
 
         <section class="assessment-panel scheduled-panel" id="scheduledCheckinsPanel" aria-labelledby="scheduledHeading">
-            <div class="assessment-section-heading"><div><span class="assessment-kicker">PROGRAMUL DE AZI</span><h2 id="scheduledHeading">Check-in-uri</h2><p>Alege verificarea potrivită. Programul include trei momente: dimineața, după-amiaza și seara.</p></div><span class="scheduled-count" id="scheduledCheckinsMessage" aria-live="polite">Se verifică programul…</span></div>
+            <div class="assessment-section-heading"><div><span class="assessment-kicker">TODAY'S SCHEDULE</span><h2 id="scheduledHeading">Check-ins</h2><p>Choose a check-in. The schedule includes morning, afternoon, and evening.</p></div><span class="scheduled-count" id="scheduledCheckinsMessage" aria-live="polite">Checking schedule…</span></div>
             <div id="scheduledCheckinsList" class="checkin-slots-grid" aria-live="polite"></div>
         </section>
 
         <section class="wizard-container" id="assessmentFormContainer" aria-labelledby="assessmentFormTitle">
             <div class="wizard-top">
-                <div class="wizard-heading-copy"><span class="assessment-kicker">CHECK-IN ÎN CURS</span><h2 id="assessmentFormTitle">Evaluare zilnică</h2><span class="active-slot-badge" id="activeSlotBadge">DIMINEAȚĂ</span></div>
-                <div class="wizard-step-area"><span id="wizardProgressText" aria-live="polite">Pasul 1 din 4</span><div class="wizard-steps-indicator" id="wizardStepsIndicator" aria-label="Etapele check-in-ului">
-                    <span class="step-pill active" data-step="0"><i>1</i> Corp</span><span class="step-pill" data-step="1"><i>2</i> Somn</span><span class="step-pill" data-step="2"><i>3</i> Stare</span><span class="step-pill" data-step="3" id="stepPillSymptoms"><i>4</i> Simptome</span>
+                <div class="wizard-heading-copy"><span class="assessment-kicker">CHECK-IN IN PROGRESS</span><h2 id="assessmentFormTitle">Daily assessment</h2><span class="active-slot-badge" id="activeSlotBadge">MORNING</span></div>
+                <div class="wizard-step-area"><span id="wizardProgressText" aria-live="polite">Step 1 of 4</span><div class="wizard-steps-indicator" id="wizardStepsIndicator" aria-label="Check-in steps">
+                    <span class="step-pill active" data-step="0"><i>1</i> Body</span><span class="step-pill" data-step="1"><i>2</i> Sleep</span><span class="step-pill" data-step="2"><i>3</i> State</span><span class="step-pill" data-step="3" id="stepPillSymptoms"><i>4</i> Symptoms</span>
                 </div><div class="wizard-progress-track"><span id="wizardProgressBar"></span></div></div>
             </div>
 
             <form id="selfAssessmentForm">
                 <input type="hidden" id="checkinType" value="MORNING">
-                <div class="wizard-step active" data-step="0" aria-label="Semne vitale">
-                <div class="wizard-step-intro"><h3 tabindex="-1">Semne vitale</h3><p>Introdu datele pe care le ai la dispoziție. Câmpurile sunt opționale.</p></div>
+                <div class="wizard-step active" data-step="0" aria-label="Vital signs">
+                    <div class="wizard-step-intro"><h3 tabindex="-1">Vital signs</h3><p>Enter the data available to you. All fields are optional.</p></div>
                     <div class="wizard-grid">
-                        <div class="form-group"><label for="inputHeartRate">Ritm cardiac <span>bătăi/min</span></label><input type="number" id="inputHeartRate" placeholder="Ex.: 72" min="30" max="220" inputmode="numeric"></div>
-                        <div class="form-group"><label for="inputSpO2">Oxigen în sânge <span>%</span></label><input type="number" id="inputSpO2" placeholder="Ex.: 98" min="50" max="100" inputmode="numeric"></div>
-                        <div class="form-group"><label for="inputSysBP">Tensiune sistolică <span>mmHg</span></label><input type="number" id="inputSysBP" placeholder="Ex.: 120" min="60" max="250" inputmode="numeric"></div>
-                        <div class="form-group"><label for="inputDiaBP">Tensiune diastolică <span>mmHg</span></label><input type="number" id="inputDiaBP" placeholder="Ex.: 80" min="40" max="150" inputmode="numeric"></div>
-                        <div class="form-group" id="groupTemp"><label for="inputTemp">Temperatura corpului <span>°C</span></label><input type="number" step="0.1" id="inputTemp" placeholder="Ex.: 36.6" min="34" max="42" inputmode="decimal"></div>
-                        <div class="form-group" id="groupGlucose"><label for="inputGlucose">Glicemie <span>mg/dL · opțional</span></label><input type="number" id="inputGlucose" placeholder="Ex.: 95" min="40" max="500" inputmode="numeric"></div>
+                        <div class="form-group"><label for="inputHeartRate">Heart rate <span>bpm</span></label><input type="number" id="inputHeartRate" placeholder="e.g. 72" min="30" max="220" inputmode="numeric"></div>
+                        <div class="form-group"><label for="inputSpO2">Blood oxygen <span>%</span></label><input type="number" id="inputSpO2" placeholder="e.g. 98" min="50" max="100" inputmode="numeric"></div>
+                        <div class="form-group"><label for="inputSysBP">Systolic blood pressure <span>mmHg</span></label><input type="number" id="inputSysBP" placeholder="e.g. 120" min="60" max="250" inputmode="numeric"></div>
+                        <div class="form-group"><label for="inputDiaBP">Diastolic blood pressure <span>mmHg</span></label><input type="number" id="inputDiaBP" placeholder="e.g. 80" min="40" max="150" inputmode="numeric"></div>
+                        <div class="form-group" id="groupTemp"><label for="inputTemp">Body temperature <span>°C</span></label><input type="number" step="0.1" id="inputTemp" placeholder="e.g. 36.6" min="34" max="42" inputmode="decimal"></div>
+                        <div class="form-group" id="groupGlucose"><label for="inputGlucose">Blood glucose <span>mg/dL · optional</span></label><input type="number" id="inputGlucose" placeholder="e.g. 95" min="40" max="500" inputmode="numeric"></div>
                     </div>
                 </div>
-                <div class="wizard-step" data-step="1" aria-label="Somn și recuperare">
-                    <div class="wizard-step-intro"><h3 tabindex="-1">Somn și recuperare</h3><p>Notează odihna recentă și nivelul de oboseală.</p></div>
+                <div class="wizard-step" data-step="1" aria-label="Sleep and recovery">
+                    <div class="wizard-step-intro"><h3 tabindex="-1">Sleep and recovery</h3><p>Record your recent rest and fatigue level.</p></div>
                     <div class="wizard-grid">
-                        <div class="form-group"><label for="inputSleepHours">Durata somnului <span>ore</span></label><input type="number" step="0.5" id="inputSleepHours" placeholder="Ex.: 7.5" min="0" max="24" inputmode="decimal"></div>
-                        <div class="form-group"><label for="inputSleepQuality">Cum ai dormit?</label><select id="inputSleepQuality"><option value="Very Poor">Foarte prost</option><option value="Poor">Prost</option><option value="Fair">Acceptabil</option><option value="Good" selected>Bine</option><option value="Excellent">Foarte bine</option></select></div>
-                        <div class="form-group"><label for="inputFatigue">Cât de obosit te simți?</label><select id="inputFatigue"><option value="Low" selected>Puțin</option><option value="Moderate">Moderat</option><option value="High">Mult</option><option value="Very High">Foarte mult</option></select></div>
-                        <div class="form-group" id="groupInterruptions"><label for="inputSleepInterruptions">Treziri în timpul somnului</label><input type="number" id="inputSleepInterruptions" placeholder="Ex.: 1" min="0" max="20" inputmode="numeric"></div>
+                        <div class="form-group"><label for="inputSleepHours">Sleep duration <span>hours</span></label><input type="number" step="0.5" id="inputSleepHours" placeholder="e.g. 7.5" min="0" max="24" inputmode="decimal"></div>
+                        <div class="form-group"><label for="inputSleepQuality">How did you sleep?</label><select id="inputSleepQuality"><option value="Very Poor">Very poor</option><option value="Poor">Poor</option><option value="Fair">Fair</option><option value="Good" selected>Good</option><option value="Excellent">Very good</option></select></div>
+                        <div class="form-group"><label for="inputFatigue">How tired do you feel?</label><select id="inputFatigue"><option value="Low" selected>A little</option><option value="Moderate">Moderate</option><option value="High">High</option><option value="Very High">Very high</option></select></div>
+                        <div class="form-group" id="groupInterruptions"><label for="inputSleepInterruptions">Awakenings during sleep</label><input type="number" id="inputSleepInterruptions" placeholder="e.g. 1" min="0" max="20" inputmode="numeric"></div>
                     </div>
                 </div>
-                <div class="wizard-step" data-step="2" aria-label="Stare emoțională">
-                    <div class="wizard-step-intro"><h3 tabindex="-1">Stare emoțională</h3><p>Alege varianta care se potrivește cel mai bine acum.</p></div>
+                <div class="wizard-step" data-step="2" aria-label="Emotional state">
+                    <div class="wizard-step-intro"><h3 tabindex="-1">Emotional state</h3><p>Choose the option that best describes you now.</p></div>
                     <div class="wizard-grid">
-                        <div class="form-group"><label for="inputMood">Cum te simți?</label><select id="inputMood"><option value="Very Bad">Foarte rău</option><option value="Bad">Rău</option><option value="Neutral" selected>Nici bine, nici rău</option><option value="Good">Bine</option><option value="Very Good">Foarte bine</option></select></div>
-                        <div class="form-group"><label for="inputStress">Nivelul de stres</label><select id="inputStress"><option value="Low" selected>Scăzut</option><option value="Moderate">Moderat</option><option value="High">Ridicat</option><option value="Very High">Foarte ridicat</option></select></div>
-                        <div class="form-group"><label for="inputMotivation">Nivelul de motivație</label><select id="inputMotivation"><option value="Low">Scăzut</option><option value="Moderate">Moderat</option><option value="High" selected>Ridicat</option></select></div>
-                        <div class="form-group form-group-wide" id="groupNotes"><label for="inputNotes">Vrei să adaugi o observație? <span>opțional</span></label><input type="text" id="inputNotes" placeholder="Scrie o notă scurtă…" autocomplete="off"></div>
+                        <div class="form-group"><label for="inputMood">How are you feeling?</label><select id="inputMood"><option value="Very Bad">Very bad</option><option value="Bad">Bad</option><option value="Neutral" selected>Neither good nor bad</option><option value="Good">Good</option><option value="Very Good">Very good</option></select></div>
+                        <div class="form-group"><label for="inputStress">Stress level</label><select id="inputStress"><option value="Low" selected>Low</option><option value="Moderate">Moderate</option><option value="High">High</option><option value="Very High">Very high</option></select></div>
+                        <div class="form-group"><label for="inputMotivation">Motivation level</label><select id="inputMotivation"><option value="Low">Low</option><option value="Moderate">Moderate</option><option value="High" selected>High</option></select></div>
+                        <div class="form-group form-group-wide" id="groupNotes"><label for="inputNotes">Would you like to add a note? <span>optional</span></label><input type="text" id="inputNotes" placeholder="Write a short note…" autocomplete="off"></div>
                     </div>
                 </div>
-                <div class="wizard-step" data-step="3" id="unsupportedSymptomsSection" aria-label="Simptome">
-                    <div class="wizard-step-intro"><h3 tabindex="-1">Simptome</h3><p>Bifează ce ai simțit. Dacă ai nevoie de ajutor, contactează echipa medicală.</p></div>
+                <div class="wizard-step" data-step="3" id="unsupportedSymptomsSection" aria-label="Symptoms">
+                    <div class="wizard-step-intro"><h3 tabindex="-1">Symptoms</h3><p>Select any symptoms you experienced. Contact the medical team if you need help.</p></div>
                     <div class="wizard-grid wizard-grid-compact">
-                        <div class="form-group"><label for="inputSeverity">Cât de intense sunt?</label><select id="inputSeverity"><option value="None" selected>Niciun simptom</option><option value="Mild">Ușoare</option><option value="Moderate">Moderate</option><option value="Severe">Severe</option></select></div>
-                        <div class="form-group"><label for="inputDuration">De cât timp?</label><input type="text" id="inputDuration" placeholder="Ex.: de 2 ore"></div>
+                        <div class="form-group"><label for="inputSeverity">How severe are they?</label><select id="inputSeverity"><option value="None" selected>No symptoms</option><option value="Mild">Mild</option><option value="Moderate">Moderate</option><option value="Severe">Severe</option></select></div>
+                        <div class="form-group"><label for="inputDuration">For how long?</label><input type="text" id="inputDuration" placeholder="e.g. for 2 hours"></div>
                     </div>
                     <div class="symptoms-compact-grid">
-                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Chest discomfort"><span>Disconfort în piept</span></label>
-                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Palpitations"><span>Palpitații</span></label>
-                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Dizziness"><span>Amețeală</span></label>
-                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Headache"><span>Durere de cap</span></label>
-                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Difficulty concentrating"><span>Dificultăți de concentrare</span></label>
-                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Muscle pain"><span>Durere musculară</span></label>
-                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Joint pain"><span>Durere articulară</span></label>
-                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Nausea"><span>Greață</span></label>
-                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Shortness of breath"><span>Dificultăți de respirație</span></label>
+                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Chest discomfort"><span>Chest discomfort</span></label>
+                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Palpitations"><span>Palpitations</span></label>
+                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Dizziness"><span>Dizziness</span></label>
+                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Headache"><span>Headache</span></label>
+                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Difficulty concentrating"><span>Difficulty concentrating</span></label>
+                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Muscle pain"><span>Muscle pain</span></label>
+                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Joint pain"><span>Joint pain</span></label>
+                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Nausea"><span>Nausea</span></label>
+                        <label class="symptom-checkbox"><input type="checkbox" name="symptom" value="Shortness of breath"><span>Shortness of breath</span></label>
                     </div>
                 </div>
                 <div class="wizard-nav-footer">
-                    <div class="wizard-left-actions"><button type="button" class="assessment-quiet-button" id="wizardCancelBtn">Anulează</button><button type="button" class="assessment-secondary-button" id="wizardPrevBtn" style="display:none">← Înapoi</button></div>
-                    <div class="wizard-right-actions"><button type="button" class="assessment-primary-button" id="wizardNextBtn">Continuă <span aria-hidden="true">→</span></button><button type="submit" class="assessment-primary-button assessment-submit-button" id="wizardDoneBtn" style="display:none">Salvează check-in <span aria-hidden="true">✓</span></button></div>
+                    <div class="wizard-left-actions"><button type="button" class="assessment-quiet-button" id="wizardCancelBtn">Cancel</button><button type="button" class="assessment-secondary-button" id="wizardPrevBtn" style="display:none">← Back</button></div>
+                    <div class="wizard-right-actions"><button type="button" class="assessment-primary-button" id="wizardNextBtn">Continue <span aria-hidden="true">→</span></button><button type="submit" class="assessment-primary-button assessment-submit-button" id="wizardDoneBtn" style="display:none">Save check-in <span aria-hidden="true">✓</span></button></div>
                 </div>
             </form>
         </section>
 
         <section class="assessment-panel assessment-summary-panel" id="assessmentSummaryContainer" style="display:none" aria-labelledby="summaryTitle">
-            <div class="assessment-section-heading"><div><span class="assessment-kicker">CHECK-IN ÎNREGISTRAT</span><h2 id="summaryTitle">Rezumatul tău</h2></div><strong id="summaryStatusBadge">SALVAT</strong></div>
+            <div class="assessment-section-heading"><div><span class="assessment-kicker">CHECK-IN RECORDED</span><h2 id="summaryTitle">Your summary</h2></div><strong id="summaryStatusBadge">Saved</strong></div>
             <div id="summaryContentBody" class="assessment-summary-content"></div>
-            <button class="assessment-secondary-button" id="backToAssessmentListBtn" type="button">Înapoi la check-in-uri</button>
+            <button class="assessment-secondary-button" id="backToAssessmentListBtn" type="button">Back to check-ins</button>
         </section>
 
         <section class="assessment-panel history-panel" id="historyPanelBox" aria-labelledby="assessmentHistoryTitle">
-            <div class="assessment-section-heading"><div><span class="assessment-kicker">ISTORIC PERSONAL</span><h2 id="assessmentHistoryTitle">Check-in-uri recente</h2><p>Alege o înregistrare pentru a-i vedea rezumatul.</p></div></div>
+            <div class="assessment-section-heading"><div><span class="assessment-kicker">PERSONAL HISTORY</span><h2 id="assessmentHistoryTitle">Recent check-ins</h2><p>Select a record to view its summary.</p></div></div>
             <div class="history-list" id="historyListContainer" aria-live="polite"></div>
         </section>
-        <p class="assessment-footnote">Check-in-ul păstrează informațiile furnizate de tine. Nu este un diagnostic; pentru ajutor medical urmează protocolul misiunii.</p>
+        <p class="assessment-footnote">Your check-in stores the information you provide. It is not a diagnosis; follow mission protocol for medical assistance.</p>
     </div>
 </main>
 <script src="js/demo-data.js"></script><script src="js/api.js"></script><script src="js/storage.js"></script>

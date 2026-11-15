@@ -1,9 +1,9 @@
-<!doctype html>
-<html lang="ro">
+<!DOCTYPE html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#0a0f1d">
+    <meta name="theme-color" content="#07111f">
     <title>ASTRA Health — Medical Activity Log</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/responsive.css">
@@ -13,35 +13,35 @@
     <link rel="stylesheet" href="css/dashboard-design-system.css">
 </head>
 <body class="medical-console">
-<aside><ul class="nav-links"></ul></aside>
+<aside aria-label="Primary navigation"><ul class="nav-links"></ul></aside>
 <main class="medical-main">
     <div class="medical-content activity-page">
         <section class="activity-hero" aria-labelledby="activityTitle">
             <div>
                 <span class="activity-eyebrow"><i></i> ASTRA HEALTH <b>·</b> CLINICAL ACTIVITY</span>
                 <h1 id="activityTitle">Medical Activity Log</h1>
-                <p>O cronologie filtrabilă a evenimentelor de sănătate înregistrate pentru echipajul autorizat.</p>
+                <p>A filterable timeline of health events recorded for authorized crew.</p>
             </div>
-            <div class="activity-source-card"><span aria-hidden="true">◷</span><div><strong>Sursă de date</strong><small id="activitySource">Se verifică sursa…</small></div></div>
+            <div class="activity-source-card"><span aria-hidden="true">◷</span><div><strong>Data source</strong><small id="activitySource">Checking source…</small></div></div>
         </section>
 
-        <div class="activity-scope-note"><span aria-hidden="true">ⓘ</span><p>Jurnalul include măsurători, check-in-uri și alerte disponibile prin backend. Acțiunile medicilor și notele clinice nu sunt înregistrate de acest endpoint și nu sunt simulate.</p></div>
+        <div class="activity-scope-note"><span aria-hidden="true">ⓘ</span><p>The log includes measurements, check-ins, and alerts available through the backend. Clinician actions and clinical notes are not recorded by this endpoint and are not simulated.</p></div>
 
         <section class="medical-card activity-filter-card" aria-labelledby="activityFiltersTitle">
-            <div class="activity-section-heading"><div><span class="activity-kicker">CĂUTARE ÎN ISTORIC</span><h2 id="activityFiltersTitle">Filtrează evenimentele</h2><p>Selectează echipajul, tipul evenimentului și intervalul de date.</p></div><span class="activity-filter-icon" aria-hidden="true">⌕</span></div>
+            <div class="activity-section-heading"><div><span class="activity-kicker">HISTORY SEARCH</span><h2 id="activityFiltersTitle">Filter events</h2><p>Select crew, event type, and date range.</p></div><span class="activity-filter-icon" aria-hidden="true">⌕</span></div>
             <div class="activity-filter-row">
-                <label for="activityAstronaut">Astronaut<select id="activityAstronaut"><option value="ALL">Tot echipajul autorizat</option></select></label>
-                <label for="activityType">Tip eveniment<select id="activityType"><option value="ALL">Toate evenimentele</option><option value="MORNING_CHECK_IN">Check-in de dimineață</option><option value="AFTERNOON_CHECK_IN">Check-in de după-amiază</option><option value="EVENING_CHECK_IN">Check-in de seară</option><option value="QUICK_UPDATE">Actualizare rapidă</option><option value="MEDICAL_ALERT">Alertă medicală</option></select></label>
-                <label for="activityFrom">De la<input id="activityFrom" type="date"></label>
-                <label for="activityTo">Până la<input id="activityTo" type="date"></label>
-                <button id="loadActivity" type="button" class="medical-button"><span aria-hidden="true">↻</span> Încarcă activitatea</button>
+                <label for="activityAstronaut">Astronaut<select id="activityAstronaut"><option value="ALL">All authorized crew</option></select></label>
+                <label for="activityType">Event type<select id="activityType"><option value="ALL">All events</option><option value="MORNING_CHECK_IN">Morning check-in</option><option value="AFTERNOON_CHECK_IN">Afternoon check-in</option><option value="EVENING_CHECK_IN">Evening check-in</option><option value="QUICK_UPDATE">Quick update</option><option value="MEDICAL_ALERT">Medical alert</option></select></label>
+                <label for="activityFrom">From<input id="activityFrom" type="date"></label>
+                <label for="activityTo">To<input id="activityTo" type="date"></label>
+                <button id="loadActivity" type="button" class="medical-button"><span aria-hidden="true">↻</span> Load activity</button>
             </div>
         </section>
 
         <section class="medical-card activity-results-card" aria-labelledby="activityResultsTitle">
-            <div class="activity-section-heading activity-results-heading"><div><span class="activity-kicker">CRONOLOGIE</span><h2 id="activityResultsTitle">Evenimente înregistrate</h2></div><span class="activity-readonly">DOAR CITIRE</span></div>
-            <div id="activityStatus" class="activity-status" role="status" aria-live="polite">Se încarcă evenimentele…</div>
-            <div id="activityList" class="medical-list activity-list"><div class="medical-state">Se pregătește cronologia echipajului…</div></div>
+            <div class="activity-section-heading activity-results-heading"><div><span class="activity-kicker">TIMELINE</span><h2 id="activityResultsTitle">Recorded events</h2></div><span class="activity-readonly">READ ONLY</span></div>
+            <div id="activityStatus" class="activity-status" role="status" aria-live="polite">Loading events…</div>
+            <div id="activityList" class="medical-list activity-list"><div class="medical-state">Preparing crew timeline…</div></div>
         </section>
     </div>
 </main>

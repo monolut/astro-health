@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="css/dashboard-design-system.css">
 </head>
 <body>
-<aside aria-label="Navigare principală">
+<aside aria-label="Primary navigation">
     <ul class="nav-links">
         <li><a href="index.html">📊 Dashboard</a></li><li><a href="twin.html">🧬 Digital Twin</a></li>
         <li><a href="telemetry.html">📈 Telemetry</a></li><li><a href="ai.html">🤖 AI Companion</a></li>
@@ -28,47 +28,47 @@
     <div class="nasa-main">
         <section class="nasa-hero" aria-labelledby="nasaTitle">
             <div class="nasa-hero-copy">
-                <span class="nasa-eyebrow"><span class="nasa-live-dot"></span> ASTRA HEALTH · ȘTIINȚĂ PENTRU MISIUNE</span>
+                <span class="nasa-eyebrow"><span class="nasa-live-dot"></span> ASTRA HEALTH · SCIENCE FOR MISSION</span>
                 <h1 id="nasaTitle">NASA Data Center</h1>
-                <p>Explorează activitatea spațială și cercetarea biologică NASA, cu sursa și limitele fiecărui set de date la vedere.</p>
-                <div class="nasa-hero-actions"><a href="#spaceWeather">Vezi activitatea spațială <span aria-hidden="true">↓</span></a><a href="#researchLibrary">Explorează cercetarea <span aria-hidden="true">↘</span></a></div>
+                <p>Explore space activity and NASA biological research, with the source and limits of each dataset clearly in view.</p>
+                <div class="nasa-hero-actions"><a href="#spaceWeather">View space activity <span aria-hidden="true">↓</span></a><a href="#researchLibrary">Explore research <span aria-hidden="true">↘</span></a></div>
             </div>
             <div class="nasa-hero-visual" aria-hidden="true"><div class="nasa-planet"><i></i><b></b></div><span class="nasa-orbit orbit-a"></span><span class="nasa-orbit orbit-b"></span><span class="nasa-star star-a">✦</span><span class="nasa-star star-b">·</span><span class="nasa-visual-label">NASA · OPEN SCIENCE</span></div>
         </section>
 
-        <section class="nasa-overview" aria-label="Prezentare generală a datelor">
-            <article class="nasa-overview-card"><span class="overview-icon">☄</span><div><small>EVENIMENTE DONKI</small><strong id="storedEventCount">Se încarcă…</strong><span>rezultate afișate</span></div></article>
-            <article class="nasa-overview-card"><span class="overview-icon research-icon">⌕</span><div><small>STUDII OSDR</small><strong id="storedStudyCount">Se încarcă…</strong><span>rezultate pentru căutare</span></div></article>
-            <article class="nasa-overview-card"><span class="overview-icon local-icon">▤</span><div><small>GHID DE CONTEXT LOCAL</small><strong id="localReferenceCount">Se încarcă…</strong><span>referințe curatoriate</span></div></article>
-            <article class="nasa-overview-card last-sync-card"><span class="overview-icon sync-icon">↻</span><div><small>ULTIMA SINCRONIZARE</small><strong id="nasaLastRefresh">Se verifică…</strong><span>starea surselor live</span></div></article>
+        <section class="nasa-overview" aria-label="Data overview">
+            <article class="nasa-overview-card"><span class="overview-icon">☄</span><div><small>DONKI EVENTS</small><strong id="storedEventCount">Loading…</strong><span>results displayed</span></div></article>
+            <article class="nasa-overview-card"><span class="overview-icon research-icon">⌕</span><div><small>OSDR STUDIES</small><strong id="storedStudyCount">Loading…</strong><span>results for search</span></div></article>
+            <article class="nasa-overview-card"><span class="overview-icon local-icon">▤</span><div><small>LOCAL CONTEXT GUIDE</small><strong id="localReferenceCount">Loading…</strong><span>curated references</span></div></article>
+            <article class="nasa-overview-card last-sync-card"><span class="overview-icon sync-icon">↻</span><div><small>LAST SYNC</small><strong id="nasaLastRefresh">Checking…</strong><span>live source status</span></div></article>
         </section>
 
-        <section class="nasa-source-grid" aria-label="Surse de date NASA">
-            <article class="nasa-source-card donki-source"><div class="source-symbol" aria-hidden="true">☼</div><div class="source-copy"><span class="nasa-kicker">SPACE WEATHER</span><h2>NASA DONKI</h2><p id="donkiStatus">Se verifică arhiva de evenimente…</p><small id="donkiRetrieved"></small></div><button id="syncDonki" class="nasa-button" hidden>Sincronizează DONKI <span aria-hidden="true">↻</span></button></article>
-            <article class="nasa-source-card osdr-source"><div class="source-symbol" aria-hidden="true">⌬</div><div class="source-copy"><span class="nasa-kicker">SPACE BIOLOGY</span><h2>NASA OSDR</h2><p id="osdrStatus">Se verifică arhiva de cercetare…</p><small id="osdrRetrieved"></small></div><button id="syncOsdr" class="nasa-button" hidden>Sincronizează OSDR <span aria-hidden="true">↻</span></button></article>
+        <section class="nasa-source-grid" aria-label="NASA data sources">
+            <article class="nasa-source-card donki-source"><div class="source-symbol" aria-hidden="true">☼</div><div class="source-copy"><span class="nasa-kicker">SPACE WEATHER</span><h2>NASA DONKI</h2><p id="donkiStatus">Checking event archive…</p><small id="donkiRetrieved"></small></div><button id="syncDonki" class="nasa-button" hidden>Sync DONKI <span aria-hidden="true">↻</span></button></article>
+            <article class="nasa-source-card osdr-source"><div class="source-symbol" aria-hidden="true">⌬</div><div class="source-copy"><span class="nasa-kicker">SPACE BIOLOGY</span><h2>NASA OSDR</h2><p id="osdrStatus">Checking research archive…</p><small id="osdrRetrieved"></small></div><button id="syncOsdr" class="nasa-button" hidden>Sync OSDR <span aria-hidden="true">↻</span></button></article>
         </section>
-        <p class="nasa-data-boundary"><span aria-hidden="true">ⓘ</span> DONKI oferă context despre vremea spațială, nu doza de radiații a echipajului. Studiile OSDR sunt rezultate de cercetare și nu reprezintă măsurători clinice individuale.</p>
+        <p class="nasa-data-boundary"><span aria-hidden="true">ⓘ</span> DONKI provides context about space weather, not crew radiation dose. OSDR studies are research results and do not represent individual clinical measurements.</p>
 
         <section class="nasa-panel local-reference-panel" aria-labelledby="localReferenceTitle">
-            <div class="nasa-section-title"><div><span class="nasa-kicker">BIBLIOTECĂ LOCALĂ · DISPONIBILĂ ȘI OFFLINE</span><h2 id="localReferenceTitle">Ghid rapid: ce ne spun datele NASA</h2><p>Referințe explicative incluse în aplicație; nu depind de sincronizarea serverului.</p></div><span class="local-reference-badge"><span></span> DATE DE REFERINȚĂ</span></div>
+            <div class="nasa-section-title"><div><span class="nasa-kicker">LOCAL LIBRARY · AVAILABLE OFFLINE</span><h2 id="localReferenceTitle">Quick guide: what NASA data tells us</h2><p>Explanatory references included in the app; do not depend on server synchronization.</p></div><span class="local-reference-badge"><span></span> REFERENCE DATA</span></div>
             <div id="referenceList" class="nasa-reference-grid" aria-live="polite"></div>
-            <div id="referenceCatalogStatus" class="nasa-state" role="status" aria-live="polite">Se încarcă biblioteca de referință…</div>
+            <div id="referenceCatalogStatus" class="nasa-state" role="status" aria-live="polite">Loading reference library…</div>
         </section>
 
         <section class="nasa-panel" id="spaceWeather" aria-labelledby="eventsTitle">
-            <div class="nasa-section-title"><div><span class="nasa-kicker">OBSERVAȚII DE VREME SPAȚIALĂ</span><h2 id="eventsTitle">Evenimente DONKI</h2><p>Înregistrări sincronizate și păstrate în baza locală a aplicației.</p></div><div class="nasa-controls"><label class="control-label" for="eventType">Tip eveniment</label><select id="eventType" aria-label="Filtrează după tipul evenimentului"><option value="">Toate tipurile</option><option value="FLR">Erupții solare · FLR</option><option value="CME">Ejecții coronale · CME</option><option value="GST">Furtuni geomagnetice · GST</option><option value="SEP">Particule energetice · SEP</option><option value="IPS">Șocuri interplanetare · IPS</option></select><button id="refreshEvents" class="nasa-button secondary-button">Reîncarcă <span aria-hidden="true">↻</span></button></div></div>
-            <div id="eventState" class="nasa-state" role="status" aria-live="polite">Se încarcă evenimentele salvate…</div>
+            <div class="nasa-section-title"><div><span class="nasa-kicker">SPACE WEATHER OBSERVATIONS</span><h2 id="eventsTitle">DONKI Events</h2><p>Synchronized records stored in the app's local database.</p></div><div class="nasa-controls"><label class="control-label" for="eventType">Event type</label><select id="eventType" aria-label="Filter by event type"><option value="">All types</option><option value="FLR">Solar Flares · FLR</option><option value="CME">Coronal Mass Ejections · CME</option><option value="GST">Geomagnetic Storms · GST</option><option value="SEP">Solar Energetic Particles · SEP</option><option value="IPS">Interplanetary Shocks · IPS</option></select><button id="refreshEvents" class="nasa-button secondary-button">Reload <span aria-hidden="true">↻</span></button></div></div>
+            <div id="eventState" class="nasa-state" role="status" aria-live="polite">Loading saved events…</div>
             <div id="eventList" class="nasa-event-list"></div>
         </section>
 
         <section class="nasa-panel" id="researchLibrary" aria-labelledby="researchTitle">
-            <div class="nasa-section-title"><div><span class="nasa-kicker">ARHIVĂ DE CERCETARE</span><h2 id="researchTitle">Explorează studiile OSDR</h2><p>Caută după temă, categorie sau misiune și deschide înregistrarea originală.</p></div><a class="nasa-source-link" href="https://osdr.nasa.gov/" target="_blank" rel="noopener">Deschide OSDR ↗</a></div>
-            <form id="studySearch" class="nasa-controls nasa-search"><label class="search-field"><span>Caută</span><input id="studyQuery" type="search" placeholder="Ex.: os, somn, microgravitație…" aria-label="Caută în titlu sau descriere"></label><label class="search-field"><span>Domeniu</span><select id="studyCategory" aria-label="Filtrează după domeniul cercetării"><option value="">Toate domeniile</option><option value="CARDIOVASCULAR">Cardiovascular</option><option value="BONE_DENSITY">Oase și densitate osoasă</option><option value="MUSCLE">Mușchi</option><option value="SLEEP">Somn și ritm circadian</option><option value="BEHAVIORAL_HEALTH">Sănătate comportamentală</option><option value="NUTRITION_METABOLISM">Nutriție și metabolism</option><option value="RADIATION">Biologie și radiații</option><option value="MICROGRAVITY">Microgravitație</option><option value="OTHER_SPACE_BIOLOGY">Alte teme</option></select></label><label class="search-field mission-field"><span>Misiune</span><input id="studyMission" type="search" placeholder="Ex.: ISS, Artemis…" aria-label="Filtrează după misiune"></label><button class="nasa-button search-button" type="submit">Caută studii <span aria-hidden="true">⌕</span></button></form>
-            <div id="studyState" class="nasa-state" role="status" aria-live="polite">Se încarcă înregistrările OSDR…</div>
+            <div class="nasa-section-title"><div><span class="nasa-kicker">RESEARCH ARCHIVE</span><h2 id="researchTitle">Explore OSDR studies</h2><p>Search by topic, category, or mission and open the original record.</p></div><a class="nasa-source-link" href="https://osdr.nasa.gov/" target="_blank" rel="noopener">Open OSDR ↗</a></div>
+            <form id="studySearch" class="nasa-controls nasa-search"><label class="search-field"><span>Search</span><input id="studyQuery" type="search" placeholder="e.g. bone, sleep, microgravity…" aria-label="Search title or description"></label><label class="search-field"><span>Domain</span><select id="studyCategory" aria-label="Filter by research domain"><option value="">All domains</option><option value="CARDIOVASCULAR">Cardiovascular</option><option value="BONE_DENSITY">Bone and bone density</option><option value="MUSCLE">Muscle</option><option value="SLEEP">Sleep and circadian rhythm</option><option value="BEHAVIORAL_HEALTH">Behavioral health</option><option value="NUTRITION_METABOLISM">Nutrition and metabolism</option><option value="RADIATION">Radiation biology</option><option value="MICROGRAVITY">Microgravity</option><option value="OTHER_SPACE_BIOLOGY">Other topics</option></select></label><label class="search-field mission-field"><span>Mission</span><input id="studyMission" type="search" placeholder="e.g. ISS, Artemis…" aria-label="Filter by mission"></label><button class="nasa-button search-button" type="submit">Search studies <span aria-hidden="true">⌕</span></button></form>
+            <div id="studyState" class="nasa-state" role="status" aria-live="polite">Loading OSDR records…</div>
             <div id="studyList" class="nasa-study-grid"></div>
         </section>
 
-        <footer class="nasa-footer"><p>Înregistrările DONKI și OSDR sunt sincronizate în baza locală PostgreSQL. Dacă o sursă nu răspunde sau nu are rezultate, biblioteca locală de context rămâne disponibilă.</p><div>Surse: <a href="https://api.nasa.gov/" target="_blank" rel="noopener">NASA Open APIs · DONKI</a> · <a href="https://visualization.osdr.nasa.gov/biodata/api/" target="_blank" rel="noopener">NASA OSDR Biological Data API</a> · Accesări efectuate <span id="nasaPageUpdated">—</span>.</div></footer>
+        <footer class="nasa-footer"><p>DONKI and OSDR records are synchronized in the local PostgreSQL database. If a source does not respond or has no results, the local context library remains available.</p><div>Sources: <a href="https://api.nasa.gov/" target="_blank" rel="noopener">NASA Open APIs · DONKI</a> · <a href="https://visualization.osdr.nasa.gov/biodata/api/" target="_blank" rel="noopener">NASA OSDR Biological Data API</a> · Accesses performed <span id="nasaPageUpdated">—</span>.</div></footer>
     </div>
 </main>
 <script src="js/api.js"></script>

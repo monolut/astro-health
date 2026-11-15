@@ -21,10 +21,18 @@ class AstroAssistantPanel {
         const avatar = window.AstroCharacter?.markup?.().replace('id="astro-shell"', 'id="astro-panel-shell"').replaceAll('url(#astro-shell)', 'url(#astro-panel-shell)').replace('id="astro-body"', 'id="astro-panel-body"').replaceAll('url(#astro-body)', 'url(#astro-panel-body)').replace('id="astro-shadow"', 'id="astro-panel-shadow"').replaceAll('url(#astro-shadow)', 'url(#astro-panel-shadow)');
         if (avatar) this.node.querySelector("[data-astro-avatar]").innerHTML = avatar;
         window.addEventListener("resize", () => this.place());
-        if (!window.apiService?.isApiMode || !window.apiService.token()) {
+        this.localMode = !window.apiService?.isApiMode;
+        window.addEventListener("astra:modechange", () => this.updateMode());
+        if (this.localMode) {
             const status = this.node.querySelector("[data-astro-connection]");
             status.hidden = false;
-            status.textContent = "Sign in with an authenticated AstroHealth backend session to use ASTRO chat. Demo mode does not generate medical answers.";
+            status.textContent = "Local mode · conversation does not use the database or access clinical records.";
+            this.setConnectionStatus("Local demo", "ready");
+            this.node.querySelector("[data-astro-full-chat]").textContent = "Open ASTRO chat ↗";
+        } else if (!window.apiService?.token()) {
+            const status = this.node.querySelector("[data-astro-connection]");
+            status.hidden = false;
+            status.textContent = "Connect to the backend to chat with your personal clinical data.";
             this.setConnectionStatus("Sign-in required", "offline");
             this.input.disabled = true;
             this.form.querySelector("button[type=submit]").disabled = true;
@@ -53,6 +61,34 @@ class AstroAssistantPanel {
         this.node.querySelector("[data-pref-disable]").addEventListener("click", () => { this.onPreferenceChange("enabled", false); this.close(); });
         this.node.querySelector(".astro-panel__footer summary").addEventListener("click", () => this.syncPreferences());
     }
+    updateMode() {
+        this.localMode = !window.apiService?.isApiMode;
+        const connection = this.node.querySelector("[data-astro-connection]");
+        const submit = this.form.querySelector("button[type=submit]");
+        if (this.localMode) {
+            connection.hidden = false;
+            connection.textContent = "Local mode · conversation does not use the database or access clinical records.";
+            this.setConnectionStatus("Local demo", "ready");
+            this.node.querySelector("[data-astro-full-chat]").textContent = "Open ASTRO chat ↗";
+            this.input.disabled = false;
+            this.node.querySelectorAll("[data-astro-question]").forEach(button => { button.disabled = false; });
+            if (!this.conversation.children.length) this.loadHistory();
+            submit.disabled = !this.input.value.trim() || this.isSending;
+        } else if (!window.apiService?.token()) {
+            connection.hidden = false;
+            connection.textContent = "Connect to the backend to chat with your personal clinical data.";
+            this.setConnectionStatus("Sign-in required", "offline");
+            this.input.disabled = true; submit.disabled = true;
+            this.node.querySelectorAll("[data-astro-question]").forEach(button => { button.disabled = true; });
+        } else {
+            connection.hidden = true;
+            this.node.querySelector("[data-astro-full-chat]").textContent = "Open Full Chat ↗";
+            this.input.disabled = false;
+            this.node.querySelectorAll("[data-astro-question]").forEach(button => { button.disabled = false; });
+            this.setConnectionStatus("History loads when you open chat", "checking");
+            submit.disabled = !this.input.value.trim() || this.isSending;
+        }
+    }
     syncPreferences(preferences = {}) {
         this.node.querySelectorAll("[data-pref]").forEach(input => {
             const key = input.dataset.pref;
@@ -74,7 +110,7 @@ class AstroAssistantPanel {
         const anchor = this.root.getBoundingClientRect();
         const mobile = innerWidth <= 700;
         const panelWidth = Math.min(mobile ? innerWidth - 16 : 460, innerWidth - 24);
-        const panelHeight = this.node.offsetHeight || Math.min(mobile ? innerHeight - 20 : innerHeight * .8, innerHeight - 24);
+        const panelHeight = this.node.offsetHeight || Math.min(mobile ? innerHeight - 20 : innerHeight * 0.8, innerHeight - 24);
         const left = mobile ? 8 : anchor.left + anchor.width / 2 < innerWidth / 2 ? 12 : innerWidth - panelWidth - 12;
         let top = anchor.top > innerHeight / 2 ? anchor.top - panelHeight - 12 : anchor.bottom + 12;
         top = Math.max(mobile ? 8 : 12, Math.min(top, innerHeight - panelHeight - (mobile ? 8 : 12)));
@@ -89,6 +125,10 @@ class AstroAssistantPanel {
         notifications.slice(0, 4).forEach(item => { const line = document.createElement("button"); line.type = "button"; line.className = "astro-notification"; line.textContent = item.text; line.addEventListener("click", () => { if (item.type === "alert") window.location.href = "alerts.html"; else if (item.type === "instruction" || item.type === "summary") window.location.href = "ai.html"; else if (item.type === "doctor-message") window.location.href = "messages.html"; }); container.appendChild(line); });
     }
     async loadHistory() {
+        if (this.localMode) {
+            if (!this.conversation.children.length) this.renderSystemMessage("Hi! I'm ASTRO in local mode. I can explain the app's features, though I cannot see your clinical data. This conversation only exists while the page remains open.");
+            return;
+        }
         if (!window.apiService?.isApiMode || !window.apiService.token()) return;
         try {
             const messages = await window.apiService.getAIAssistantHistory();
@@ -122,18 +162,24 @@ class AstroAssistantPanel {
         const label = document.createElement("strong"); label.textContent = speaker === "you" ? "You" : "ASTRO";
         const text = document.createElement("span"); text.textContent = content;
         const meta = document.createElement("div"); meta.className = "astro-chat-line__meta";
-        const time = document.createElement("time"); time.dateTime = createdAt || ""; time.textContent = createdAt ? new Intl.DateTimeFormat(undefined, {hour:"2-digit", minute:"2-digit"}).format(new Date(createdAt)) : "";
+        const time = document.createElement("time"); time.dateTime = createdAt || ""; time.textContent = createdAt ? new Intl.DateTimeFormat(undefined, {hour: "2-digit", minute: "2-digit"}).format(new Date(createdAt)) : "";
         meta.append(label, time); item.append(meta, text); this.conversation.appendChild(item); this.conversation.scrollTop = this.conversation.scrollHeight;
     }
     async send() {
         const question = this.input.value.trim();
-        if (!question || this.isSending || !window.apiService?.isApiMode || !window.apiService.token()) return;
+        if (!question || this.isSending || (!this.localMode && (!window.apiService?.isApiMode || !window.apiService.token()))) return;
         this.isSending = true;
         this.input.value = ""; this.input.style.height = "auto"; this.renderMessage("you", question, new Date().toISOString()); this.setState("listening");
         const send = this.form.querySelector("button[type=submit]"); send.disabled = true;
         this.setConnectionStatus("Thinking…", "thinking"); this.setState("thinking");
         const waiting = this.showPending();
         try {
+            if (this.localMode) {
+                const reply = window.AstroLocalKnowledge?.reply(question) || "Local ASTRO is available for general explanations without access to clinical data.";
+                waiting.remove(); this.pendingNode?.remove(); this.renderMessage("astro", reply);
+                this.setConnectionStatus("Local demo · no database", "ready"); this.setState("talking");
+                return;
+            }
             const reply = await window.apiService.sendAIAssistantMessage(question);
             waiting.remove(); this.pendingNode?.remove(); this.renderMessage("astro", reply.assistantMessage?.content || "No response was returned.", reply.assistantMessage?.createdAt);
             this.setConnectionStatus(reply.assistantMessage?.modelVersion ? `Connected · ${reply.assistantMessage.modelVersion}` : "Backend replied · local model unavailable", reply.assistantMessage?.modelVersion ? "ready" : "offline");

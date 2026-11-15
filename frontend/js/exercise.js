@@ -24,24 +24,24 @@ class ExerciseManager {
         window.addEventListener("astra:modechange", () => window.location.reload());
 
         if (!window.apiService?.isApiMode) {
-            this.setUnavailable("Activa API Mode și autentifică-te cu un cont de astronaut pentru a folosi jurnalul persistent.");
+            this.setUnavailable("Enable API Mode and sign in with an astronaut account to use the persistent log.");
             return;
         }
         if (window.authService?.getCurrentUser()?.role !== "ASTRONAUT") {
-            this.setUnavailable("Jurnalul de exerciții este disponibil pentru conturile de astronaut.");
+            this.setUnavailable("The exercise log is available for astronaut accounts.");
             return;
         }
         const selector = document.getElementById("astronautSelect");
         if (selector) selector.hidden = true;
-        this.notice.textContent = "Jurnal conectat la backend. Sesiunile sunt legate de astronautul autentificat; pulsul și workload-ul rămân date de sesiune, nu se adaugă automat la măsurătorile clinice.";
+        this.notice.textContent = "Log connected to backend. Sessions are linked to the authenticated astronaut; heart rate and workload remain session data and are not automatically added to clinical measurements.";
         this.refresh();
     }
 
     setUnavailable(message) {
         this.notice.textContent = message;
         this.form.hidden = true;
-        document.getElementById("dailyOverviewGrid").innerHTML = '<div class="subtle">Conectează-te pentru a încărca indicatorii reali.</div>';
-        document.getElementById("workoutHistoryList").innerHTML = '<div class="subtle">Istoricul backend nu este disponibil în modul demo.</div>';
+        document.getElementById("dailyOverviewGrid").innerHTML = '<div class="subtle">Sign in to load real indicators.</div>';
+        document.getElementById("workoutHistoryList").innerHTML = '<div class="subtle">Backend history is unavailable in demo mode.</div>';
     }
 
     updateConditionalFields() {
@@ -73,16 +73,16 @@ class ExerciseManager {
         const type = document.getElementById("logType").value;
         const startedAt = new Date(document.getElementById("logStartedAt").value);
         if (Number.isNaN(startedAt.getTime())) {
-            this.showMessage("Introdu o dată și oră valide.", true);
+            this.showMessage("Enter a valid date and time.", true);
             return;
         }
         if (this.numberValue("logAverageHeartRate") && this.numberValue("logMaximumHeartRate") &&
             this.numberValue("logMaximumHeartRate") < this.numberValue("logAverageHeartRate")) {
-            this.showMessage("Pulsul maxim trebuie să fie cel puțin egal cu pulsul mediu.", true);
+            this.showMessage("Maximum heart rate must be at least equal to average heart rate.", true);
             return;
         }
         if ((this.numberValue("logSets") === null) !== (this.numberValue("logReps") === null)) {
-            this.showMessage("Completează atât numărul de seturi, cât și repetările, sau lasă ambele necompletate.", true);
+            this.showMessage("Enter both sets and repetitions, or leave both blank.", true);
             return;
         }
         const payload = {
@@ -103,16 +103,16 @@ class ExerciseManager {
         };
         const button = this.form.querySelector("button[type=submit]");
         button.disabled = true;
-        this.showMessage("Se salvează sesiunea…");
+        this.showMessage("Saving session…");
         try {
             await window.apiService.createExerciseSession(payload);
             this.form.reset();
             document.getElementById("logStartedAt").value = this.toLocalDateTimeValue(new Date());
             this.updateConditionalFields();
-            this.showMessage("Sesiunea a fost salvată.");
+            this.showMessage("Session saved.");
             await this.refresh();
         } catch (error) {
-            this.showMessage(error.message || "Sesiunea nu a putut fi salvată.", true);
+            this.showMessage(error.message || "Session could not be saved.", true);
         } finally {
             button.disabled = false;
         }
@@ -124,7 +124,7 @@ class ExerciseManager {
     }
 
     async refresh() {
-        this.notice.textContent = "Se încarcă jurnalul de exerciții din backend…";
+        this.notice.textContent = "Loading exercise log from backend…";
         try {
             const [statistics, sessions] = await Promise.all([
                 window.apiService.getExerciseStatistics(),
@@ -134,19 +134,19 @@ class ExerciseManager {
             this.renderStatistics(statistics);
             this.renderChart();
             this.renderHistory(this.sessions);
-            this.notice.textContent = "Date reale din backend. Sumarul pe zi folosește ziua UTC; nu sunt afișate obiective medicale sau scoruri de fitness.";
+            this.notice.textContent = "Live backend data. Daily summary uses UTC days; no medical goals or fitness scores are displayed.";
         } catch (error) {
-            this.notice.textContent = error.message || "Nu s-a putut încărca jurnalul. Verifică conexiunea și încearcă din nou.";
-            document.getElementById("workoutHistoryList").innerHTML = '<div class="subtle">Istoricul nu este disponibil.</div>';
+            this.notice.textContent = error.message || "Could not load the log. Check your connection and try again.";
+            document.getElementById("workoutHistoryList").innerHTML = '<div class="subtle">History is unavailable.</div>';
         }
     }
 
     renderStatistics(stats) {
         const items = [
-            ["Sesiuni înregistrate azi · UTC", `${stats.todaySessionCount ?? 0} sesiuni`],
-            ["Timp înregistrat azi · UTC", `${stats.todayDurationMinutes ?? 0} min`],
-            ["Total în ultimele 7 zile", `${stats.sevenDayDurationMinutes ?? 0} min · ${stats.sevenDaySessionCount ?? 0} sesiuni`],
-            ["Cardio / rezistență · 7 zile", `${stats.sevenDayCardioMinutes ?? 0} / ${stats.sevenDayResistanceMinutes ?? 0} min`]
+            ["Sessions logged today · UTC", `${stats.todaySessionCount ?? 0} sessions`],
+            ["Time logged today · UTC", `${stats.todayDurationMinutes ?? 0} min`],
+            ["Total over last 7 days", `${stats.sevenDayDurationMinutes ?? 0} min · ${stats.sevenDaySessionCount ?? 0} sessions`],
+            ["Cardio / resistance · 7 days", `${stats.sevenDayCardioMinutes ?? 0} / ${stats.sevenDayResistanceMinutes ?? 0} min`]
         ];
         document.getElementById("dailyOverviewGrid").replaceChildren(...items.map(([label, value]) => {
             const card = document.createElement("div");
@@ -173,7 +173,7 @@ class ExerciseManager {
             const key = date.toISOString().slice(0, 10);
             const sessions = this.sessions.filter(item => new Date(item.startedAt).toISOString().slice(0, 10) === key);
             const minutes = type => sessions.filter(item => item.exerciseType === type).reduce((sum, item) => sum + item.durationMinutes, 0);
-            week.push({label: date.toLocaleDateString("ro-RO", {weekday: "short", day: "2-digit", timeZone: "UTC"}), cardio: minutes("TREADMILL") + minutes("CYCLE_ERGOMETER"), resistance: minutes("RESISTANCE_DEVICE"), other: minutes("OTHER")});
+            week.push({label: date.toLocaleDateString("en-GB", {weekday: "short", day: "2-digit", timeZone: "UTC"}), cardio: minutes("TREADMILL") + minutes("CYCLE_ERGOMETER"), resistance: minutes("RESISTANCE_DEVICE"), other: minutes("OTHER")});
         }
         const hasData = week.some(day => day.cardio || day.resistance || day.other);
         canvas.hidden = !hasData || typeof Chart === "undefined";
@@ -186,13 +186,13 @@ class ExerciseManager {
                 datasets: [
                     {label: "Cardio · min", data: week.map(day => day.cardio), backgroundColor: "#10b981"},
                     {label: "ARED · min", data: week.map(day => day.resistance), backgroundColor: "#00f0ff"},
-                    {label: "Alte sesiuni · min", data: week.map(day => day.other), backgroundColor: "#f59e0b"}
+                    {label: "Other sessions · min", data: week.map(day => day.other), backgroundColor: "#f59e0b"}
                 ]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                scales: {x: {stacked: true, ticks: {color: "#8892b0"}, grid: {color: "#233554"}}, y: {stacked: true, beginAtZero: true, title: {display: true, text: "Minute înregistrate", color: "#8892b0"}, ticks: {color: "#8892b0"}, grid: {color: "#233554"}}},
+                scales: {x: {stacked: true, ticks: {color: "#8892b0"}, grid: {color: "#233554"}}, y: {stacked: true, beginAtZero: true, title: {display: true, text: "Recorded minutes", color: "#8892b0"}, ticks: {color: "#8892b0"}, grid: {color: "#233554"}}},
                 plugins: {legend: {labels: {color: "#e2e8f0"}}}
             }
         });
@@ -202,28 +202,28 @@ class ExerciseManager {
         const fromValue = document.getElementById("historyFrom").value;
         const toValue = document.getElementById("historyTo").value;
         if (fromValue && toValue && fromValue > toValue) {
-            this.showMessage("Data «De la» trebuie să fie înaintea datei «Până la».", true);
+            this.showMessage("The 'From' date must be before the 'To' date.", true);
             return;
         }
         const from = fromValue ? new Date(`${fromValue}T00:00:00`).toISOString() : undefined;
         const to = toValue ? new Date(`${toValue}T23:59:59.999`).toISOString() : undefined;
         const list = document.getElementById("workoutHistoryList");
-        list.textContent = "Se încarcă istoricul…";
+        list.textContent = "Loading history…";
         try {
             this.renderHistory(await window.apiService.getExerciseSessions({from, to}));
         } catch (error) {
-            list.textContent = error.message || "Nu s-a putut încărca istoricul.";
+            list.textContent = error.message || "Could not load history.";
         }
     }
 
     async renderHistory(sessions) {
         const container = document.getElementById("workoutHistoryList");
         if (!sessions.length) {
-            container.innerHTML = '<div class="subtle">Nu există sesiuni înregistrate pentru perioada selectată.</div>';
+            container.innerHTML = '<div class="subtle">No sessions recorded for the selected period.</div>';
             return;
         }
-        const labels = {TREADMILL: "Treadmill · T2 / COLBERT", CYCLE_ERGOMETER: "Cicluergometru · CEVIS", RESISTANCE_DEVICE: "Rezistență · ARED", OTHER: "Alt exercițiu"};
-        const intensities = {LOW: "scăzut", MODERATE: "moderat", HIGH: "ridicat"};
+        const labels = {TREADMILL: "Treadmill · T2 / COLBERT", CYCLE_ERGOMETER: "Cycle Ergometer · CEVIS", RESISTANCE_DEVICE: "Resistance · ARED", OTHER: "Other exercise"};
+        const intensities = {LOW: "low", MODERATE: "moderate", HIGH: "high"};
         container.replaceChildren(...sessions.map(session => {
             const row = document.createElement("details");
             row.className = "workout-row";
@@ -239,15 +239,15 @@ class ExerciseManager {
             details.className = "subtle";
             details.style.marginTop = "8px";
             const parts = [
-                new Date(session.startedAt).toLocaleString("ro-RO"),
-                session.intensity ? `Efort raportat: ${intensities[session.intensity] || session.intensity.toLowerCase()}` : null,
-                session.averageHeartRate != null ? `Puls mediu: ${session.averageHeartRate} bpm` : null,
-                session.maximumHeartRate != null ? `Puls maxim: ${session.maximumHeartRate} bpm` : null,
-                session.distanceKm != null ? `Distanță: ${session.distanceKm} km` : null,
-                session.speedKph != null ? `Viteză: ${session.speedKph} km/h` : null,
+                new Date(session.startedAt).toLocaleString("en-GB"),
+                session.intensity ? `Reported effort: ${intensities[session.intensity] || session.intensity.toLowerCase()}` : null,
+                session.averageHeartRate != null ? `Avg heart rate: ${session.averageHeartRate} bpm` : null,
+                session.maximumHeartRate != null ? `Max heart rate: ${session.maximumHeartRate} bpm` : null,
+                session.distanceKm != null ? `Distance: ${session.distanceKm} km` : null,
+                session.speedKph != null ? `Speed: ${session.speedKph} km/h` : null,
                 session.workloadWatts != null ? `Workload: ${session.workloadWatts} W` : null,
-                session.resistanceLoadKg != null ? `Încărcare raportată: ${session.resistanceLoadKg} kg` : null,
-                session.setCount != null ? `${session.setCount} seturi × ${session.repetitionCount} repetări` : null,
+                session.resistanceLoadKg != null ? `Reported load: ${session.resistanceLoadKg} kg` : null,
+                session.setCount != null ? `${session.setCount} sets × ${session.repetitionCount} reps` : null,
                 session.notes || null
             ].filter(Boolean);
             details.textContent = parts.join(" · ");

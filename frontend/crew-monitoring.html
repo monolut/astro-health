@@ -1,8 +1,158 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ASTRA Crew Monitoring</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/medical-portal.css">    <link rel="stylesheet" href="css/global-layout.css">
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ASTRA Crew Monitoring</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/medical-portal.css">
+    <link rel="stylesheet" href="css/global-layout.css">
     <link rel="stylesheet" href="css/dashboard-design-system.css">
-</head><body class="medical-console"><aside><ul class="nav-links"></ul></aside><main class="medical-main"><div class="medical-content">
-    <div class="medical-heading"><div><h2>Crew Monitoring</h2><p>Authorized roster · freshness and backend alert overview</p></div><span id="monitorSource" class="medical-source">LOADING</span></div><div id="monitorStatus" class="medical-notice" role="status">Loading monitoring records…</div>
-    <section class="medical-card"><div class="medical-filter-row"><label class="sr-only" for="crewSearch">Search crew</label><input id="crewSearch" type="search" placeholder="Search by name or ID"><label class="sr-only" for="crewStatusFilter">Status filter</label><select id="crewStatusFilter"><option value="ALL">All statuses</option><option value="RED">Critical</option><option value="YELLOW">Needs attention</option><option value="GREEN">No open alerts</option><option value="GRAY">Not available</option></select><label class="sr-only" for="crewSort">Sort roster</label><select id="crewSort"><option value="priority">Sort by priority</option><option value="updated">Sort by latest update</option></select><button id="refreshCrew" class="medical-button" type="button">Refresh roster</button></div>
-    <div class="medical-table-wrap"><table class="medical-table"><thead><tr><th>Status</th><th>Name / ID</th><th>Latest measurement</th><th>Open alerts</th><th>Last evaluation</th><th>Last update</th><th>Data freshness</th><th>Medical profile</th></tr></thead><tbody id="crewTable"><tr><td colspan="8">Loading…</td></tr></tbody></table></div></section>
-    <p class="medical-muted">RED is shown only for a backend CRITICAL alert. YELLOW means an unresolved alert or data older than 24 hours. GREEN means recent data and no unresolved alerts; it is not a medical diagnosis. Missing measures display “Not available”.</p>
-</div><section class="lwp-panel" aria-labelledby="lwpTitle"><div class="medical-heading"><div><h2 id="lwpTitle">Lone Wolf Protocol</h2><p>Crew resource rebalancing · health informed, operator approved</p></div><button id="lwpRefresh" class="medical-button" type="button">Refresh protocol</button></div><p id="lwpNotice" class="medical-notice" role="status">Loading crew operational data…</p><div id="lwpCrew" class="lwp-crew"></div><div class="lwp-columns"><section class="medical-card"><h3>Medical unavailability</h3><form id="lwpEventForm" class="lwp-form"><label>Astronaut<select name="astronautId" required></select></label><label>Reason<select name="reason"><option>INJURY</option><option>ILLNESS</option><option>FATIGUE</option><option>PSYCHOLOGICAL_STRESS</option><option>MEDICAL_EMERGENCY</option><option>OTHER</option></select></label><label>Severity<select name="severity"><option>LOW</option><option>MODERATE</option><option>HIGH</option><option>CRITICAL</option></select></label><label>Starts at<input name="startsAt" type="datetime-local" required></label><label>Expected recovery<input name="expectedRecoveryAt" type="datetime-local"></label><label>Operational restrictions<input name="operationalRestrictions" maxlength="1000"></label><label>Medical notes<textarea name="medicalNotes" maxlength="2000"></textarea></label><button class="medical-button" type="submit">Register event</button></form><div id="lwpEvents"></div></section><section class="medical-card"><h3>Operational tasks</h3><form id="lwpTaskForm" class="lwp-form"><label>Task title<input name="title" maxlength="180" required></label><label>Priority<select name="priority"><option>LOW</option><option>NORMAL</option><option>HIGH</option><option>CRITICAL</option></select></label><label>Required qualification<input name="requiredQualification" maxlength="100" placeholder="Leave blank if none"></label><label>Estimated hours<input name="estimatedHours" type="number" min="1" max="24" value="2" required></label><label>Deadline<input name="deadlineAt" type="datetime-local"></label><label>Dependencies (task IDs)<input name="dependencies" placeholder="e.g. 12, 13"></label><label>Reassignment permitted<select name="reassignmentPermitted"><option value="true">Yes</option><option value="false">No</option></select></label><label>Postponement permitted<select name="postponementPermitted"><option value="true">Yes</option><option value="false">No</option></select></label><label>Current assignee<select name="astronautId"><option value="">Unassigned</option></select></label><label>Description<textarea name="description" maxlength="1000"></textarea></label><button class="medical-button" type="submit">Add task</button></form><div id="lwpTasks"></div><button id="lwpGenerate" class="medical-button" type="button">Generate schedule proposal</button><div id="lwpSchedule"></div></section></div></section></main><script src="js/demo-data.js"></script><script src="js/api.js"></script><script src="js/auth.js"></script><script src="js/medical-portal.js"></script><script src="js/crew-monitoring.js"></script><script src="js/lone-wolf.js"></script><script src="js/global-header.js"></script></body></html>
+</head>
+<body class="medical-console">
+<aside>
+    <ul class="nav-links">
+        <li><a href="index.html">📊 Dashboard</a></li>
+        <li><a href="twin.html">🧬 Digital Twin</a></li>
+        <li><a href="telemetry.html">📈 Telemetry</a></li>
+        <li><a href="ai.html">🤖 AI Companion</a></li>
+        <li><a href="insights.html">🛡️ Insights &amp; Risks</a></li>
+        <li><a href="assessment.html">📝 Self-Assessment</a></li>
+        <li><a href="exercise.html">💪 Exercise &amp; Countermeasures</a></li>
+        <li><a href="procedures.html">🩺 Guided Procedures</a></li>
+        <li><a href="records.html">📋 Medical Records</a></li>
+        <li><a href="offline.html">🛰️ Mission Autonomy</a></li>
+        <li><a href="emergency.html">🚨 Emergency Center</a></li>
+        <li><a href="alerts.html">🔔 Smart Alerts</a></li>
+        <li class="active"><a href="medical-center.html" aria-current="page">🩺 Medical Operations</a></li>
+    </ul>
+    <div class="mode-toggle-box"><label><span>API Mode · Backend</span><input type="checkbox" id="apiModeToggle"></label></div>
+</aside>
+<main class="medical-main">
+    <div class="medical-content">
+        <div class="medical-heading">
+            <div>
+                <h2>Crew Monitoring</h2>
+                <p>Authorized roster · freshness and backend alert overview</p>
+            </div>
+            <span id="monitorSource" class="medical-source">LOADING</span>
+        </div>
+        <div id="monitorStatus" class="medical-notice" role="status">Loading monitoring records…</div>
+
+        <section class="medical-card">
+            <div class="medical-filter-row">
+                <label class="sr-only" for="crewSearch">Search crew</label>
+                <input id="crewSearch" type="search" placeholder="Search by name or ID">
+                <label class="sr-only" for="crewStatusFilter">Status filter</label>
+                <select id="crewStatusFilter">
+                    <option value="ALL">All statuses</option>
+                    <option value="RED">Critical</option>
+                    <option value="YELLOW">Needs attention</option>
+                    <option value="GREEN">No open alerts</option>
+                    <option value="GRAY">Not available</option>
+                </select>
+                <label class="sr-only" for="crewSort">Sort roster</label>
+                <select id="crewSort">
+                    <option value="priority">Sort by priority</option>
+                    <option value="updated">Sort by latest update</option>
+                </select>
+                <button id="refreshCrew" class="medical-button" type="button">Refresh roster</button>
+            </div>
+            <div class="medical-table-wrap">
+                <table class="medical-table">
+                    <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Name / ID</th>
+                        <th>Latest measurement</th>
+                        <th>Open alerts</th>
+                        <th>Last evaluation</th>
+                        <th>Last update</th>
+                        <th>Data freshness</th>
+                        <th>Medical profile</th>
+                    </tr>
+                    </thead>
+                    <tbody id="crewTable">
+                    <tr><td colspan="8">Loading…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <p class="medical-muted">RED is shown only for a backend CRITICAL alert. YELLOW means an unresolved alert or data older than 24 hours. GREEN means recent data and no unresolved alerts; it is not a medical diagnosis. Missing measures display “Not available”.</p>
+    </div>
+
+    <section class="lwp-panel" aria-labelledby="lwpTitle">
+        <div class="medical-heading">
+            <div>
+                <h2 id="lwpTitle">Lone Wolf Protocol</h2>
+                <p>Crew resource rebalancing · health informed, operator approved</p>
+            </div>
+            <button id="lwpRefresh" class="medical-button" type="button">Refresh protocol</button>
+        </div>
+        <p id="lwpNotice" class="medical-notice" role="status">Loading crew operational data…</p>
+        <div id="lwpCrew" class="lwp-crew"></div>
+        <div class="lwp-columns">
+            <section class="medical-card">
+                <h3>Medical unavailability</h3>
+                <form id="lwpEventForm" class="lwp-form">
+                    <label>Astronaut<select name="astronautId" required></select></label>
+                    <label>Reason<select name="reason">
+                        <option value="INJURY">Injury</option>
+                        <option value="ILLNESS">Illness</option>
+                        <option value="FATIGUE">Fatigue</option>
+                        <option value="PSYCHOLOGICAL_STRESS">Psychological stress</option>
+                        <option value="MEDICAL_EMERGENCY">Medical emergency</option>
+                        <option value="OTHER">Other</option>
+                    </select></label>
+                    <label>Severity<select name="severity">
+                        <option value="LOW">Low</option>
+                        <option value="MODERATE">Moderate</option>
+                        <option value="HIGH">High</option>
+                        <option value="CRITICAL">Critical</option>
+                    </select></label>
+                    <label>Starts at<input name="startsAt" type="datetime-local" required></label>
+                    <label>Expected recovery<input name="expectedRecoveryAt" type="datetime-local"></label>
+                    <label>Operational restrictions<input name="operationalRestrictions" maxlength="1000" placeholder="e.g. EVA restricted"></label>
+                    <label>Medical notes<textarea name="medicalNotes" maxlength="2000" placeholder="Optional clinical observations…"></textarea></label>
+                    <button class="medical-button" type="submit">Register event</button>
+                </form>
+                <div id="lwpEvents"></div>
+            </section>
+
+            <section class="medical-card">
+                <h3>Operational tasks</h3>
+                <form id="lwpTaskForm" class="lwp-form">
+                    <label>Task title<input name="title" maxlength="180" required placeholder="e.g. Solar array inspection"></label>
+                    <label>Priority<select name="priority">
+                        <option value="LOW">Low</option>
+                        <option value="NORMAL">Normal</option>
+                        <option value="HIGH">High</option>
+                        <option value="CRITICAL">Critical</option>
+                    </select></label>
+                    <label>Required qualification<input name="requiredQualification" maxlength="100" placeholder="Leave blank if none"></label>
+                    <label>Estimated hours<input name="estimatedHours" type="number" min="1" max="24" value="2" required></label>
+                    <label>Deadline<input name="deadlineAt" type="datetime-local"></label>
+                    <label>Dependencies (task IDs)<input name="dependencies" placeholder="e.g. 12, 13"></label>
+                    <label>Reassignment permitted<select name="reassignmentPermitted"><option value="true">Yes</option><option value="false">No</option></select></label>
+                    <label>Postponement permitted<select name="postponementPermitted"><option value="true">Yes</option><option value="false">No</option></select></label>
+                    <label>Current assignee<select name="astronautId"><option value="">Unassigned</option></select></label>
+                    <label>Description<textarea name="description" maxlength="1000" placeholder="Task details…"></textarea></label>
+                    <button class="medical-button" type="submit">Add task</button>
+                </form>
+                <div id="lwpTasks"></div>
+                <button id="lwpGenerate" class="medical-button" type="button">Generate schedule proposal</button>
+                <div id="lwpSchedule"></div>
+            </section>
+        </div>
+    </section>
+</main>
+<script src="js/demo-data.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/medical-portal.js"></script>
+<script src="js/crew-monitoring.js"></script>
+<script src="js/lone-wolf.js"></script>
+<script src="js/global-header.js"></script>
+</body>
+</html>

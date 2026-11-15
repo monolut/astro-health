@@ -61,6 +61,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/doctor/alerts/**")
                         .hasRole("DOCTOR")
 
+                        .requestMatchers("/api/v1/astronauts/*/nasa/import")
+                        .hasRole("DOCTOR")
+
                         .requestMatchers("/api/v1/doctors/me/**")
                         .hasRole("DOCTOR")
 

@@ -3,8 +3,8 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
 const MODEL_CONFIG = {
-    suit: {url:'assets/models/astronaut-digital-twin.glb', title:'Full body overview', eyebrow:'ASTRONAUT SUIT · GLB', loading:'Loading astronaut suit'},
-    anatomy: {url:'assets/models/astronaut-skeleton.glb', title:'Skeleton and anatomy overview', eyebrow:'SKELETON MODEL · GLB', loading:'Loading skeleton model'}
+    suit: {url: 'assets/models/astronaut-digital-twin.glb', title: 'Full body overview', eyebrow: 'ASTRONAUT SUIT · GLB', loading: 'Loading astronaut suit'},
+    anatomy: {url: 'assets/models/astronaut-skeleton.glb', title: 'Skeleton and anatomy overview', eyebrow: 'SKELETON MODEL · GLB', loading: 'Loading skeleton model'}
 };
 const METRICS = {
     HEART_RATE: ['Heart rate', 'bpm'], RESTING_HEART_RATE: ['Resting heart rate', 'bpm'],
@@ -18,10 +18,10 @@ const METRICS = {
 };
 
 const REGIONS = [
-    {id:'HEAD_BRAIN', title:'Head & brain', icon:'◉', metricTypes:['SLEEP_DURATION','SLEEP_QUALITY','RECOVERY_SCORE','STRESS_LEVEL','FATIGUE_LEVEL'], point:[0,.9,0]},
-    {id:'HEART', title:'Heart zone', icon:'♥', metricTypes:['HEART_RATE','RESTING_HEART_RATE','BLOOD_PRESSURE_SYSTOLIC','BLOOD_PRESSURE_DIASTOLIC'], point:[-.06,.69,.13]},
-    {id:'LUNGS', title:'Lungs', icon:'⌁', metricTypes:['SPO2','RESPIRATORY_RATE'], point:[.1,.72,.13]},
-    {id:'SKELETAL', title:'Skeleton', icon:'⌘', metricTypes:['BONE_DENSITY','MUSCLE_MASS','POST_EXERCISE_RECOVERY'], point:[0,.46,0]}
+    {id: 'HEAD_BRAIN', title: 'Head & brain', icon: '◉', metricTypes: ['SLEEP_DURATION', 'SLEEP_QUALITY', 'RECOVERY_SCORE', 'STRESS_LEVEL', 'FATIGUE_LEVEL'], point: [0, .9, 0]},
+    {id: 'HEART', title: 'Heart zone', icon: '♥', metricTypes: ['HEART_RATE', 'RESTING_HEART_RATE', 'BLOOD_PRESSURE_SYSTOLIC', 'BLOOD_PRESSURE_DIASTOLIC'], point: [-.06, .69, .13]},
+    {id: 'LUNGS', title: 'Lungs', icon: '⌁', metricTypes: ['SPO2', 'RESPIRATORY_RATE'], point: [.1, .72, .13]},
+    {id: 'SKELETAL', title: 'Skeleton', icon: '⌘', metricTypes: ['BONE_DENSITY', 'MUSCLE_MASS', 'POST_EXERCISE_RECOVERY'], point: [0, .46, 0]}
 ];
 
 class DigitalTwinManager {
@@ -64,20 +64,20 @@ class DigitalTwinManager {
         this.scene = new THREE.Scene();
         this.camera = new THREE.PerspectiveCamera(36, width / height, .01, 100);
         this.camera.position.set(0, 0, 4.4);
-        this.renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:'high-performance'});
+        this.renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, powerPreference: 'high-performance'});
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
         this.renderer.toneMappingExposure = 1.15;
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
         this.renderer.setSize(width, height);
-        this.renderer.domElement.setAttribute('aria-label','Interactive 3D astronaut model. Drag to rotate and scroll to zoom.');
+        this.renderer.domElement.setAttribute('aria-label', 'Interactive 3D astronaut model. Drag to rotate and scroll to zoom.');
         this.container.prepend(this.renderer.domElement);
 
         this.scene.add(new THREE.HemisphereLight(0xcbeaff, 0x101926, 2.0));
-        const key = new THREE.DirectionalLight(0xfff2dc, 3.1); key.position.set(2.8,4.5,4); this.scene.add(key);
-        const fill = new THREE.DirectionalLight(0x60dcf0, 2.2); fill.position.set(-3,1.5,2); this.scene.add(fill);
-        const rim = new THREE.DirectionalLight(0x377dd0, 3.2); rim.position.set(-2,2,-4); this.scene.add(rim);
-        const floorGlow = new THREE.PointLight(0x17aac4, 1.0, 6); floorGlow.position.set(0,-1.2,1.3); this.scene.add(floorGlow);
+        const key = new THREE.DirectionalLight(0xfff2dc, 3.1); key.position.set(2.8, 4.5, 4); this.scene.add(key);
+        const fill = new THREE.DirectionalLight(0x60dcf0, 2.2); fill.position.set(-3, 1.5, 2); this.scene.add(fill);
+        const rim = new THREE.DirectionalLight(0x377dd0, 3.2); rim.position.set(-2, 2, -4); this.scene.add(rim);
+        const floorGlow = new THREE.PointLight(0x17aac4, 1.0, 6); floorGlow.position.set(0, -1.2, 1.3); this.scene.add(floorGlow);
 
         this.controls = new OrbitControls(this.camera, this.renderer.domElement);
         this.controls.enableDamping = true;
@@ -86,7 +86,7 @@ class DigitalTwinManager {
         this.controls.minDistance = 2.2;
         this.controls.maxDistance = 7;
         this.controls.maxPolarAngle = Math.PI * .84;
-        this.controls.target.set(0,0,0);
+        this.controls.target.set(0, 0, 0);
         this.controls.update();
         this.loadModel();
         this.animate = this.animate.bind(this);
@@ -130,11 +130,11 @@ class DigitalTwinManager {
             this.scene.add(this.model);
             this.buildScanner();
             this.mixer = new THREE.AnimationMixer(this.model);
-            this.controls.minDistance=Math.max(this.modelSize.y*.34,.75);
-            this.controls.maxDistance=Math.max(this.getFitDistance()*2.3,this.controls.minDistance+1);
+            this.controls.minDistance = Math.max(this.modelSize.y * .34, .75);
+            this.controls.maxDistance = Math.max(this.getFitDistance() * 2.3, this.controls.minDistance + 1);
             // The source only has walk cycles; leave them off to avoid an artificial clinical readout.
             this.camera.position.set(0, this.modelSize.y * .025, this.getFitDistance());
-            this.controls.target.set(0,0,0);
+            this.controls.target.set(0, 0, 0);
             this.controls.enabled = true;
             this.controls.update();
             this.isModelLoading = false;
@@ -162,7 +162,7 @@ class DigitalTwinManager {
                 button.setAttribute('aria-pressed', String(active));
             });
             document.getElementById('twinSelectionMode').textContent = 'FULL BODY';
-            this.animateCameraTo(this.camera.position.clone(), new THREE.Vector3(0,0,0), this.reducedMotion ? 0 : 850);
+            this.animateCameraTo(this.camera.position.clone(), new THREE.Vector3(0, 0, 0), this.reducedMotion ? 0 : 850);
         }, undefined, error => {
             if (token !== this.loadToken) return;
             this.isModelLoading = false;
@@ -255,32 +255,32 @@ class DigitalTwinManager {
     }
 
     setMeshHover(mesh) {
-        if (mesh===this.hoveredMesh) return;
+        if (mesh === this.hoveredMesh) return;
         this.clearMeshHover();
         if (!mesh?.material) return;
-        this.hoveredMesh=mesh;
-        this.hoveredMeshMaterial=mesh.material;
-        const brighten=material=>{
-            const highlighted=material.clone();
-            if (highlighted.color) highlighted.color.lerp(new THREE.Color(0x71f2ff),.24);
+        this.hoveredMesh = mesh;
+        this.hoveredMeshMaterial = mesh.material;
+        const brighten = material => {
+            const highlighted = material.clone();
+            if (highlighted.color) highlighted.color.lerp(new THREE.Color(0x71f2ff), .24);
             if (highlighted.emissive) {
                 highlighted.emissive.set(0x16a6b8);
-                highlighted.emissiveIntensity=Math.max(highlighted.emissiveIntensity||0,.55);
+                highlighted.emissiveIntensity = Math.max(highlighted.emissiveIntensity || 0, .55);
             }
             return highlighted;
         };
-        mesh.material=Array.isArray(mesh.material)?mesh.material.map(brighten):brighten(mesh.material);
+        mesh.material = Array.isArray(mesh.material) ? mesh.material.map(brighten) : brighten(mesh.material);
     }
 
     clearMeshHover() {
         if (!this.hoveredMesh) return;
-        const highlighted=this.hoveredMesh.material;
-        this.hoveredMesh.material=this.hoveredMeshMaterial;
-        for (const material of (Array.isArray(highlighted)?highlighted:[highlighted])) {
-            if (material!==this.hoveredMeshMaterial) material?.dispose();
+        const highlighted = this.hoveredMesh.material;
+        this.hoveredMesh.material = this.hoveredMeshMaterial;
+        for (const material of (Array.isArray(highlighted) ? highlighted : [highlighted])) {
+            if (material !== this.hoveredMeshMaterial) material?.dispose();
         }
-        this.hoveredMesh=null;
-        this.hoveredMeshMaterial=null;
+        this.hoveredMesh = null;
+        this.hoveredMeshMaterial = null;
     }
 
     buildScanner() {
@@ -291,32 +291,32 @@ class DigitalTwinManager {
         const center = this.modelBox.getCenter(new THREE.Vector3());
         const front = center.z;
         const anatomyScan = this.activeModelId === 'anatomy';
-        const railMaterial = new THREE.MeshBasicMaterial({color:0x51e6f4,transparent:true,opacity:.38,depthTest:false,toneMapped:false});
-        const ringMaterial = new THREE.MeshBasicMaterial({color:anatomyScan?0x9aaaff:0x8af7ff,transparent:true,opacity:.9,depthTest:false,toneMapped:false});
-        const glowMaterial = new THREE.MeshBasicMaterial({color:anatomyScan?0x6257ff:0x27d7eb,transparent:true,opacity:.18,depthTest:false,toneMapped:false,blending:THREE.AdditiveBlending});
+        const railMaterial = new THREE.MeshBasicMaterial({color: 0x51e6f4, transparent: true, opacity: .38, depthTest: false, toneMapped: false});
+        const ringMaterial = new THREE.MeshBasicMaterial({color: anatomyScan ? 0x9aaaff : 0x8af7ff, transparent: true, opacity: .9, depthTest: false, toneMapped: false});
+        const glowMaterial = new THREE.MeshBasicMaterial({color: anatomyScan ? 0x6257ff : 0x27d7eb, transparent: true, opacity: .18, depthTest: false, toneMapped: false, blending: THREE.AdditiveBlending});
         this.scanGroup = new THREE.Group();
         if (this.activeModelId === 'suit') {
-            const railX = Math.max(this.modelSize.x,this.modelSize.z) * .62;
-            for (const x of [center.x-railX,center.x+railX]) {
-                const rail = new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,this.modelSize.y*1.04,10),railMaterial.clone());
-                rail.position.set(x,center.y,front);
-                rail.renderOrder=8;
+            const railX = Math.max(this.modelSize.x, this.modelSize.z) * .62;
+            for (const x of [center.x - railX, center.x + railX]) {
+                const rail = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, this.modelSize.y * 1.04, 10), railMaterial.clone());
+                rail.position.set(x, center.y, front);
+                rail.renderOrder = 8;
                 this.scanGroup.add(rail);
             }
         }
-        const radius = Math.max(this.modelSize.x,this.modelSize.z) * .61 + .035;
+        const radius = Math.max(this.modelSize.x, this.modelSize.z) * .61 + .035;
         this.scanLine = new THREE.Group();
-        this.scanLine.position.set(center.x,this.modelBox.max.y,center.z);
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(radius,.012,10,80),ringMaterial);
-        ring.rotation.x=Math.PI/2;
-        ring.renderOrder=9;
-        const glow = new THREE.Mesh(new THREE.TorusGeometry(radius,.04,8,80),glowMaterial);
-        glow.rotation.x=Math.PI/2;
-        glow.renderOrder=8;
-        this.scanLine.add(glow,ring);
+        this.scanLine.position.set(center.x, this.modelBox.max.y, center.z);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, .012, 10, 80), ringMaterial);
+        ring.rotation.x = Math.PI / 2;
+        ring.renderOrder = 9;
+        const glow = new THREE.Mesh(new THREE.TorusGeometry(radius, .04, 8, 80), glowMaterial);
+        glow.rotation.x = Math.PI / 2;
+        glow.renderOrder = 8;
+        this.scanLine.add(glow, ring);
         this.scanGroup.add(this.scanLine);
         this.scene.add(this.scanGroup);
-        this.scanPhase=0;
+        this.scanPhase = 0;
     }
 
     disposeCurrentModel() {
@@ -377,9 +377,9 @@ class DigitalTwinManager {
         this.container?.addEventListener('pointerdown', event => this.onPointerDown(event));
         this.container?.addEventListener('pointerleave', () => {
             this.clearMeshHover();
-            this.container.style.cursor='grab';
+            this.container.style.cursor = 'grab';
         });
-        window.addEventListener('pagehide', () => this.dispose(), {once:true});
+        window.addEventListener('pagehide', () => this.dispose(), {once: true});
     }
 
     renderRegions() {
@@ -422,21 +422,21 @@ class DigitalTwinManager {
         const vitals = typeof DEMO_DATA !== 'undefined' ? DEMO_DATA.vitals?.[astronaut?.id] : null;
         if (!vitals) return [];
         const values = [
-            ['HEART_RATE',vitals.heartRate],['SPO2',vitals.spo2],['BODY_TEMPERATURE',vitals.temperature],
-            ['BONE_DENSITY',vitals.boneDensity],['RESPIRATORY_RATE',vitals.respiratoryRate]
+            ['HEART_RATE', vitals.heartRate], ['SPO2', vitals.spo2], ['BODY_TEMPERATURE', vitals.temperature],
+            ['BONE_DENSITY', vitals.boneDensity], ['RESPIRATORY_RATE', vitals.respiratoryRate]
         ];
         if (vitals.bloodPressure?.value) {
             const parts = String(vitals.bloodPressure.value).split('/');
-            values.push(['BLOOD_PRESSURE_SYSTOLIC',{value:parts[0],unit:'mmHg'}],['BLOOD_PRESSURE_DIASTOLIC',{value:parts[1],unit:'mmHg'}]);
+            values.push(['BLOOD_PRESSURE_SYSTOLIC', {value: parts[0], unit: 'mmHg'}], ['BLOOD_PRESSURE_DIASTOLIC', {value: parts[1], unit: 'mmHg'}]);
         }
-        return values.filter(([,metric]) => metric && metric.value != null).map(([metricType,metric]) => ({metricType,value:metric.value,unit:metric.unit,measuredAt:null,source:'DEMO'}));
+        return values.filter(([, metric]) => metric && metric.value != null).map(([metricType, metric]) => ({metricType, value: metric.value, unit: metric.unit, measuredAt: null, source: 'DEMO'}));
     }
 
     setDataState(state, message) {
         this.dataSource = state;
         const badge = document.getElementById('twinSourceBadge');
         badge.className = `twin-data-badge ${state === 'demo' ? 'demo' : ''} ${state === 'error' ? 'error' : ''}`;
-        badge.textContent = ({live:'LIVE DATA',demo:'DEMO DATA',loading:'LOADING',unavailable:'NO DATA',error:'API ERROR'})[state] || 'NO DATA';
+        badge.textContent = ({live: 'LIVE DATA', demo: 'DEMO DATA', loading: 'LOADING', unavailable: 'NO DATA', error: 'API ERROR'})[state] || 'NO DATA';
         document.getElementById('twinDataStatus').textContent = message;
     }
 
@@ -462,12 +462,12 @@ class DigitalTwinManager {
         const host = document.getElementById('twinMetricPanel');
         if (!host) return;
         const types = region?.metricTypes || [...new Set(REGIONS.flatMap(item => item.metricTypes))];
-        const metrics = this.latest.filter(metric => types.includes(metric.metricType)).sort((a,b) => new Date(b.measuredAt) - new Date(a.measuredAt));
+        const metrics = this.latest.filter(metric => types.includes(metric.metricType)).sort((a, b) => new Date(b.measuredAt) - new Date(a.measuredAt));
         const byType = new Map();
         for (const metric of metrics) if (!byType.has(metric.metricType)) byType.set(metric.metricType, metric);
-        const cards = [...byType.entries()].map(([type,metric]) => {
-            const [label,defaultUnit] = METRICS[type] || [type.replaceAll('_',' ').toLowerCase(),''];
-            const value = metric.value == null ? '—' : Number.isFinite(Number(metric.value)) ? Number(metric.value).toLocaleString(undefined,{maximumFractionDigits:2}) : String(metric.value);
+        const cards = [...byType.entries()].map(([type, metric]) => {
+            const [label, defaultUnit] = METRICS[type] || [type.replaceAll('_', ' ').toLowerCase(), ''];
+            const value = metric.value == null ? '—' : Number.isFinite(Number(metric.value)) ? Number(metric.value).toLocaleString(undefined, {maximumFractionDigits: 2}) : String(metric.value);
             const source = metric.source ? ` · ${metric.source}` : '';
             return `<div class="twin-metric-card"><span>${label}</span><strong>${value}${metric.unit || defaultUnit ? ` ${metric.unit || defaultUnit}` : ''}</strong><small>${this.formatTime(metric.measuredAt)}${source}</small></div>`;
         }).join('');
@@ -476,14 +476,14 @@ class DigitalTwinManager {
             : this.dataSource === 'unavailable' ? 'Sign in with an astronaut account to access personal measurements.' : 'No data available for this region.';
         const trends = this.renderTrend(types);
         host.innerHTML = `<div class="twin-metric-heading"><strong>${region ? this.escape(region.title) : 'Latest available measurements'}</strong><small>${this.dataSource === 'demo' ? 'DEMO' : this.latest.length ? `${this.latest.length} latest records` : ''}</small></div>${cards ? `<div class="twin-metric-grid">${cards}</div>${trends}` : `<div class="twin-empty-state"><span aria-hidden="true">ⓘ</span><span>${noData}</span></div>`}`;
-        const timestampedMetric = this.latest.filter(metric => metric.measuredAt && !Number.isNaN(new Date(metric.measuredAt).getTime())).reduce((latest,item) => !latest || new Date(item.measuredAt) > new Date(latest.measuredAt) ? item : latest, null);
+        const timestampedMetric = this.latest.filter(metric => metric.measuredAt && !Number.isNaN(new Date(metric.measuredAt).getTime())).reduce((latest, item) => !latest || new Date(item.measuredAt) > new Date(latest.measuredAt) ? item : latest, null);
         document.getElementById('twinLastUpdated').textContent = this.latest.length
             ? `Latest measurement: ${this.formatTime(timestampedMetric?.measuredAt)} · Source: ${this.dataSource === 'demo' ? 'DEMO' : 'ASTRA backend'}`
             : this.dataSource === 'error' ? 'Could not connect to the health records service.' : 'No measurement timestamp available.';
     }
 
     renderTrend(types) {
-        const series = this.history.filter(metric => types.includes(metric.metricType) && Number.isFinite(Number(metric.value))).sort((a,b)=>new Date(a.measuredAt)-new Date(b.measuredAt));
+        const series = this.history.filter(metric => types.includes(metric.metricType) && Number.isFinite(Number(metric.value))).sort((a, b) => new Date(a.measuredAt) - new Date(b.measuredAt));
         if (!series.length) return '';
         const first = series[0], last = series.at(-1);
         const direction = Number(last.value) > Number(first.value) ? 'increased' : Number(last.value) < Number(first.value) ? 'decreased' : 'was unchanged';
@@ -495,11 +495,11 @@ class DigitalTwinManager {
 
     formatTime(value) {
         if (!value || Number.isNaN(new Date(value).getTime())) return 'Timestamp unavailable';
-        return new Intl.DateTimeFormat('en',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value));
+        return new Intl.DateTimeFormat('en', {dateStyle: 'medium', timeStyle: 'short'}).format(new Date(value));
     }
 
     escape(value) {
-        return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+        return String(value ?? '').replace(/[&<>"']/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
     }
 
     onPointerMove(event) {
@@ -508,11 +508,11 @@ class DigitalTwinManager {
             this.clearMeshHover();
             return;
         }
-        const hit=this.getModelHit(event);
-        const region=this.getRegionForHit(hit);
-        const activeTarget=this.activeModelId==='suit'?Boolean(hit):Boolean(region);
-        const overModel=Boolean(hit);
-        this.setMeshHover(activeTarget?hit?.object||null:null);
+        const hit = this.getModelHit(event);
+        const region = this.getRegionForHit(hit);
+        const activeTarget = this.activeModelId === 'suit' ? Boolean(hit) : Boolean(region);
+        const overModel = Boolean(hit);
+        this.setMeshHover(activeTarget ? hit?.object || null : null);
         this.container.style.cursor = hit && !activeTarget ? 'not-allowed' : activeTarget ? 'pointer' : 'grab';
         const hint = document.getElementById('twinInteractionHint');
         if (hint) hint.textContent = this.activeModelId === 'suit'
@@ -522,10 +522,10 @@ class DigitalTwinManager {
 
     onPointerDown(event) {
         if (!this.model || this.isModelLoading || event.button !== 0 || event.target.closest('button')) return;
-        const start = {x:event.clientX,y:event.clientY};
+        const start = {x: event.clientX, y: event.clientY};
         const finish = up => {
-            window.removeEventListener('pointerup',finish);
-            if (Math.hypot(up.clientX-start.x,up.clientY-start.y)>6) return;
+            window.removeEventListener('pointerup', finish);
+            if (Math.hypot(up.clientX - start.x, up.clientY - start.y) > 6) return;
             if (this.activeModelId === 'suit' && this.getModelHit(up)) {
                 this.selectRegion(null);
                 this.loadModel('anatomy');
@@ -534,16 +534,16 @@ class DigitalTwinManager {
             const region = this.getPointerRegion(up);
             if (region) this.selectRegion(region.id);
         };
-        window.addEventListener('pointerup',finish,{once:true});
+        window.addEventListener('pointerup', finish, {once: true});
     }
 
     getModelHit(event) {
         if (!this.model || !this.renderer) return null;
         const rect = this.renderer.domElement.getBoundingClientRect();
         if (!rect.width || !rect.height || event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) return null;
-        this.pointer.set(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
-        this.raycaster.setFromCamera(this.pointer,this.camera);
-        return this.raycaster.intersectObject(this.model,true).find(item=>item.object.isMesh && !item.object.userData.astraOutline) || null;
+        this.pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+        this.raycaster.setFromCamera(this.pointer, this.camera);
+        return this.raycaster.intersectObject(this.model, true).find(item => item.object.isMesh && !item.object.userData.astraOutline) || null;
     }
 
     getPointerRegion(event) {
@@ -578,74 +578,74 @@ class DigitalTwinManager {
         if (!hit) return null;
         if (this.activeModelId === 'anatomy' && hit.object.userData.astraAbdominalOrg) return null;
         const point = hit.point;
-        const y = (point.y-this.modelBox.min.y)/this.modelSize.y;
-        const x = (point.x-this.modelBox.getCenter(new THREE.Vector3()).x)/Math.max(this.modelSize.x,.001);
-        if (y > .81) return REGIONS.find(region=>region.id==='HEAD_BRAIN');
+        const y = (point.y - this.modelBox.min.y) / this.modelSize.y;
+        const x = (point.x - this.modelBox.getCenter(new THREE.Vector3()).x) / Math.max(this.modelSize.x, .001);
+        if (y > .81) return REGIONS.find(region => region.id === 'HEAD_BRAIN');
         if (y > .58 && y <= .81) return Math.abs(x) > .075
-            ? REGIONS.find(region=>region.id==='LUNGS')
-            : REGIONS.find(region=>region.id==='HEART');
-        if (this.activeModelId==='anatomy' && y >= .31 && y < .60 && Math.abs(x) < .24) return null;
-        return REGIONS.find(region=>region.id==='SKELETAL');
+            ? REGIONS.find(region => region.id === 'LUNGS')
+            : REGIONS.find(region => region.id === 'HEART');
+        if (this.activeModelId === 'anatomy' && y >= .31 && y < .60 && Math.abs(x) < .24) return null;
+        return REGIONS.find(region => region.id === 'SKELETAL');
     }
 
-    animateCameraTo(position,target,duration) {
+    animateCameraTo(position, target, duration) {
         if (!this.controls) return;
         if (!duration) { this.camera.position.copy(position); this.controls.target.copy(target); this.controls.update(); return; }
-        this.cameraTween={fromPosition:this.camera.position.clone(),toPosition:position,fromTarget:this.controls.target.clone(),toTarget:target,start:performance.now(),duration};
+        this.cameraTween = {fromPosition: this.camera.position.clone(), toPosition: position, fromTarget: this.controls.target.clone(), toTarget: target, start: performance.now(), duration};
     }
 
     setCamera(view) {
         if (!this.model) return;
-        const target = new THREE.Vector3(0,0,0);
+        const target = new THREE.Vector3(0, 0, 0);
         const d = this.getFitDistance();
-        const positions={front:new THREE.Vector3(0,0,d),side:new THREE.Vector3(d,0,0),back:new THREE.Vector3(0,0,-d),reset:new THREE.Vector3(0,this.modelSize.y*.04,d)};
-        this.animateCameraTo(positions[view] || positions.reset,target,this.reducedMotion?0:650);
-        this.selectedRegion=null;
-        document.getElementById('twinSelectionMode').textContent='FULL BODY';
-        document.querySelectorAll('[data-region]').forEach(button=>{button.classList.remove('active');button.setAttribute('aria-pressed','false');});
-        document.getElementById('twinSelectedLabel').textContent=MODEL_CONFIG[this.activeModelId].title;
-        document.getElementById('dt-sys-title').textContent='Body systems';
-        document.getElementById('dt-sys-status').textContent='Select a body region to review relevant measurements.'; this.renderMetrics();
+        const positions = {front: new THREE.Vector3(0, 0, d), side: new THREE.Vector3(d, 0, 0), back: new THREE.Vector3(0, 0, -d), reset: new THREE.Vector3(0, this.modelSize.y * .04, d)};
+        this.animateCameraTo(positions[view] || positions.reset, target, this.reducedMotion ? 0 : 650);
+        this.selectedRegion = null;
+        document.getElementById('twinSelectionMode').textContent = 'FULL BODY';
+        document.querySelectorAll('[data-region]').forEach(button => { button.classList.remove('active'); button.setAttribute('aria-pressed', 'false'); });
+        document.getElementById('twinSelectedLabel').textContent = MODEL_CONFIG[this.activeModelId].title;
+        document.getElementById('dt-sys-title').textContent = 'Body systems';
+        document.getElementById('dt-sys-status').textContent = 'Select a body region to review relevant measurements.'; this.renderMetrics();
     }
 
     animate() {
-        this.frameId=requestAnimationFrame(this.animate);
-        const delta=Math.min(this.clock.getDelta(),.05);
+        this.frameId = requestAnimationFrame(this.animate);
+        const delta = Math.min(this.clock.getDelta(), .05);
         this.mixer?.update(delta);
         if (this.scanLine && !this.reducedMotion && this.modelBox) {
-            this.scanPhase=(this.scanPhase+delta/5)%1;
-            const progress=.5-.5*Math.cos(this.scanPhase*Math.PI*2);
-            this.scanLine.position.y=this.modelBox.max.y-progress*this.modelSize.y;
-            const pulse=.58+.34*(1-Math.abs(progress-.5)*2);
-            this.scanLine.children[0].material.opacity=pulse*.25;
-            this.scanLine.children[1].material.opacity=pulse;
+            this.scanPhase = (this.scanPhase + delta / 5) % 1;
+            const progress = .5 - .5 * Math.cos(this.scanPhase * Math.PI * 2);
+            this.scanLine.position.y = this.modelBox.max.y - progress * this.modelSize.y;
+            const pulse = .58 + .34 * (1 - Math.abs(progress - .5) * 2);
+            this.scanLine.children[0].material.opacity = pulse * .25;
+            this.scanLine.children[1].material.opacity = pulse;
         }
-        if(this.cameraTween) {
-            const tween=this.cameraTween;
-            const t=Math.min((performance.now()-tween.start)/tween.duration,1);
-            const eased=t*t*(3-2*t);
-            this.camera.position.lerpVectors(tween.fromPosition,tween.toPosition,eased);
-            this.controls.target.lerpVectors(tween.fromTarget,tween.toTarget,eased);
-            if(t>=1)this.cameraTween=null;
+        if (this.cameraTween) {
+            const tween = this.cameraTween;
+            const t = Math.min((performance.now() - tween.start) / tween.duration, 1);
+            const eased = t * t * (3 - 2 * t);
+            this.camera.position.lerpVectors(tween.fromPosition, tween.toPosition, eased);
+            this.controls.target.lerpVectors(tween.fromTarget, tween.toTarget, eased);
+            if (t >= 1) this.cameraTween = null;
         }
         this.controls?.update();
-        this.renderer?.render(this.scene,this.camera);
+        this.renderer?.render(this.scene, this.camera);
     }
 
     onResize() {
-        if(!this.container||!this.camera||!this.renderer)return;
-        const width=this.container.clientWidth,height=this.container.clientHeight;
-        if(!width||!height)return;
-        this.camera.aspect=width/height; this.camera.updateProjectionMatrix();
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65)); this.renderer.setSize(width,height,false);
+        if (!this.container || !this.camera || !this.renderer) return;
+        const width = this.container.clientWidth, height = this.container.clientHeight;
+        if (!width || !height) return;
+        this.camera.aspect = width / height; this.camera.updateProjectionMatrix();
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65)); this.renderer.setSize(width, height, false);
         if (this.model && !this.selectedRegion) {
             const direction = this.camera.position.clone().sub(this.controls.target).normalize();
-            this.animateCameraTo(this.controls.target.clone().addScaledVector(direction,this.getFitDistance()),this.controls.target.clone(),this.reducedMotion?0:220);
+            this.animateCameraTo(this.controls.target.clone().addScaledVector(direction, this.getFitDistance()), this.controls.target.clone(), this.reducedMotion ? 0 : 220);
         }
     }
 
     dispose() {
-        if(this.frameId)cancelAnimationFrame(this.frameId);
+        if (this.frameId) cancelAnimationFrame(this.frameId);
         this.controls?.dispose();
         this.renderer?.dispose();
         this.disposeCurrentModel();
@@ -654,4 +654,4 @@ class DigitalTwinManager {
     }
 }
 
-document.addEventListener('DOMContentLoaded',()=>{window.twinManager=new DigitalTwinManager();},{once:true});
+document.addEventListener('DOMContentLoaded', () => { window.twinManager = new DigitalTwinManager(); }, {once: true});

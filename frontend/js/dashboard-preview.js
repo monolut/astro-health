@@ -6,7 +6,7 @@ if (host) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, .1, 50);
     camera.position.set(0, 0, 4.1);
-    const renderer = new THREE.WebGLRenderer({alpha:true, antialias:true, powerPreference:'low-power'});
+    const renderer = new THREE.WebGLRenderer({alpha: true, antialias: true, powerPreference: 'low-power'});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -63,7 +63,7 @@ if (host) {
         host.querySelector('.preview-loading')?.remove();
         const fallback = document.createElement('span');
         fallback.className = 'preview-loading';
-        fallback.textContent = 'Deschide Digital Twin';
+        fallback.textContent = 'Open Digital Twin';
         host.append(fallback);
     });
 
@@ -81,5 +81,5 @@ if (host) {
             node.geometry?.dispose();
             for (const material of (Array.isArray(node.material) ? node.material : [node.material])) material?.dispose();
         });
-    }, {once:true});
+    }, {once: true});
 }

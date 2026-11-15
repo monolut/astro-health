@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,13 +17,11 @@
         <li><a href="index.html">📊 Dashboard</a></li>
         <li><a href="twin.html">🧬 Digital Twin</a></li>
         <li><a href="telemetry.html">📈 Telemetry</a></li>
-        <li><a href="ai.html">👤 AI Companion</a></li>
-        <li><a href="insights.html">🛡️ Insights & Risks</a></li>
+        <li><a href="ai.html">🤖 AI Companion</a></li>
+        <li><a href="insights.html">🛡️ Insights &amp; Risks</a></li>
         <li><a href="assessment.html">📝 Self-Assessment</a></li>
-
-        <li><a href="exercise.html">💪 Exercise & Countermeasures</a></li>
-        <li class="active"><a href="procedures.html">🩺 Guided Procedures</a></li>
-
+        <li><a href="exercise.html">💪 Exercise &amp; Countermeasures</a></li>
+        <li class="active"><a href="procedures.html" aria-current="page">🩺 Guided Procedures</a></li>
         <li><a href="records.html">📋 Medical Records</a></li>
         <li><a href="offline.html">🛰️ Mission Autonomy</a></li>
         <li><a href="emergency.html">🚨 Emergency Center</a></li>
@@ -38,17 +36,17 @@
         <!-- Left Pane: Protocol Selection Sidebar -->
         <div class="protocol-sidebar-panel">
             <div class="protocol-sidebar-heading">
-                <div class="protocol-sidebar-title"><span>⚡</span> Protocoale Misiune</div>
-                <button class="btn-astra protocol-sidebar-toggle" id="btnToggleProtocols" type="button" aria-expanded="true" aria-controls="protocolListContainer" aria-label="Restrânge meniul de protocoale">
+                <div class="protocol-sidebar-title"><span>⚡</span> Mission Protocols</div>
+                <button class="btn-astra protocol-sidebar-toggle" id="btnToggleProtocols" type="button" aria-expanded="true" aria-controls="protocolListContainer" aria-label="Collapse protocol menu">
                     <span class="protocol-toggle-icon" aria-hidden="true">‹</span>
-                    <span class="protocol-toggle-label">Restrânge</span>
+                    <span class="protocol-toggle-label">Collapse</span>
                 </button>
             </div>
             <div class="protocol-sidebar-copy">
-                Selectează protocolul clinic pentru executare în habitatul Artemis.
+                Select the clinical protocol to execute in the Artemis habitat.
             </div>
             <div class="protocol-list" id="protocolListContainer">
-                <!-- Populat din JavaScript -->
+                <!-- Populated via JavaScript -->
             </div>
         </div>
 
@@ -58,19 +56,19 @@
                 <div>
                     <div class="proc-badges" id="procBadgesContainer" style="margin-bottom: 10px;">
                         <span class="badge-tag">ARTEMIS-IV PROTOCOL</span>
-                        <span class="badge-tag" id="procCategoryBadge">Nicio selecție</span>
+                        <span class="badge-tag" id="procCategoryBadge">No selection</span>
                     </div>
-                    <h1 class="proc-main-title" id="procActiveTitle">Alege o procedură</h1>
-                    <p class="proc-main-desc" id="procActiveDesc">Selectează un protocol din lista din stânga pentru a vedea pașii și a începe.</p>
+                    <h1 class="proc-main-title" id="procActiveTitle">Choose a procedure</h1>
+                    <p class="proc-main-desc" id="procActiveDesc">Select a protocol from the list on the left to view steps and begin.</p>
                 </div>
             </div>
 
-            <!-- Stepper Progress Indicator - Simplificat doar la Pasul 1, 2, 3 -->
+            <!-- Stepper Progress Indicator -->
             <div class="stepper-container" id="stepperContainer" style="display: none;">
-                <div class="step-pill" id="stepPill0">Pasul 1</div>
-                <div class="step-pill" id="stepPill1">Pasul 2</div>
-                <div class="step-pill" id="stepPill2">Pasul 3</div>
-                <div class="step-pill" id="stepPill3">Valori</div>
+                <div class="step-pill" id="stepPill0">Step 1</div>
+                <div class="step-pill" id="stepPill1">Step 2</div>
+                <div class="step-pill" id="stepPill2">Step 3</div>
+                <div class="step-pill" id="stepPill3">Values</div>
             </div>
 
             <!-- Split Layout for Current Step Instructions & Image -->
@@ -78,46 +76,46 @@
                 <div class="instruction-box" id="instructionBoxContainer">
                     <div>
                         <div class="instruction-step-title" id="currentStepTitleHeading">
-                            <span>📌</span> Pregătire Echipament
+                            <span>📌</span> Equipment Preparation
                         </div>
                         <div class="instruction-step-text" id="currentStepTextContent">
-                            Asigură-te că senzorul optic este curat și așezat corect pe degetul arătător sau pe piept.
+                            Ensure the optical sensor is clean and placed correctly on the index finger or chest.
                         </div>
                     </div>
                     <div class="instruction-warning" id="instructionWarningBox">
-                        <span>⚠️</span> <strong>Atenție misiune:</strong> Calibrează senzorul înainte de fiecare citire clinică pentru a evita erorile de telemetrie.
+                        <span>⚠️</span> <strong>Mission attention:</strong> Calibrate the sensor before each clinical reading to avoid telemetry errors.
                     </div>
                 </div>
 
                 <div class="procedure-image-frame">
                     <img id="activeStepImage" src="assets/images/Heart Rate Measurement.jpg" alt="Procedure Step Illustration">
-                    <div class="procedure-image-fallback" id="procedureImageFallback" role="status">Ilustrația acestui pas nu este disponibilă. Urmează instrucțiunile afișate pentru a continua.</div>
+                    <div class="procedure-image-fallback" id="procedureImageFallback" role="status">Illustration for this step is not available. Follow the displayed instructions to continue.</div>
                     <div class="procedure-timer-overlay" id="procedureTimerOverlay" style="display: none;">
                         <span>⏱️</span> <span id="timerCountdownText">00:60</span>
                     </div>
-                    <div class="image-frame-caption" id="imageFrameCaption">FIG 1.1 — PROTOCOL ACHIZIȚIE OPTICĂ</div>
+                    <div class="image-frame-caption" id="imageFrameCaption">FIG 1.1 — OPTICAL ACQUISITION PROTOCOL</div>
                 </div>
             </div>
 
-            <!-- Measurement Input Area (Activ la pasul final) -->
+            <!-- Measurement Input Area -->
             <div class="measurement-input-container" id="measurementInputWrapper" style="display: none;">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div style="font-size: 0.95rem; font-weight: 600; color: var(--accent-cyan); font-family: var(--font-tech, monospace);">
-                        📊 TELEMETRIE MEDICALĂ — INTRODUCERE VALORI
+                        📊 MEDICAL Telemetry — ENTER Values
                     </div>
-                    <button class="btn-astra" id="btnAutoSyncTelemetry" style="font-size: 0.8rem; padding: 8px 14px;">📡 Preia Automat din Senzor</button>
+                    <button class="btn-astra" id="btnAutoSyncTelemetry" style="font-size: 0.8rem; padding: 8px 14px;">📡 Auto-Fetch from Sensor</button>
                 </div>
                 <div class="input-grid" id="inputGridFields">
-                    <!-- Dinamic input fields -->
+                    <!-- Dynamic input fields -->
                 </div>
             </div>
 
             <!-- Action Toolbar -->
             <div class="proc-action-toolbar">
-                <button class="btn-astra" id="btnPrevStep" style="visibility: hidden;" disabled>⬅️ Anterior</button>
+                <button class="btn-astra" id="btnPrevStep" style="visibility: hidden;" disabled>⬅️ Previous</button>
                 <div style="display: flex; gap: 12px;">
-                    <button class="btn-astra" id="btnCancelProc" style="background: transparent; border-color: var(--border-color); color: var(--text-muted);" disabled>Anulează</button>
-                    <button class="btn-astra primary" id="btnNextStep" disabled>Alege o procedură</button>
+                    <button class="btn-astra" id="btnCancelProc" style="background: transparent; border-color: var(--border-color); color: var(--text-muted);" disabled>Cancel</button>
+                    <button class="btn-astra primary" id="btnNextStep" disabled>Choose a procedure</button>
                 </div>
             </div>
         </div>
@@ -128,9 +126,9 @@
     <div class="procedure-history-wrap">
         <div class="history-section">
             <div class="history-heading" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                <h3 style="font-size: 1.2rem; color: var(--text-main); margin: 0;">📋 Istoric Măsurători & Jurnal Misiune</h3>
+                <h3 style="font-size: 1.2rem; color: var(--text-main); margin: 0;">📋 Measurement History &amp; Mission Journal</h3>
                 <div class="history-heading-actions" style="display: flex; gap: 12px; align-items: center;">
-                    <button class="btn-astra" id="btnClearHistory" style="font-size: 0.78rem; padding: 6px 12px; background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); color: #ef4444;">Șterge Jurnal</button>
+                    <button class="btn-astra" id="btnClearHistory" style="font-size: 0.78rem; padding: 6px 12px; background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); color: #ef4444;">Clear Journal</button>
                     <span class="history-sync-label" style="font-size: 0.82rem; font-family: var(--font-tech, monospace); color: var(--accent-cyan);">SYNC: LOCAL STORAGE</span>
                 </div>
             </div>
@@ -138,15 +136,15 @@
                 <table class="history-table">
                     <thead>
                     <tr>
-                        <th>Data / Ora</th>
-                        <th>Protocol / Procedură</th>
-                        <th>Valori Înregistrate</th>
-                        <th>Status Misiune</th>
-                        <th>Sursă Date</th>
+                        <th>Date / Time</th>
+                        <th>Protocol / Procedure</th>
+                        <th>Recorded Values</th>
+                        <th>Mission Status</th>
+                        <th>Data Source</th>
                     </tr>
                     </thead>
                     <tbody id="procedureHistoryBody">
-                    <tr><td colspan="5" style="text-align:center; color: var(--text-muted);">Nicio procedură înregistrată recent în jurnalul de misiune.</td></tr>
+                    <tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No procedures recently recorded in the mission journal.</td></tr>
                     </tbody>
                 </table>
             </div>

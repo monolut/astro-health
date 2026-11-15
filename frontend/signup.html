@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ro">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#080f1d">
-    <title>Creare cont · AstroHealth</title>
+    <title>Create Account · AstroHealth</title>
     <link rel="stylesheet" href="css/auth.css">
 </head>
 <body class="auth-page">
@@ -13,68 +13,68 @@
     <section class="auth-branding" aria-labelledby="authBrandTitle">
         <div class="auth-brand-lockup">
             <span class="auth-brand-mark" aria-hidden="true">✦</span>
-            <span><span class="auth-brand-name">ASTROHEALTH</span><span class="auth-brand-caption">Inteligență medicală pentru misiune</span></span>
+            <span><span class="auth-brand-name">ASTROHEALTH</span><span class="auth-brand-caption">Medical intelligence for missions</span></span>
         </div>
-        <p class="auth-eyebrow">Înrolare echipaj · Artemis-IV</p>
-        <h1 id="authBrandTitle">ALĂTURĂ-TE<br><em>MISIUNII.</em></h1>
-        <p class="auth-brand-intro" id="roleDescription">Creează-ți profilul de astronaut pentru a accesa înregistrările medicale, evaluările și îndrumările misiunii.</p>
-        <div class="auth-robot-stage" data-astro-character aria-label="ASTRO, robotul medical al misiunii"></div>
-        <p class="auth-brand-footer">Identitatea echipajului · acces autorizat · sisteme de misiune</p>
+        <p class="auth-eyebrow">Crew enrollment · Artemis-IV</p>
+        <h1 id="authBrandTitle">JOIN THE<br><em>MISSION.</em></h1>
+        <p class="auth-brand-intro" id="roleDescription">Create your astronaut profile to access medical records, assessments, and mission guidance.</p>
+        <div class="auth-robot-stage" data-astro-character aria-label="ASTRO, mission medical robot"></div>
+        <p class="auth-brand-footer">Crew identity · authorized access · mission systems</p>
     </section>
 
     <section class="auth-card auth-card--wide" aria-labelledby="signupTitle">
-        <a class="auth-brand-inline" href="login.html"><span class="auth-brand-mark" aria-hidden="true">✦</span> ASTROHEALTH <span aria-hidden="true">/</span> Înregistrare securizată</a>
+        <a class="auth-brand-inline" href="login.html"><span class="auth-brand-mark" aria-hidden="true">✦</span> ASTROHEALTH <span aria-hidden="true">/</span> Secure registration</a>
         <form id="signupForm" class="auth-form">
             <div class="auth-signup-heading-row">
                 <div class="auth-card-head">
-                    <span class="auth-card-kicker">Cont nou pentru echipaj</span>
-                    <h2 id="signupTitle">Creează-ți contul</h2>
-                    <p>Folosește adresa de email și codul de acces al echipajului atribuite ție.</p>
+                    <span class="auth-card-kicker">New crew account</span>
+                    <h2 id="signupTitle">Create your account</h2>
+                    <p>Use your assigned email address and crew access code.</p>
                 </div>
                 <div class="form-group auth-signup-role">
-                    <label for="accountRole">Tipul contului</label>
+                    <label for="accountRole">Account type</label>
                     <select id="accountRole" class="auth-role-select" required>
                         <option value="ASTRONAUT">Astronaut</option>
-                        <option value="DOCTOR">Medic</option>
+                        <option value="DOCTOR">Doctor</option>
                     </select>
                 </div>
             </div>
             <div id="errorAlert" class="auth-alert" aria-live="polite"></div>
             <div class="auth-form-grid">
                 <div class="form-group" id="fullNameGroup">
-                    <label for="fullName">Nume complet</label>
-                    <input type="text" id="fullName" autocomplete="name" maxlength="150" placeholder="ex. Alex Rivera">
+                    <label for="fullName">Full name</label>
+                    <input type="text" id="fullName" autocomplete="name" maxlength="150" placeholder="e.g. Alex Rivera">
                 </div>
                 <div class="form-group">
-                    <label for="email">Adresă de email</label>
-                    <input type="email" id="email" required autocomplete="email" inputmode="email" maxlength="255" placeholder="nume@misiune.space">
+                    <label for="email">Email address</label>
+                    <input type="email" id="email" required autocomplete="email" inputmode="email" maxlength="255" placeholder="name@mission.space">
                 </div>
                 <div class="form-group">
-                    <label for="password">Parolă</label>
+                    <label for="password">Password</label>
                     <div class="auth-password-field">
-                        <input type="password" id="password" required minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="passwordHint" placeholder="Minimum 12 caractere">
-                        <button class="auth-password-toggle" type="button" data-password-toggle="password" aria-label="Arată parola" aria-pressed="false">Arată</button>
+                        <input type="password" id="password" required minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="passwordHint" placeholder="Minimum 12 characters">
+                        <button class="auth-password-toggle" type="button" data-password-toggle="password" aria-label="Show password" aria-pressed="false">Show</button>
                     </div>
-                    <span class="auth-helper" id="passwordHint">Folosește între 12 și 72 de caractere.</span>
+                    <span class="auth-helper" id="passwordHint">Use between 12 and 72 characters.</span>
                 </div>
                 <div class="form-group">
-                    <label for="crewId" id="crewIdLabel">ID echipaj / cod de acces astronaut</label>
-                    <input type="text" id="crewId" required maxlength="100" autocomplete="off" placeholder="ex. ART-AX4-09">
+                    <label for="crewId" id="crewIdLabel">Crew ID / astronaut access code</label>
+                    <input type="text" id="crewId" required maxlength="100" autocomplete="off" placeholder="e.g. ART-AX4-09">
                 </div>
                 <div class="form-group" id="missionNameGroup">
-                    <label for="missionName">Numele misiunii <span class="auth-helper-inline">Opțional</span></label>
+                    <label for="missionName">Mission name <span class="auth-helper-inline">Optional</span></label>
                     <input type="text" id="missionName" maxlength="150" autocomplete="organization-title" placeholder="ARTEMIS-IV">
                 </div>
                 <div class="form-group" id="nationalityGroup">
-                    <label for="nationality">Naționalitate <span class="auth-helper-inline">Opțional</span></label>
+                    <label for="nationality">Nationality <span class="auth-helper-inline">Optional</span></label>
                     <input type="text" id="nationality" maxlength="100" autocomplete="country-name" placeholder="">
                 </div>
             </div>
-            <label class="auth-check" for="terms"><input type="checkbox" id="terms" required><span>Confirm că am autorizarea misiunii pentru a folosi acest cont.</span></label>
-            <button class="auth-submit" type="submit">Creează contul <span aria-hidden="true">↗</span></button>
-            <p class="auth-links auth-links-center">Ai deja un cont? <a href="login.html">Autentifică-te</a></p>
+            <label class="auth-check" for="terms"><input type="checkbox" id="terms" required><span>I confirm that I have mission authorization to use this account.</span></label>
+            <button class="auth-submit" type="submit">Create account <span aria-hidden="true">↗</span></button>
+            <p class="auth-links auth-links-center">Already have an account? <a href="login.html">Sign in</a></p>
         </form>
-        <label class="auth-mode" for="apiModeToggle"><input id="apiModeToggle" type="checkbox"><span><strong>Conectare la backend-ul activ</strong><br><span id="registrationModeHint">Conturile de astronaut pot fi create în modul demo local. Pentru utilizarea backend-ului, activează conectarea la backend.</span></span></label>
+        <label class="auth-mode" for="apiModeToggle"><input id="apiModeToggle" type="checkbox"><span><strong>Connect to the active backend</strong><br><span id="registrationModeHint">Astronaut accounts can be created in local demo mode. Enable the backend connection to use the backend.</span></span></label>
     </section>
 </main>
 <script src="js/api.js"></script>
@@ -92,13 +92,13 @@
         astronautDetails.hidden = !astronaut;
         nationalityGroup.hidden = !astronaut;
         fullName.required = astronaut;
-        document.getElementById("crewIdLabel").textContent = astronaut ? "ID echipaj / cod de acces astronaut" : "Cod de acces al echipajului medical";
+        document.getElementById("crewIdLabel").textContent = astronaut ? "Crew ID / astronaut access code" : "Medical crew access code";
         document.getElementById("registrationModeHint").textContent = astronaut
-            ? "Conturile de astronaut pot fi create în modul demo local. Pentru utilizarea backend-ului, activează conectarea la backend."
-            : "Înregistrarea medicilor necesită backend-ul activ și un cod de echipaj autorizat.";
+            ? "Astronaut accounts can be created in local demo mode. Enable the backend connection to use the backend."
+            : "Clinician registration requires an active backend and an authorized crew code.";
         document.getElementById("roleDescription").textContent = astronaut
-            ? "Creează-ți profilul de astronaut pentru a accesa înregistrările medicale, evaluările și îndrumările misiunii."
-            : "Înregistrează-te ca medic folosind codul autorizat al echipajului, furnizat de administratorul misiunii.";
+            ? "Create your astronaut profile to access medical records, assessments, and mission guidance."
+            : "Register as a physician using the authorized crew code provided by the mission administrator.";
     }
     roleSelect.addEventListener("change", syncRoleFields);
     syncRoleFields();
@@ -108,7 +108,7 @@
         const form = event.currentTarget;
         const errorBox = document.getElementById("errorAlert");
         errorBox.classList.remove("is-visible");
-        window.authUI.setBusy(form, true, "Se creează contul…");
+        window.authUI.setBusy(form, true, "Creating account…");
         const userData = {
             fullName: fullName.value,
             email: document.getElementById("email").value,

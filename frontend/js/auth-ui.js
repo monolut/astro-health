@@ -12,8 +12,8 @@ class AstroAuthUI {
             const visible = input.type === 'password';
             input.type = visible ? 'text' : 'password';
             toggle.setAttribute('aria-pressed', String(visible));
-            toggle.setAttribute('aria-label', visible ? 'Ascunde parola' : 'Arată parola');
-            toggle.textContent = visible ? 'Ascunde' : 'Arată';
+            toggle.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+            toggle.textContent = visible ? 'Hide' : 'Show';
             input.focus({preventScroll: true});
         });
 
@@ -31,23 +31,33 @@ class AstroAuthUI {
     formatError(error, flow = 'login') {
         console.error(`AstroHealth ${flow} failed`, error);
         const status = Number(error?.status);
-        if (status === 400) return 'Unele date necesită atenție. Verifică informațiile și încearcă din nou.';
+        if (status === 400) return 'Some fields need attention. Please check your information and try again.';
         if (status === 401) return flow === 'login'
-            ? 'Adresa de email sau parola sunt incorecte. Verifică datele și încearcă din nou.'
-            : 'Nu am putut verifica datele. Verifică informațiile și încearcă din nou.';
-        if (status === 403) return 'Tipul de cont nu poate fi înregistrat cu setările actuale de acces.';
-        if (status === 409) return 'Contul sau codul de acces pentru echipaj există deja. Verifică datele sau contactează administratorul misiunii.';
-        if (status >= 500) return 'Serviciul de autentificare este temporar indisponibil. Încearcă din nou în câteva momente.';
+            ? 'Incorrect email address or password. Please check your details and try again.'
+            : 'We could not verify your details. Please check your information and try again.';
+        if (status === 403) return 'This account type cannot be registered with the current access settings.';
+        if (status === 409) return 'This account or crew access code already exists. Check your details or contact the mission administrator.';
+        if (status >= 500) return 'The authentication service is temporarily unavailable. Please try again in a few moments.';
 
         const message = String(error?.message || '');
-        if (message.includes('Emailul sau parola demo nu sunt corecte')) return 'Adresa de email sau parola sunt incorecte. Verifică datele și încearcă din nou.';
-        if (message.includes('Înregistrarea medicilor este disponibilă doar prin backend')) return 'Înregistrarea medicilor necesită backend-ul activ. Activează autentificarea prin backend și încearcă din nou.';
-        if (message.includes('Există deja un cont demo')) return 'Există deja un cont cu această adresă de email. Autentifică-te sau folosește altă adresă.';
-        if (message.includes('Backendul ASTRA nu este disponibil')) return 'Serviciul de autentificare nu este disponibil. Verifică dacă backend-ul AstroHealth rulează.';
-        if (message.includes('Autentificarea demo necesită localhost')) return 'Autentificarea demo necesită localhost sau o conexiune securizată.';
+        if (message.includes('Incorrect demo email or password') || message.includes('Emailul sau parola demo nu sunt corecte')) {
+            return 'Incorrect email address or password. Please check your details and try again.';
+        }
+        if (message.includes('Doctor registration is only available through the backend') || message.includes('Înregistrarea medicilor este disponibilă doar prin backend')) {
+            return 'Doctor registration requires an active backend. Enable backend authentication and try again.';
+        }
+        if (message.includes('A demo account already exists') || message.includes('Există deja un cont demo')) {
+            return 'An account with this email address already exists. Sign in or use a different address.';
+        }
+        if (message.includes('ASTRA backend is unavailable') || message.includes('Backendul ASTRA nu este disponibil')) {
+            return 'The authentication service is unavailable. Check if the AstroHealth backend is running.';
+        }
+        if (message.includes('Demo sign-in requires localhost') || message.includes('Autentificarea demo necesită localhost')) {
+            return 'Demo sign-in requires localhost or a secure connection.';
+        }
         return flow === 'signup'
-            ? 'Nu am putut crea contul. Verifică datele și încearcă din nou sau contactează administratorul misiunii.'
-            : 'Autentificarea nu a reușit. Verifică datele și încearcă din nou.';
+            ? 'Could not create the account. Check your details and try again, or contact the mission administrator.'
+            : 'Sign-in failed. Please check your details and try again.';
     }
 
     showError(element, error, flow) {

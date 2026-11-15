@@ -6,13 +6,13 @@ class OfflineManager {
             "astra_env_manual_logs_", "astra_sleep_logs_", "astra_exercise_logs_", "astra_smart_alerts_"
         ];
         this.recordLabels = {
-            astra_health_user_assessments_: "Autoevaluări",
-            astra_medical_symptoms_: "Jurnal de simptome",
-            astra_guided_procedures_history_: "Istoric proceduri ghidate",
-            astra_env_manual_logs_: "Jurnal de mediu",
-            astra_sleep_logs_: "Jurnal de somn",
-            astra_exercise_logs_: "Jurnal de exerciții",
-            astra_smart_alerts_: "Alerte locale"
+            astra_health_user_assessments_: "Self-assessments",
+            astra_medical_symptoms_: "Symptom log",
+            astra_guided_procedures_history_: "Guided procedures history",
+            astra_env_manual_logs_: "Environment log",
+            astra_sleep_logs_: "Sleep log",
+            astra_exercise_logs_: "Exercise log",
+            astra_smart_alerts_: "Local alerts"
         };
         this.init();
     }
@@ -70,37 +70,37 @@ class OfflineManager {
         const records = this.getLocalRecords();
         const count = records.reduce((sum, item) => sum + item.count, 0);
         document.getElementById("localRecordCount").textContent = String(count);
-        document.getElementById("pendingSyncCount").textContent = "Nedisponibil";
-        document.getElementById("queueDescription").textContent = "Nu există un flux de sincronizare local → server configurat";
+        document.getElementById("pendingSyncCount").textContent = "Unavailable";
+        document.getElementById("queueDescription").textContent = "No local → server sync flow is configured";
         const list = document.getElementById("localDataList");
         list.replaceChildren();
         if (!records.length) {
             const empty = document.createElement("div");
             empty.className = "autonomy-empty";
-            empty.textContent = "Nu au fost găsite înregistrări locale cunoscute pentru profilul selectat.";
+            empty.textContent = "No known local records found for the selected profile.";
             list.append(empty);
         } else {
             records.forEach(record => {
                 const row = document.createElement("div");
                 row.className = "autonomy-data-row";
                 const label = document.createElement("strong"); label.textContent = record.label;
-                const amount = document.createElement("span"); amount.textContent = `${record.count} ${record.count === 1 ? "înregistrare" : "înregistrări"}`;
+                const amount = document.createElement("span"); amount.textContent = `${record.count} ${record.count === 1 ? "record" : "records"}`;
                 row.append(label, amount); list.append(row);
             });
         }
         document.getElementById("exportLocalBtn").disabled = !records.length;
-        document.getElementById("exportLocalBtn").title = records.length ? "Descarcă o copie JSON a datelor locale găsite" : "Nu există înregistrări locale de exportat";
+        document.getElementById("exportLocalBtn").title = records.length ? "Download a JSON copy of found local data" : "No local records to export";
     }
 
     renderNetworkState() {
         const apiEnabled = window.apiService?.isApiMode !== false;
         const online = navigator.onLine;
         const mode = document.getElementById("modeValue");
-        mode.textContent = !apiEnabled ? "Local" : online ? "API activ" : "Fără rețea";
-        document.getElementById("modeDescription").textContent = !apiEnabled ? "Modul API este dezactivat" : online ? "Dispozitivul raportează conexiune la rețea" : "Browserul raportează lipsa conexiunii";
-        if (!online) this.setLink("Fără conexiune", "Browserul nu are acces la rețea. Datele locale rămân pe acest dispozitiv.", "offline");
-        else if (!apiEnabled) this.setLink("Mod local", "Modul API este oprit. Activează-l pentru a verifica serverul ASTRA.", "offline");
-        else if (!this.lastCheckedAt) this.setLink("Neverificat", "Apasă «Verifică legătura» pentru a testa accesul la backend.", "checking");
+        mode.textContent = !apiEnabled ? "Local" : online ? "API active" : "Offline";
+        document.getElementById("modeDescription").textContent = !apiEnabled ? "API Mode is disabled" : online ? "Device reports network connection" : "Browser reports no network connection";
+        if (!online) this.setLink("Offline", "Browser has no network access. Local data remains on this device.", "offline");
+        else if (!apiEnabled) this.setLink("Local mode", "API Mode is off. Enable it to verify the ASTRA server.", "offline");
+        else if (!this.lastCheckedAt) this.setLink("Unverified", "Click «Check connection» to test backend access.", "checking");
     }
 
     setLink(title, detail, state) {
@@ -114,39 +114,39 @@ class OfflineManager {
     async checkConnection({quiet = false} = {}) {
         const button = document.getElementById("syncNowBtn");
         if (!navigator.onLine) {
-            this.setLink("Fără conexiune", "Browserul raportează că nu există acces la rețea.", "offline");
-            this.feedback("Verificarea nu a putut porni: dispozitivul este offline.", "warning");
+            this.setLink("Offline", "Browser reports no network access.", "offline");
+            this.feedback("Check could not start: device is offline.", "warning");
             return;
         }
         if (window.apiService?.isApiMode === false) {
-            this.setLink("Mod local", "Activează API Mode din meniul din stânga pentru a testa backendul.", "offline");
-            this.feedback("Modul API este dezactivat. Nicio înregistrare nu a fost trimisă.", "warning");
+            this.setLink("Local mode", "Enable API Mode from the top bar to test the backend.", "offline");
+            this.feedback("API Mode is disabled. No records were sent.", "warning");
             return;
         }
         button.disabled = true;
         button.classList.add("is-loading");
-        button.innerHTML = '<span aria-hidden="true">↻</span> Se verifică…';
-        this.setLink("Se verifică", "Se testează răspunsul serviciului ASTRA.", "checking");
+        button.innerHTML = '<span aria-hidden="true">↻</span> Checking…';
+        this.setLink("Checking", "Testing ASTRA service response.", "checking");
         try {
             const origin = API_BASE_URL.replace(/\/api\/v1\/?$/, "");
             const response = await fetch(`${origin}/actuator/health`, {headers: {Accept: "application/json"}, signal: AbortSignal.timeout(6000), cache: "no-store"});
-            if (!response.ok) throw new Error(`Serverul a răspuns cu HTTP ${response.status}.`);
+            if (!response.ok) throw new Error(`Server responded with HTTP ${response.status}.`);
             const payload = await response.json();
-            if (payload.status && payload.status !== "UP") throw new Error(`Starea backendului: ${payload.status}.`);
+            if (payload.status && payload.status !== "UP") throw new Error(`Backend status: ${payload.status}.`);
             this.lastCheckedAt = new Date();
-            this.setLink("Server disponibil", "Backendul ASTRA a răspuns. Înregistrările locale nu au fost transferate.", "online");
-            this.feedback("Legătura cu backendul funcționează. Sincronizarea automată a datelor locale nu este configurată.", "success");
-            document.getElementById("syncCapability").textContent = "Backendul răspunde; datele locale rămân locale până când există un flux de sincronizare aprobat.";
-            document.getElementById("lastSyncTime").textContent = this.lastCheckedAt.toLocaleTimeString("ro-RO", {hour: "2-digit", minute: "2-digit"});
+            this.setLink("Server available", "ASTRA backend responded. Local records were not transferred.", "online");
+            this.feedback("Backend connection is working. Automatic local data sync is not configured.", "success");
+            document.getElementById("syncCapability").textContent = "Backend is responding; local data remains local until an approved sync flow is configured.";
+            document.getElementById("lastSyncTime").textContent = this.lastCheckedAt.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"});
         } catch (error) {
             this.lastCheckedAt = new Date();
-            this.setLink("Server indisponibil", error.name === "TimeoutError" ? "Backendul nu a răspuns în 6 secunde." : error.message || "Nu s-a putut confirma răspunsul backendului.", "offline");
-            this.feedback("Verifică dacă Spring Boot rulează, dacă portul API este corect și dacă serverul acceptă conexiunea.", "warning");
-            document.getElementById("lastSyncTime").textContent = this.lastCheckedAt.toLocaleTimeString("ro-RO", {hour: "2-digit", minute: "2-digit"});
+            this.setLink("Server unavailable", error.name === "TimeoutError" ? "Backend did not respond within 6 seconds." : error.message || "Could not confirm backend response.", "offline");
+            this.feedback("Check that Spring Boot is running, the API port is correct, and the server accepts connections.", "warning");
+            document.getElementById("lastSyncTime").textContent = this.lastCheckedAt.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"});
         } finally {
             button.disabled = false;
             button.classList.remove("is-loading");
-            button.innerHTML = '<span aria-hidden="true">↻</span> Verifică legătura';
+            button.innerHTML = '<span aria-hidden="true">↻</span> Check connection';
         }
     }
 
@@ -158,13 +158,13 @@ class OfflineManager {
 
     exportLocalData() {
         const records = this.getLocalRecords();
-        if (!records.length) return this.feedback("Nu există înregistrări locale pentru export.", "warning");
+        if (!records.length) return this.feedback("No local records to export.", "warning");
         const payload = {exportedAt: new Date().toISOString(), astronautId: this.getAstronautId(), source: "browser-local-storage", records: records.map(({label, count, value}) => ({label, count, value}))};
         const blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"});
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement("a"); anchor.href = url; anchor.download = `astra-local-records-${this.getAstronautId()}-${new Date().toISOString().slice(0, 10)}.json`;
         document.body.append(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
-        this.feedback("Exportul JSON a fost generat pe acest dispozitiv. Fișierul nu a fost trimis la server.", "success");
+        this.feedback("JSON export was generated on this device. The file was not sent to the server.", "success");
     }
 }
 

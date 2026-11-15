@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,9 +20,9 @@
         <li><a href="twin.html">🧬 Digital Twin</a></li>
         <li><a href="telemetry.html">📈 Telemetry</a></li>
         <li><a href="ai.html">🤖 AI Companion</a></li>
-        <li class="active"><a href="insights.html" aria-current="page">🛡️ Insights & Risks</a></li>
+        <li class="active"><a href="insights.html" aria-current="page">🛡️ Insights &amp; Risks</a></li>
         <li><a href="assessment.html">📝 Self-Assessment</a></li>
-        <li><a href="exercise.html">💪 Exercise & Countermeasures</a></li>
+        <li><a href="exercise.html">💪 Exercise &amp; Countermeasures</a></li>
         <li><a href="procedures.html">🩺 Guided Procedures</a></li>
         <li><a href="records.html">📋 Medical Records</a></li>
         <li><a href="offline.html">🛰️ Mission Autonomy</a></li>
@@ -34,90 +34,90 @@
 </aside>
 
 <main class="insights-main">
-    <header><div class="mission-info">Analiză personală · semnale statistice și tendințe</div></header>
+    <header><div class="mission-info">Personal analysis · statistical signals and trends</div></header>
     <div class="insights-page">
         <section class="insights-hero" aria-labelledby="insightsTitle">
             <div class="insights-hero-copy">
                 <span class="insights-eyebrow"><i></i> ASTRA HEALTH <b>·</b> HEALTH INTELLIGENCE</span>
                 <h1 id="insightsTitle">Insights <span>&</span> Risks</h1>
-                <p>Urmărește cum se schimbă măsurătorile tale în timp. Semnalele statistice te ajută să observi variații care pot merita revizuite împreună cu echipa medicală.</p>
-                <div class="insights-hero-links"><a href="records.html">Vezi dosarul medical <span aria-hidden="true">↗</span></a><a href="telemetry.html">Deschide telemetria <span aria-hidden="true">↗</span></a></div>
+                <p>Track how your measurements change over time. Statistical signals help you observe variations that may be worth reviewing with the medical team.</p>
+                <div class="insights-hero-links"><a href="records.html">View medical records <span aria-hidden="true">↗</span></a><a href="telemetry.html">Open telemetry <span aria-hidden="true">↗</span></a></div>
             </div>
             <div class="insights-hero-side">
-                <div class="insights-source" id="insightsSourceState" data-state="demo"><span class="source-dot"></span><span><strong>Mod demonstrativ</strong><small>Seria locală nu are date calendaristice</small></span></div>
+                <div class="insights-source" id="insightsSourceState" data-state="demo"><span class="source-dot"></span><span><strong>Demo mode</strong><small>Local series has no calendar dates</small></span></div>
                 <div class="insights-period">
-                    <div><span class="insights-kicker">PERIOADA ANALIZATĂ</span><small>Alege intervalul și rulează analiza</small></div>
-                    <label for="dateFrom">De la<input type="date" id="dateFrom"></label>
-                    <label for="dateTo">Până la<input type="date" id="dateTo"></label>
-                    <label id="astronautPickerLabel" for="astronautSelect" hidden>Membru echipaj<select id="astronautSelect" aria-label="Selectează astronautul" hidden></select></label>
-                    <button id="analyzeBtn" type="button"><span aria-hidden="true">⌕</span> Analizează</button>
+                    <div><span class="insights-kicker">ANALYZED PERIOD</span><small>Choose interval and run analysis</small></div>
+                    <label for="dateFrom">From<input type="date" id="dateFrom"></label>
+                    <label for="dateTo">To<input type="date" id="dateTo"></label>
+                    <label id="astronautPickerLabel" for="astronautSelect" hidden>Crew member<select id="astronautSelect" aria-label="Select astronaut" hidden></select></label>
+                    <button id="analyzeBtn" type="button"><span aria-hidden="true">⌕</span> Analyze</button>
                 </div>
             </div>
         </section>
 
-        <div class="insights-boundary" role="note"><span aria-hidden="true">ⓘ</span><p><strong>Un semnal statistic nu este un diagnostic.</strong> Rezultatele descriu abateri față de istoricul propriu și trebuie interpretate cu sursa, calitatea datelor și contextul misiunii. Pentru întrebări medicale, discută cu echipa medicală.</p></div>
+        <div class="insights-boundary" role="note"><span aria-hidden="true">ⓘ</span><p><strong>A statistical signal is not a diagnosis.</strong> Results describe deviations from your personal history and should be interpreted with source data, quality, and mission context. For medical questions, consult the medical team.</p></div>
 
         <section class="insights-section" aria-labelledby="overviewTitle">
-            <div class="insights-section-heading"><div><span class="insights-kicker">PRIVIRE DE ANSAMBLU</span><h2 id="overviewTitle">Ce știm din date</h2></div><p id="overviewNote">Se pregătește sumarul pentru intervalul selectat…</p></div>
-            <div id="overviewGrid" class="insights-overview"><div class="insights-empty">Se încarcă datele disponibile…</div></div>
+            <div class="insights-section-heading"><div><span class="insights-kicker">OVERVIEW</span><h2 id="overviewTitle">What we know from data</h2></div><p id="overviewNote">Preparing summary for selected interval…</p></div>
+            <div id="overviewGrid" class="insights-overview"><div class="insights-empty">Loading available data…</div></div>
         </section>
 
         <section class="insights-section" aria-labelledby="analysisTitle">
-            <div class="insights-section-heading"><div><span class="insights-kicker">ANALIZĂ STATISTICĂ</span><h2 id="analysisTitle">Evoluția unui indicator</h2></div><label class="insights-select" for="metricSelect">Indicator analizat<select id="metricSelect"><option value="">Se încarcă…</option></select></label></div>
+            <div class="insights-section-heading"><div><span class="insights-kicker">STATISTICAL ANALYSIS</span><h2 id="analysisTitle">Metric evolution</h2></div><label class="insights-select" for="metricSelect">Analyzed metric<select id="metricSelect"><option value="">Loading…</option></select></label></div>
             <div class="insights-analysis-layout">
                 <article class="insights-card insights-chart-card">
-                    <div class="insights-card-heading"><div><span class="chart-mark"></span><div><h3>Măsurători pe zile</h3><p>Mediana zilnică · linia de referință rămâne fixă pe interval</p></div></div><label class="insights-select compact-select" for="rangeSelect">Fereastră<select id="rangeSelect"><option value="30">30 zile</option><option value="90" selected>90 zile</option><option value="180">180 zile</option><option value="365">365 zile</option></select></label></div>
-                    <div class="insights-chart-wrap"><canvas id="analysisChart" aria-label="Grafic interactiv cu măsurători și limite statistice"></canvas></div>
-                    <p class="insights-chart-caption">Selectează sau atinge un punct pentru detalii. Limitele statistice personale nu sunt praguri medicale.</p>
+                    <div class="insights-card-heading"><div><span class="chart-mark"></span><div><h3>Daily measurements</h3><p>Daily median · reference line remains fixed on interval</p></div></div><label class="insights-select compact-select" for="rangeSelect">Window<select id="rangeSelect"><option value="30">30 days</option><option value="90" selected>90 days</option><option value="180">180 days</option><option value="365">365 days</option></select></label></div>
+                    <div class="insights-chart-wrap"><canvas id="analysisChart" aria-label="Interactive chart with measurements and statistical limits"></canvas></div>
+                    <p class="insights-chart-caption">Select or tap a point for details. Personal statistical limits are not medical thresholds.</p>
                 </article>
                 <aside class="insights-analysis-aside">
-                    <article class="insights-card metric-summary-card"><div class="insights-card-heading"><div><span class="insights-kicker">REZUMAT</span><h3>Ce indică seria</h3></div></div><div id="metricSummary" class="insights-empty">Date insuficiente pentru analiză statistică.</div><div class="method-summary"><h4>Metode aplicate</h4><p id="methodsStatus">Se verifică disponibilitatea datelor…</p></div></article>
-                    <article class="insights-card cusum-card"><div class="insights-card-heading"><div><span class="insights-kicker">SCHIMBARE CUMULATIVĂ</span><h3>CUSUM</h3></div></div><div class="insights-cusum-wrap"><canvas id="cusumChart" aria-label="Grafic pentru deviații cumulative"></canvas></div><p>Ajută la observarea deviațiilor mici care se acumulează în timp.</p></article>
+                    <article class="insights-card metric-summary-card"><div class="insights-card-heading"><div><span class="insights-kicker">Summary</span><h3>What the series indicates</h3></div></div><div id="metricSummary" class="insights-empty">Insufficient data for statistical analysis.</div><div class="method-summary"><h4>Applied methods</h4><p id="methodsStatus">Checking data availability…</p></div></article>
+                    <article class="insights-card cusum-card"><div class="insights-card-heading"><div><span class="insights-kicker">CUMULATIVE CHANGE</span><h3>CUSUM</h3></div></div><div class="insights-cusum-wrap"><canvas id="cusumChart" aria-label="Chart for cumulative deviations"></canvas></div><p>Helps observe small deviations that accumulate over time.</p></article>
                 </aside>
             </div>
         </section>
 
         <section class="insights-section" aria-labelledby="baselineTitle">
-            <div class="insights-section-heading"><div><span class="insights-kicker">REFERINȚĂ PERSONALĂ</span><h2 id="baselineTitle">Baseline-ul tău</h2></div><p id="referenceNote">Comparația este făcută cu istoricul propriu, nu cu praguri clinice universale.</p></div>
-            <div id="baselineGrid" class="insights-baseline-grid"><div class="insights-empty">Baseline-ul apare când există suficiente date calendarizate.</div></div>
+            <div class="insights-section-heading"><div><span class="insights-kicker">PERSONAL REFERENCE</span><h2 id="baselineTitle">Your baseline</h2></div><p id="referenceNote">Comparison is made with your own history, not universal clinical thresholds.</p></div>
+            <div id="baselineGrid" class="insights-baseline-grid"><div class="insights-empty">Baseline appears when sufficient scheduled data exists.</div></div>
         </section>
 
         <section class="insights-section" aria-labelledby="signalsTitle">
-            <div class="insights-section-heading"><div><span class="insights-kicker">DE REVIZUIT</span><h2 id="signalsTitle">Semnale & calitatea datelor</h2></div><p>Filtrează punctele care pot necesita verificarea sursei sau a contextului.</p></div>
+            <div class="insights-section-heading"><div><span class="insights-kicker">TO REVIEW</span><h2 id="signalsTitle">Signals &amp; data quality</h2></div><p>Filter points that may require source or context verification.</p></div>
             <div class="insights-card insights-events-card">
                 <div class="insights-filters">
-                    <label for="eventMetricFilter">Indicator<select id="eventMetricFilter"><option value="all">Toți indicatorii</option></select></label>
-                    <label for="eventMethodFilter">Metodă<select id="eventMethodFilter"><option value="all">Toate metodele</option></select></label>
-                    <label for="eventFrom">De la<input type="date" id="eventFrom"></label>
-                    <label for="eventTo">Până la<input type="date" id="eventTo"></label>
+                    <label for="eventMetricFilter">Metric<select id="eventMetricFilter"><option value="all">All indicators</option></select></label>
+                    <label for="eventMethodFilter">Method<select id="eventMethodFilter"><option value="all">All methods</option></select></label>
+                    <label for="eventFrom">From<input type="date" id="eventFrom"></label>
+                    <label for="eventTo">To<input type="date" id="eventTo"></label>
                 </div>
-                <div id="criticalEvents" class="insights-events-list"><div class="insights-empty">Se încarcă semnalele…</div></div>
+                <div id="criticalEvents" class="insights-events-list"><div class="insights-empty">Loading signals…</div></div>
             </div>
         </section>
 
         <div class="insights-two-column">
-            <section class="insights-section" aria-labelledby="trendsTitle"><div class="insights-section-heading"><div><span class="insights-kicker">DIRECȚIA ÎN TIMP</span><h2 id="trendsTitle">Tendințe</h2></div></div><div id="trendCards" class="insights-data-grid"><div class="insights-empty">Tendințele apar după încărcarea istoricului.</div></div></section>
-            <section class="insights-section" aria-labelledby="patternsTitle"><div class="insights-section-heading"><div><span class="insights-kicker">REZUMAT AUTOMAT</span><h2 id="patternsTitle">Pattern-uri backend</h2></div></div><div id="backendPatterns" class="insights-data-grid"><div class="insights-empty">Se încarcă pattern-urile…</div></div></section>
+            <section class="insights-section" aria-labelledby="trendsTitle"><div class="insights-section-heading"><div><span class="insights-kicker">DIRECTION OVER TIME</span><h2 id="trendsTitle">Trends</h2></div></div><div id="trendCards" class="insights-data-grid"><div class="insights-empty">Trends appear after history is loaded.</div></div></section>
+            <section class="insights-section" aria-labelledby="patternsTitle"><div class="insights-section-heading"><div><span class="insights-kicker">AUTOMATIC SUMMARY</span><h2 id="patternsTitle">Backend patterns</h2></div></div><div id="backendPatterns" class="insights-data-grid"><div class="insights-empty">Loading patterns…</div></div></section>
         </div>
 
         <section class="insights-section" aria-labelledby="correlationTitle">
-            <div class="insights-section-heading"><div><span class="insights-kicker">ASOCIERI ÎN ACEEAȘI ZI</span><h2 id="correlationTitle">Corelații între măsurători</h2></div><p>O asociere nu dovedește că o măsurătoare o cauzează pe cealaltă.</p></div>
+            <div class="insights-section-heading"><div><span class="insights-kicker">SAME-DAY ASSOCIATIONS</span><h2 id="correlationTitle">Correlations between measurements</h2></div><p>An association does not prove that one measurement causes the other.</p></div>
             <div class="insights-correlation-layout">
-                <div id="correlationResults" class="insights-data-grid"><div class="insights-empty">Asocierile se calculează când există suficiente perechi de zile.</div></div>
-                <article class="insights-card correlation-chart-card"><label class="insights-select" for="correlationPairSelect">Grafic comparativ<select id="correlationPairSelect"><option value="HEART_RATE|SLEEP_DURATION">Ritm cardiac și durata somnului</option><option value="SLEEP_QUALITY|STRESS_LEVEL">Calitatea somnului și stres</option><option value="STRESS_LEVEL|HEART_RATE">Stres și ritm cardiac</option></select></label><div class="insights-correlation-wrap"><canvas id="correlationChart" aria-label="Grafic comparativ al valorilor zilnice"></canvas></div><div id="correlationNoData" class="insights-empty" hidden></div></article>
+                <div id="correlationResults" class="insights-data-grid"><div class="insights-empty">Associations are calculated when sufficient day pairs exist.</div></div>
+                <article class="insights-card correlation-chart-card"><label class="insights-select" for="correlationPairSelect">Comparative chart<select id="correlationPairSelect"><option value="HEART_RATE|SLEEP_DURATION">Heart rate and sleep duration</option><option value="SLEEP_QUALITY|STRESS_LEVEL">Sleep quality and stress</option><option value="STRESS_LEVEL|HEART_RATE">Stress and heart rate</option></select></label><div class="insights-correlation-wrap"><canvas id="correlationChart" aria-label="Comparative chart of daily values"></canvas></div><div id="correlationNoData" class="insights-empty" hidden></div></article>
             </div>
         </section>
 
         <section class="insights-section" aria-labelledby="timelineTitle">
-            <div class="insights-section-heading"><div><span class="insights-kicker">ISTORICUL PERIOADEI</span><h2 id="timelineTitle">Cronologia sănătății</h2></div><p>Măsurători și evenimente returnate de backend.</p></div>
-            <div id="healthTimeline" class="insights-timeline"><div class="insights-empty">Se încarcă cronologia…</div></div>
+            <div class="insights-section-heading"><div><span class="insights-kicker">PERIOD HISTORY</span><h2 id="timelineTitle">Health timeline</h2></div><p>Measurements and events returned by the backend.</p></div>
+            <div id="healthTimeline" class="insights-timeline"><div class="insights-empty">Loading timeline…</div></div>
         </section>
 
         <section class="insights-two-column insights-context-grid">
-            <section class="insights-section" aria-labelledby="qualityTitle"><div class="insights-section-heading"><div><span class="insights-kicker">TRANSPARENȚĂ</span><h2 id="qualityTitle">Cum citim rezultatele</h2></div></div><div class="insights-card insights-quality-card"><ul id="qualityList" class="insights-quality-list"></ul><p>Statistical Signal, Medical Threshold Alert, Data Quality Warning și Environmental Alert sunt categorii separate. Aici nu se generează diagnostice.</p></div></section>
-            <section class="insights-section" aria-labelledby="nasaInsightsTitle"><div class="insights-section-heading"><div><span class="insights-kicker">CONTEXT DE CERCETARE</span><h2 id="nasaInsightsTitle">NASA OSDR</h2></div><a href="nasa.html">NASA Data Center ↗</a></div><div class="insights-card insights-nasa-card"><p>Datele științifice NASA sunt materiale de referință și nu sunt folosite pentru a deduce riscul individual al astronautului.</p><div id="nasaContextResearch" class="nasa-study-grid"><div class="nasa-state">Se încarcă referințele de cercetare…</div></div></div></section>
+            <section class="insights-section" aria-labelledby="qualityTitle"><div class="insights-section-heading"><div><span class="insights-kicker">TRANSPARENCY</span><h2 id="qualityTitle">How we read results</h2></div></div><div class="insights-card insights-quality-card"><ul id="qualityList" class="insights-quality-list"></ul><p>Statistical Signal, Medical Threshold Alert, Data Quality Warning, and Environmental Alert are separate categories. Diagnoses are not generated here.</p></div></section>
+            <section class="insights-section" aria-labelledby="nasaInsightsTitle"><div class="insights-section-heading"><div><span class="insights-kicker">RESEARCH CONTEXT</span><h2 id="nasaInsightsTitle">NASA OSDR</h2></div><a href="nasa.html">NASA Data Center ↗</a></div><div class="insights-card insights-nasa-card"><p>NASA scientific data are reference materials and are not used to deduce individual astronaut risk.</p><div id="nasaContextResearch" class="nasa-study-grid"><div class="nasa-state">Loading research references…</div></div></div></section>
         </section>
-        <footer class="insights-footer">Pentru evaluarea stării de sănătate, consultă Medical Records și echipa medicală a misiunii.</footer>
+        <footer class="insights-footer">For health evaluations, consult Medical Records and the mission medical team.</footer>
     </div>
 </main>
 <script src="js/demo-data.js"></script>

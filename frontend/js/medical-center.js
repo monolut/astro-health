@@ -85,7 +85,6 @@ class MedicalOperationsCenter {
         }).join("");
     }
 
-
     async loadMedicalAI() {
         const container = document.getElementById("medicalAIOverview");
         if (!container) return;
@@ -117,9 +116,9 @@ class MedicalOperationsCenter {
                 const summary = (person.summaries || [])[0];
                 const detail = document.createElement("p"); detail.textContent = summary ? `${summary.date} · ${summary.summary}` : "No daily summary stored yet."; article.appendChild(detail);
                 const actions = document.createElement("div"); actions.className = "medical-actions";
-                const add = document.createElement("button"); add.type="button"; add.textContent="Add doctor instruction"; add.addEventListener("click", async () => { const text=window.prompt(`Instruction for ${person.astronautName}`); if(!text?.trim()) return; try { await window.apiService.createDoctorAIInstruction(person.astronautId,{instruction:text.trim()}); await this.loadMedicalAI(); } catch(e) { window.alert(`Could not save instruction: ${e.message}`); } }); actions.appendChild(add);
-                (person.instructions || []).filter(i => i.status === "PENDING_CONFIRMATION").forEach(instruction => { const confirm=document.createElement("button"); confirm.type="button"; confirm.textContent=`Confirm: ${instruction.instruction}`; confirm.addEventListener("click",async()=>{try{await window.apiService.confirmDoctorAIInstruction(instruction.id);await this.loadMedicalAI();}catch(e){window.alert(`Could not confirm: ${e.message}`);}}); actions.appendChild(confirm); });
-                (person.instructions || []).forEach(instruction => { const row=document.createElement("p"); row.textContent=`Care plan (${instruction.status}): ${instruction.instruction}${instruction.frequency ? ` · ${instruction.frequency}` : ""}`; article.appendChild(row); });
+                const add = document.createElement("button"); add.type = "button"; add.textContent = "Add doctor instruction"; add.addEventListener("click", async () => { const text = window.prompt(`Instruction for ${person.astronautName}`); if (!text?.trim()) return; try { await window.apiService.createDoctorAIInstruction(person.astronautId, {instruction: text.trim()}); await this.loadMedicalAI(); } catch (e) { window.alert(`Could not save instruction: ${e.message}`); } }); actions.appendChild(add);
+                (person.instructions || []).filter(i => i.status === "PENDING_CONFIRMATION").forEach(instruction => { const confirm = document.createElement("button"); confirm.type = "button"; confirm.textContent = `Confirm: ${instruction.instruction}`; confirm.addEventListener("click", async () => { try { await window.apiService.confirmDoctorAIInstruction(instruction.id); await this.loadMedicalAI(); } catch (e) { window.alert(`Could not confirm: ${e.message}`); } }); actions.appendChild(confirm); });
+                (person.instructions || []).forEach(instruction => { const row = document.createElement("p"); row.textContent = `Care plan (${instruction.status}): ${instruction.instruction}${instruction.frequency ? ` · ${instruction.frequency}` : ""}`; article.appendChild(row); });
                 article.appendChild(actions); container.appendChild(article);
             });
         } catch (error) { container.textContent = `Medical intelligence unavailable: ${error.message}`; }

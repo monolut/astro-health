@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="css/dashboard-design-system.css">
 </head>
 <body>
-<aside aria-label="Navigare principală">
+<aside aria-label="Primary navigation">
     <ul class="nav-links">
         <li><a href="index.html">📊 Dashboard</a></li><li><a href="twin.html">🧬 Digital Twin</a></li>
         <li><a href="telemetry.html">📈 Telemetry</a></li><li><a href="ai.html">🤖 AI Companion</a></li>
@@ -30,59 +30,59 @@
             <div class="autonomy-hero-copy">
                 <span class="autonomy-eyebrow"><span class="autonomy-live-dot"></span> ARTEMIS-IV · MISSION SYSTEMS</span>
                 <h1 id="autonomyTitle">Mission Autonomy</h1>
-                <p>Verifică legătura cu baza și vezi ce informații sunt păstrate pe acest dispozitiv. Pagina te ajută să înțelegi starea locală; nu înlocuiește protocoalele oficiale ale misiunii.</p>
+                <p>Check the connection with base and view what information is stored on this device. This page helps you understand local status; it does not replace official mission protocols.</p>
                 <div class="autonomy-actions">
-                    <button class="autonomy-primary" id="syncNowBtn" type="button"><span aria-hidden="true">↻</span> Verifică legătura</button>
-                    <button class="autonomy-secondary" id="exportLocalBtn" type="button">Exportă datele locale <span aria-hidden="true">↓</span></button>
+                    <button class="autonomy-primary" id="syncNowBtn" type="button"><span aria-hidden="true">↻</span> Check connection</button>
+                    <button class="autonomy-secondary" id="exportLocalBtn" type="button">Export local data <span aria-hidden="true">↓</span></button>
                 </div>
             </div>
             <div class="autonomy-link-card">
-                <span class="autonomy-card-kicker">LEGĂTURA CU BAZA</span>
-                <div class="autonomy-link-status"><span class="autonomy-status-dot" id="connectionDot"></span><strong id="connectionBadge" role="status">Se verifică…</strong></div>
-                <p id="connectionDetail">Starea conexiunii se actualizează.</p>
-                <label class="autonomy-profile-label" for="autonomyAstronautSelect">Profil local</label>
-                <select id="autonomyAstronautSelect" aria-label="Alege profilul pentru date locale"></select>
-                <small>Ultima verificare <time id="lastSyncTime">—</time></small>
+                <span class="autonomy-card-kicker">CONNECTION WITH BASE</span>
+                <div class="autonomy-link-status"><span class="autonomy-status-dot" id="connectionDot"></span><strong id="connectionBadge" role="status">Checking…</strong></div>
+                <p id="connectionDetail">Connection status is refreshing.</p>
+                <label class="autonomy-profile-label" for="autonomyAstronautSelect">Local profile</label>
+                <select id="autonomyAstronautSelect" aria-label="Choose profile for local data"></select>
+                <small>Last check <time id="lastSyncTime">—</time></small>
             </div>
         </section>
 
-        <section class="autonomy-metrics" aria-label="Rezumatul stării locale">
-            <article class="autonomy-metric"><span>Înregistrări locale</span><strong id="localRecordCount">—</strong><small>Salvate în browserul acestui dispozitiv</small></article>
-            <article class="autonomy-metric"><span>Elemente în coada de sincronizare</span><strong id="pendingSyncCount">—</strong><small id="queueDescription">Se verifică structurile locale cunoscute</small></article>
-            <article class="autonomy-metric"><span>Mod de funcționare</span><strong id="modeValue">—</strong><small id="modeDescription">Starea API și disponibilitatea rețelei</small></article>
+        <section class="autonomy-metrics" aria-label="Local status summary">
+            <article class="autonomy-metric"><span>Local records</span><strong id="localRecordCount">—</strong><small>Saved in this device's browser</small></article>
+            <article class="autonomy-metric"><span>Items in sync queue</span><strong id="pendingSyncCount">—</strong><small id="queueDescription">Checking known local structures</small></article>
+            <article class="autonomy-metric"><span>Operating mode</span><strong id="modeValue">—</strong><small id="modeDescription">API status and network availability</small></article>
         </section>
 
-        <p class="autonomy-feedback" id="autonomyFeedback" role="status" aria-live="polite">Pregătesc starea dispozitivului…</p>
+        <p class="autonomy-feedback" id="autonomyFeedback" role="status" aria-live="polite">Preparing device status…</p>
 
-        <section class="autonomy-grid" aria-label="Cum funcționează autonomia misiunii">
+        <section class="autonomy-grid" aria-label="How mission autonomy works">
             <article class="autonomy-panel autonomy-local-panel">
-                <div class="autonomy-panel-heading"><span class="autonomy-icon" aria-hidden="true">▣</span><div><span class="autonomy-card-kicker">PE DISPOZITIV</span><h2>Date păstrate local</h2></div></div>
-                <p>Unele pagini ASTRA salvează date în stocarea browserului. Aceste date rămân pe acest profil de browser și nu sunt trimise automat către server.</p>
+                <div class="autonomy-panel-heading"><span class="autonomy-icon" aria-hidden="true">▣</span><div><span class="autonomy-card-kicker">ON DEVICE</span><h2>Data stored locally</h2></div></div>
+                <p>Some ASTRA pages save data in browser storage. This data remains on this browser profile and is not automatically sent to the server.</p>
                 <div class="autonomy-data-list" id="localDataList"></div>
-                <div class="autonomy-note"><strong>Confidențialitate</strong><span>Stocarea browserului nu este criptată de această pagină. Folosește doar un dispozitiv autorizat și protejat.</span></div>
+                <div class="autonomy-note"><strong>Confidentiality</strong><span>Browser storage is not encrypted by this page. Use only an authorized and protected device.</span></div>
             </article>
             <article class="autonomy-panel">
-                <div class="autonomy-panel-heading"><span class="autonomy-icon autonomy-icon-cyan" aria-hidden="true">⌁</span><div><span class="autonomy-card-kicker">SINCRONIZARE</span><h2>Ce se întâmplă la reconectare</h2></div></div>
-                <p>Verificarea confirmă dacă serverul răspunde. Transferul înregistrărilor locale necesită un serviciu de sincronizare cu reguli de autentificare și reconciliere.</p>
+                <div class="autonomy-panel-heading"><span class="autonomy-icon autonomy-icon-cyan" aria-hidden="true">⌁</span><div><span class="autonomy-card-kicker">SYNCHRONIZATION</span><h2>What happens upon reconnection</h2></div></div>
+                <p>The check verifies if the server responds. Transferring local records requires a synchronization service with authentication and reconciliation rules.</p>
                 <ol class="autonomy-steps">
-                    <li><span>01</span><div><strong>Verifică legătura</strong><small>Confirmă accesul la backendul ASTRA.</small></div></li>
-                    <li><span>02</span><div><strong>Revizuiește datele locale</strong><small>Exportă un fișier JSON pentru păstrare sau analiză.</small></div></li>
-                    <li><span>03</span><div><strong>Sincronizează prin fluxul aprobat</strong><small>Transferul automat nu este configurat pentru înregistrările locale.</small></div></li>
+                    <li><span>01</span><div><strong>Check connection</strong><small>Acknowledge access to the ASTRA backend.</small></div></li>
+                    <li><span>02</span><div><strong>Review local data</strong><small>Export a JSON file for preservation or analysis.</small></div></li>
+                    <li><span>03</span><div><strong>Synchronize through approved flow</strong><small>Automatic transfer is not configured for local records.</small></div></li>
                 </ol>
-                <div class="autonomy-note autonomy-note-cyan"><strong>Stare actuală</strong><span id="syncCapability">Verificarea serverului este disponibilă; transfer automat indisponibil.</span></div>
+                <div class="autonomy-note autonomy-note-cyan"><strong>Current status</strong><span id="syncCapability">Server verification is available; automatic transfer unavailable.</span></div>
             </article>
         </section>
 
         <section class="autonomy-panel autonomy-tools-panel">
-            <div class="autonomy-section-heading"><div><span class="autonomy-card-kicker">ACCES RAPID</span><h2>Instrumente pentru echipaj</h2><p>Deschide funcția necesară pentru a consulta sau înregistra informații.</p></div></div>
+            <div class="autonomy-section-heading"><div><span class="autonomy-card-kicker">QUICK ACCESS</span><h2>Tools for crew</h2><p>Open the necessary function to consult or record information.</p></div></div>
             <div class="autonomy-tool-grid">
-                <a href="procedures.html"><span>＋</span><strong>Proceduri ghidate</strong><small>Pași interactivi pentru fluxurile disponibile în aplicație</small><b aria-hidden="true">↗</b></a>
-                <a href="emergency.html"><span>!</span><strong>Centru de urgență</strong><small>Deschide pagina de urgență și opțiunile de contact</small><b aria-hidden="true">↗</b></a>
-                <a href="records.html"><span>⌁</span><strong>Dosar medical</strong><small>Consultă măsurători și istoricul disponibil</small><b aria-hidden="true">↗</b></a>
-                <a href="telemetry.html"><span>⌇</span><strong>Telemetrie</strong><small>Vezi indicatorii și sursa datelor afișate</small><b aria-hidden="true">↗</b></a>
+                <a href="procedures.html"><span>＋</span><strong>Guided procedures</strong><small>Interactive steps for workflows available in the app</small><b aria-hidden="true">↗</b></a>
+                <a href="emergency.html"><span>!</span><strong>Emergency Center</strong><small>Open emergency page and contact options</small><b aria-hidden="true">↗</b></a>
+                <a href="records.html"><span>⌁</span><strong>Medical records</strong><small>Consult available measurements and history</small><b aria-hidden="true">↗</b></a>
+                <a href="telemetry.html"><span>⌇</span><strong>Telemetry</strong><small>View indicators and displayed data source</small><b aria-hidden="true">↗</b></a>
             </div>
         </section>
-        <p class="autonomy-footnote">Această consolă este un instrument informativ al aplicației ASTRA Health. Pentru decizii clinice sau operaționale, urmează procedurile aprobate ale misiunii.</p>
+        <p class="autonomy-footnote">This console is an informational tool of the ASTRA Health application. For clinical or operational decisions, follow approved mission procedures.</p>
     </div>
 </main>
 <script src="js/demo-data.js"></script><script src="js/api.js"></script><script src="js/storage.js"></script>

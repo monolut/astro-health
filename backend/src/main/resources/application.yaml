@@ -5,8 +5,8 @@ spring:
 
   datasource:
     url: jdbc:postgresql://localhost:5432/astro_health
-    username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:BalMol.171105}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -28,7 +28,7 @@ server:
 
 app:
   jwt:
-    secret: ${JWT_SECRET:ubtRZoz+ZyLEjXznLMCE+31DZpd7dAxUbztl/5KifnM=}
+    secret: ${JWT_SECRET}
     access-token-ttl: ${JWT_ACCESS_TOKEN_TTL:900000}
 
   mission:
@@ -38,14 +38,14 @@ app:
     minimum-samples: ${ANALYTICS_MINIMUM_SAMPLES:5}
 
   demo-data:
-    enabled: ${ASTRA_DEMO_DATA_ENABLED:true}
+    enabled: ${ASTRA_DEMO_DATA_ENABLED:false}
 
   nasa:
     api-key: ${NASA_API_KEY:}
     donki-base-url: https://ccmc.gsfc.nasa.gov/DONKI-API/get
     osdr-base-url: https://osdr.nasa.gov/osdr/data/search
-    donki-enabled: ${NASA_DONKI_SYNC_ENABLED:true}
-    osdr-enabled: ${NASA_OSDR_SYNC_ENABLED:true}
+    donki-enabled: ${NASA_DONKI_SYNC_ENABLED:false}
+    osdr-enabled: ${NASA_OSDR_SYNC_ENABLED:false}
     donki-initial-delay-ms: ${NASA_DONKI_INITIAL_DELAY_MS:45000}
     donki-interval-ms: ${NASA_DONKI_SYNC_INTERVAL_MS:21600000}
     osdr-initial-delay-ms: ${NASA_OSDR_INITIAL_DELAY_MS:60000}

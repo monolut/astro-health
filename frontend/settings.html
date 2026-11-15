@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>ASTRA Health - Settings</title>
@@ -10,25 +10,21 @@
 </head>
 <body>
 <aside>
-
     <ul class="nav-links">
         <li><a href="index.html">📊 Dashboard</a></li>
         <li><a href="twin.html">🧬 Digital Twin</a></li>
         <li><a href="telemetry.html">📈 Telemetry</a></li>
-        <li><a href="ai.html">🤖 AI Companion</a></li>
-        <li><a href="insights.html">🛡️ Insights & Risks</a></li>
+        <li><a href="ai.html">🤖 You have Companion</a></li>
+        <li><a href="insights.html">🛡️ Insights &amp; Risks</a></li>
         <li><a href="assessment.html">📝 Self-Assessment</a></li>
-
-        <li><a href="exercise.html">💪 Exercise & Countermeasures</a></li>
-
+        <li><a href="exercise.html">💪 Exercise &amp; Countermeasures</a></li>
         <li><a href="procedures.html">🩺 Guided Procedures</a></li>
-
         <li><a href="records.html">📋 Medical Records</a></li>
         <li><a href="offline.html">🛰️ Mission Autonomy</a></li>
         <li><a href="emergency.html">🚨 Emergency Center</a></li>
         <li><a href="alerts.html">🔔 Smart Alerts</a></li>
         <li><a href="medical-center.html">🩺 Medical Operations</a></li>
-        <li class="active"><a href="settings.html">⚙️ Settings</a></li>
+        <li class="active"><a href="settings.html" aria-current="page">⚙️ Settings</a></li>
     </ul>
     <div class="mode-toggle-box">
         <label><span>API Mode · Dashboard API</span><input type="checkbox" id="apiModeToggle"></label>
@@ -37,22 +33,19 @@
 
 <main>
     <header>
-        <div class="mission-info">Configurare Sistem</div>
+        <div class="mission-info">System Configuration</div>
     </header>
     <div class="dashboard-container">
         <div class="panel-box" style="max-width: 600px; margin: 0 auto;">
-            <div class="panel-title">Setări Conectivitate Spring Boot</div>
-            <p style="font-size:.85rem;color:var(--text-muted);line-height:1.5;">Modul API conectează autentificarea,
-                Dashboard-ul, autoevaluarea, somnul, dosarul de măsurători și rosterul medical la endpoint-urile Spring
-                Boot existente. Modulele fără endpoint păstrează funcționalitatea locală și trebuie tratate ca demo.</p>
+            <div class="panel-title">Spring Boot Connectivity Settings</div>
+            <p style="font-size:.85rem;color:var(--text-muted);line-height:1.5;">API mode connects authentication, the dashboard, self-assessment, sleep, medical records, and clinician roster to the existing Spring Boot endpoints. Modules without an endpoint retain local functionality and should be treated as demos.</p>
             <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 10px;">
                 <label style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-card); padding: 12px; border-radius: 6px; cursor: pointer;">
-                    <span>Activează Modul API (Spring Boot Backend)</span>
+                    <span>Enable API mode (Spring Boot Backend)</span>
                     <input type="checkbox" id="settingsApiToggle" style="transform: scale(1.2);">
                 </label>
                 <div style="background: var(--bg-card); padding: 12px; border-radius: 6px;">
-                    <label style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 5px;">API
-                        Base URL</label>
+                    <label style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 5px;">API Base URL</label>
                     <input type="text" value="http://localhost:8080/api/v1"
                            style="width: 100%; background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px; border-radius: 4px;"
                            disabled>

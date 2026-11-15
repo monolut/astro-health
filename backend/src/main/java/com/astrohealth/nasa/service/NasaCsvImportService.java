@@ -3,6 +3,9 @@ package com.astrohealth.nasa.service;
 
 import com.astrohealth.astronaut.entity.Astronaut;
 import com.astrohealth.astronaut.repository.AstronautRepository;
+import com.astrohealth.auth.entity.User;
+import com.astrohealth.auth.entity.UserRole;
+import com.astrohealth.auth.repository.UserRepository;
 import com.astrohealth.exception.ResourceNotFoundException;
 import com.astrohealth.metrics.entity.HealthMetric;
 import com.astrohealth.metrics.enums.MetricSource;
@@ -13,6 +16,9 @@ import com.astrohealth.nasa.exception.InvalidCsvException;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -28,6 +34,7 @@ public class NasaCsvImportService {
     private final NasaCsvParser csvParser;
     private final AstronautRepository astronautRepository;
     private final HealthMetricRepository healthMetricRepository;
+    private final UserRepository userRepository;
 
     @Transactional
     public ImportReport importCsv(
@@ -37,6 +44,7 @@ public class NasaCsvImportService {
     ) {
 
         validateRequest(datasetId, file);
+        authorizeDoctorCrew(astronautId);
 
         Astronaut astronaut = astronautRepository.findById(astronautId)
                 .orElseThrow(() ->
@@ -88,6 +96,16 @@ public class NasaCsvImportService {
                 savedMetrics.size(),
                 Instant.now()
         );
+    }
+
+    private void authorizeDoctorCrew(Long astronautId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !(authentication.getPrincipal() instanceof User doctor)
+                || doctor.getRole() != UserRole.DOCTOR || doctor.getCrewId() == null
+                || doctor.getCrewId().isBlank()
+                || !userRepository.existsByAstronaut_IdAndCrewId(astronautId, doctor.getCrewId())) {
+            throw new AccessDeniedException("NASA data can only be imported by a doctor for an astronaut in the assigned crew.");
+        }
     }
 
     private void validateRequest(

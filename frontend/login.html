@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ro">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#080f1d">
-    <title>Autentificare · AstroHealth</title>
+    <title>Sign In · AstroHealth</title>
     <link rel="stylesheet" href="css/auth.css">
 </head>
 <body class="auth-page">
@@ -13,46 +13,46 @@
     <section class="auth-branding" aria-labelledby="authBrandTitle">
         <div class="auth-brand-lockup">
             <span class="auth-brand-mark" aria-hidden="true">✦</span>
-            <span><span class="auth-brand-name">ASTROHEALTH</span><span class="auth-brand-caption">Inteligență medicală pentru misiune</span></span>
+            <span><span class="auth-brand-name">ASTROHEALTH</span><span class="auth-brand-caption">Medical intelligence for missions</span></span>
         </div>
-        <p class="auth-eyebrow">Artemis-IV · inteligență medicală de bord</p>
+        <p class="auth-eyebrow">Artemis-IV · onboard medical intelligence</p>
         <h1 id="authBrandTitle">YOUR HEALTH.<br><em>OUR MISSION.</em></h1>
-        <p class="auth-brand-intro">Sistemul tău personal de inteligență medicală pentru viața dincolo de Pământ. Conectează-te la spațiul de lucru al misiunii.</p>
-        <div class="auth-robot-stage" data-astro-character aria-label="ASTRO, robotul medical al misiunii"></div>
-        <p class="auth-brand-footer">Sisteme de misiune · sănătatea echipajului · acces securizat</p>
+        <p class="auth-brand-intro">Your personal medical intelligence system for life beyond Earth. Connect to your mission workspace.</p>
+        <div class="auth-robot-stage" data-astro-character aria-label="ASTRO, mission medical robot"></div>
+        <p class="auth-brand-footer">Mission systems · crew health · secure access</p>
     </section>
 
     <section class="auth-card" aria-labelledby="loginTitle">
-        <a class="auth-brand-inline" href="login.html"><span class="auth-brand-mark" aria-hidden="true">✦</span> ASTROHEALTH <span aria-hidden="true">/</span> Acces la contul misiunii</a>
+        <a class="auth-brand-inline" href="login.html"><span class="auth-brand-mark" aria-hidden="true">✦</span> ASTROHEALTH <span aria-hidden="true">/</span> Mission account access</a>
         <div class="auth-card-head">
-            <span class="auth-card-kicker">Acces securizat la misiune</span>
-            <h2 id="loginTitle">Bine ai revenit</h2>
-            <p>Autentifică-te pentru a continua către spațiul tău AstroHealth.</p>
+            <span class="auth-card-kicker">Secure mission access</span>
+            <h2 id="loginTitle">Welcome back</h2>
+            <p>Sign in to continue to your AstroHealth workspace.</p>
         </div>
         <div id="errorAlert" class="auth-alert" aria-live="polite"></div>
         <form id="loginForm" class="auth-form">
             <div class="form-group">
-                <label for="email">Adresă de email</label>
-                <input type="email" id="email" name="email" required autocomplete="username" inputmode="email" placeholder="nume@misiune.space">
+                <label for="email">Email address</label>
+                <input type="email" id="email" name="email" required autocomplete="username" inputmode="email" placeholder="name@mission.space">
             </div>
             <div class="form-group">
-                <label for="password">Parolă</label>
+                <label for="password">Password</label>
                 <div class="auth-password-field">
-                    <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Introdu parola">
-                    <button class="auth-password-toggle" type="button" data-password-toggle="password" aria-label="Arată parola" aria-pressed="false">Arată</button>
+                    <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Enter password">
+                    <button class="auth-password-toggle" type="button" data-password-toggle="password" aria-label="Show password" aria-pressed="false">Show</button>
                 </div>
             </div>
-            <div class="auth-links"><span>Folosește contul atribuit misiunii</span><a href="forgot-password.html">Ai uitat parola?</a></div>
-            <button class="auth-submit" type="submit">Autentificare securizată <span aria-hidden="true">↗</span></button>
-            <div class="auth-divider">Ești nou în misiune?</div>
-            <p class="auth-links auth-links-center">Creează un cont <a href="signup.html">Înregistrează-te în AstroHealth</a></p>
+            <div class="auth-links"><span>Use your assigned mission account</span><a href="forgot-password.html">Forgot password?</a></div>
+            <button class="auth-submit" type="submit">Secure sign in <span aria-hidden="true">↗</span></button>
+            <div class="auth-divider">New to the mission?</div>
+            <p class="auth-links auth-links-center">Create an account <a href="signup.html">Register in AstroHealth</a></p>
         </form>
 
         <details class="auth-demo">
-            <summary>Conturi demo locale</summary>
-            <div class="auth-demo-content">Disponibile doar în modul demo local. Parolă: <code>ASTRA-Demo-2026!</code><br>• Astronaut: mihailertea@gmail.com<br>• Medic: elena.vancea@astra.med<br>• Comandant: john.miller@astra.cmd</div>
+            <summary>Local demo accounts</summary>
+            <div class="auth-demo-content">Available only in local demo mode. Password: <code>ASTRA-Demo-2026!</code><br>Astronaut: mihailertea@gmail.com<br>Doctor: elena.vancea@astra.med<br>Commander: john.miller@astra.cmd</div>
         </details>
-        <label class="auth-mode" for="apiModeToggle"><input id="apiModeToggle" type="checkbox"><span><strong>Conectare la backend-ul activ</strong><br>Dacă opțiunea este dezactivată, autentificarea folosește conturile demo locale de mai sus.</span></label>
+        <label class="auth-mode" for="apiModeToggle"><input id="apiModeToggle" type="checkbox"><span><strong>Connect to the active backend</strong><br>If disabled, authentication uses the local demo accounts above.</span></label>
         <p class="auth-footnote">✦ &nbsp; ASTROHEALTH · ARTEMIS-IV</p>
     </section>
 </main>
@@ -66,7 +66,7 @@
         const form = event.currentTarget;
         const errorBox = document.getElementById("errorAlert");
         errorBox.classList.remove("is-visible");
-        window.authUI.setBusy(form, true, "Se autentifică…");
+        window.authUI.setBusy(form, true, "Signing in…");
         try {
             await window.authService.login(document.getElementById("email").value, document.getElementById("password").value);
             window.location.href = window.authService.landingPage();

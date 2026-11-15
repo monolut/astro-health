@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="css/dashboard-design-system.css">
 </head>
 <body class="is-dashboard">
-<aside aria-label="Navigare principală">
+<aside aria-label="Primary navigation">
     <ul class="nav-links">
         <li class="active"><a href="index.html" aria-current="page">📊 Dashboard</a></li>
         <li><a href="twin.html">🧬 Digital Twin</a></li>
@@ -39,38 +39,38 @@
 <main class="dashboard-main">
     <div class="dashboard-container dashboard-page">
         <div class="dashboard-crew-controls panel-box" id="dashboardCrewControls" hidden>
-            <label for="dashboardAstronautSelect">Vizualizezi datele astronautului</label>
-            <select id="dashboardAstronautSelect" aria-label="Alege astronaut din echipaj"></select>
+            <label for="dashboardAstronautSelect">Viewing astronaut data</label>
+            <select id="dashboardAstronautSelect" aria-label="Choose an astronaut from the crew"></select>
         </div>
 
         <section class="dashboard-welcome" aria-labelledby="dashboardTitle">
             <div class="welcome-copy">
-                <span class="dashboard-eyebrow"><span class="live-dot"></span> ASTRA HEALTH · CENTRU DE MISIUNE</span>
-                <h1 id="dashboardTitle">Bun venit, <span id="dashboardUserName">astronaut</span></h1>
-                <p>O privire clară asupra stării tale și a activităților de azi.</p>
+                <span class="dashboard-eyebrow"><span class="live-dot"></span> ASTRA HEALTH · MISSION CENTER</span>
+                <h1 id="dashboardTitle">Welcome, <span id="dashboardUserName">astronaut</span></h1>
+                <p>A clear view of your health and activities today.</p>
                 <div class="mission-summary">
                     <span class="mission-icon" aria-hidden="true">✦</span>
-                    <span><strong>ARTEMIS-IV</strong><small>Misiune activă · Ziua <b id="missionDay">14</b></small></span>
+                    <span><strong>ARTEMIS-IV</strong><small>Active mission · Day <b id="missionDay">14</b></small></span>
                     <span class="mission-divider"></span>
-                    <span><small>Ultima actualizare</small><strong id="dashboardUpdatedAt">Se încarcă…</strong></span>
+                    <span><small>Last updated</small><strong id="dashboardUpdatedAt">Loading…</strong></span>
                 </div>
                 <div class="welcome-actions">
-                    <a class="dashboard-primary-action" href="assessment.html">Completează check-in-ul <span aria-hidden="true">→</span></a>
-                    <a class="dashboard-secondary-action" href="telemetry.html">Vezi telemetria</a>
+                    <a class="dashboard-primary-action" href="assessment.html">Complete your check-in <span aria-hidden="true">→</span></a>
+                    <a class="dashboard-secondary-action" href="telemetry.html">View telemetry</a>
                 </div>
             </div>
 
-            <a class="dashboard-twin-card" href="twin.html" aria-label="Deschide Digital Twin și explorează modelul 3D">
+            <a class="dashboard-twin-card" href="twin.html" aria-label="Open Digital Twin and explore the 3D model">
                 <div class="twin-preview-copy">
-                    <span class="preview-label">EXPLORARE 3D</span>
+                    <span class="preview-label">3D EXPLORATION</span>
                     <h2>Digital Twin</h2>
-                    <p>Explorează modelul și datele pe regiuni.</p>
-                    <span class="preview-link">Deschide modelul <span aria-hidden="true">↗</span></span>
+                    <p>Explore the model and regional data.</p>
+                    <span class="preview-link">Open model <span aria-hidden="true">↗</span></span>
                 </div>
                 <div class="twin-preview-stage" id="dashboardTwinPreview" aria-hidden="true">
                     <div class="preview-orbit preview-orbit-one"></div>
                     <div class="preview-orbit preview-orbit-two"></div>
-                    <span class="preview-loading">Model 3D</span>
+                    <span class="preview-loading">3D model</span>
                 </div>
                 <span class="preview-corner-label">CREW · LIVE TWIN</span>
             </a>
@@ -78,58 +78,58 @@
 
         <section class="dashboard-vitals-section" aria-labelledby="vitalsHeading">
             <div class="section-heading">
-                <div><span class="section-kicker">REZUMATUL TĂU</span><h2 id="vitalsHeading">Indicatori principali</h2></div>
-                <a href="records.html">Toate măsurătorile <span aria-hidden="true">→</span></a>
+                <div><span class="section-kicker">YOUR SUMMARY</span><h2 id="vitalsHeading">Key indicators</h2></div>
+                <a href="records.html">All measurements <span aria-hidden="true">→</span></a>
             </div>
             <div class="dashboard-metrics-grid" id="metricsGrid" aria-live="polite">
-                <div class="vital-placeholder">Se încarcă măsurătorile…</div>
+                <div class="vital-placeholder">Loading measurements…</div>
             </div>
-            <p class="dashboard-disclaimer"><span aria-hidden="true">ⓘ</span> Valorile sunt informative și depind de datele disponibile. Datele marcate DEMO sunt simulate.</p>
+            <p class="dashboard-disclaimer"><span aria-hidden="true">ⓘ</span> Values are informational and depend on available data. Values marked DEMO are simulated.</p>
         </section>
 
-        <section class="dashboard-support-grid" aria-label="Activități și informații de misiune">
-            <a class="dashboard-panel panel-box dashboard-panel-link" id="dashboardCheckinsWidget" href="assessment.html" aria-label="Deschide pagina de check-in">
+        <section class="dashboard-support-grid" aria-label="Activities and mission information">
+            <a class="dashboard-panel panel-box dashboard-panel-link" id="dashboardCheckinsWidget" href="assessment.html" aria-label="Open check-in page">
                 <div class="dashboard-panel-heading">
                     <div class="panel-heading-icon checkin-icon" aria-hidden="true">✓</div>
-                    <div><span class="section-kicker">RUTINA ZILNICĂ</span><h2>Check-in-uri</h2></div>
+                    <div><span class="section-kicker">DAILY ROUTINE</span><h2>Check-ins</h2></div>
                     <span class="panel-heading-link" aria-hidden="true">↗</span>
                 </div>
-                <p class="panel-description">Înregistrează cum te simți pe parcursul zilei.</p>
-                <div id="dashboardCheckinsContent" class="checkin-content" role="status">Se încarcă statusul zilnic…</div>
+                <p class="panel-description">Record how you feel throughout the day.</p>
+                <div id="dashboardCheckinsContent" class="checkin-content" role="status">Loading daily status…</div>
             </a>
 
-            <a class="dashboard-panel panel-box dashboard-panel-link" id="dashboardAlertsWidget" href="alerts.html" aria-label="Deschide centrul de observații și alerte">
+            <a class="dashboard-panel panel-box dashboard-panel-link" id="dashboardAlertsWidget" href="alerts.html" aria-label="Open alerts and observations">
                 <div class="dashboard-panel-heading">
                     <div class="panel-heading-icon alert-icon" aria-hidden="true">!</div>
-                    <div><span class="section-kicker">DE URMĂRIT</span><h2>Observații</h2></div>
+                    <div><span class="section-kicker">TO REVIEW</span><h2>Observations</h2></div>
                     <span class="panel-heading-link" aria-hidden="true">↗</span>
                 </div>
-                <p class="panel-description">Alertele și observațiile returnate pentru profilul selectat.</p>
-                <div id="dashboardAlertsContent" class="dashboard-alert-content" role="status">Se verifică observațiile…</div>
+                <p class="panel-description">Alerts and observations returned for the selected profile.</p>
+                <div id="dashboardAlertsContent" class="dashboard-alert-content" role="status">Checking observations…</div>
             </a>
         </section>
 
         <section class="dashboard-lone-wolf panel-box" id="astronautCrewProtocol" aria-labelledby="loneWolfDashboardTitle" hidden>
-            <div class="dashboard-panel-heading"><div><span class="section-kicker">COORDONARE ECHIPAJ</span><h2 id="loneWolfDashboardTitle">Lone Wolf Protocol</h2></div><span id="astronautProtocolStatus" class="lwp-pill">Se încarcă…</span></div>
-            <p id="astronautCrewSituation" class="panel-description" role="status">Se încarcă situația echipajului…</p>
+            <div class="dashboard-panel-heading"><div><span class="section-kicker">CREW COORDINATION</span><h2 id="loneWolfDashboardTitle">Lone Wolf Protocol</h2></div><span id="astronautProtocolStatus" class="lwp-pill">Loading…</span></div>
+            <p id="astronautCrewSituation" class="panel-description" role="status">Loading crew status…</p>
             <div id="astronautOperationalSummary" class="astronaut-protocol-summary"></div>
-            <div class="astronaut-protocol-grid"><section><h3>Sarcinile mele</h3><div id="astronautProtocolTasks" role="status">Se încarcă sarcinile…</div></section><section><h3>Actualizări de program</h3><div id="astronautScheduleUpdates" role="status">Se încarcă actualizările…</div></section></div>
-            <section><h3>Alerte operaționale</h3><div id="astronautProtocolAlerts" role="status"></div></section>
+            <div class="astronaut-protocol-grid"><section><h3>My tasks</h3><div id="astronautProtocolTasks" role="status">Loading tasks…</div></section><section><h3>Schedule updates</h3><div id="astronautScheduleUpdates" role="status">Loading updates…</div></section></div>
+            <section><h3>Operational alerts</h3><div id="astronautProtocolAlerts" role="status"></div></section>
             <small id="astronautAIStatus" class="dashboard-protocol-note"></small>
         </section>
 
         <section class="dashboard-nasa panel-box" id="dashboardNasaWidget" aria-labelledby="nasaHeading">
             <div class="nasa-icon" aria-hidden="true">☄</div>
             <div class="nasa-summary-copy">
-                <span class="section-kicker">CONTEXTUL MISIUNII</span>
-                <h2 id="nasaHeading">Mediul spațial</h2>
-                <div id="dashboardNasaEvents" class="nasa-embedded-state" role="status">Se încarcă informațiile NASA…</div>
-                <small>Evenimentele spațiale nu reprezintă măsurători ale expunerii personale la radiații.</small>
+                <span class="section-kicker">MISSION CONTEXT</span>
+                <h2 id="nasaHeading">Space environment</h2>
+                <div id="dashboardNasaEvents" class="nasa-embedded-state" role="status">Loading NASA information…</div>
+                <small>Space events are not measurements of personal radiation exposure.</small>
             </div>
-            <a href="nasa.html" class="nasa-link">Centrul de date NASA <span aria-hidden="true">→</span></a>
+            <a href="nasa.html" class="nasa-link">NASA Data Center <span aria-hidden="true">→</span></a>
         </section>
 
-        <footer class="dashboard-footer">ASTRA Health <span>·</span> Date medicale vizibile conform profilului autentificat.</footer>
+        <footer class="dashboard-footer">ASTRA Health <span>·</span> Medical data shown according to the signed-in profile.</footer>
     </div>
 </main>
 

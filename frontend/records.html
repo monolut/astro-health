@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="css/dashboard-design-system.css">
 </head>
 <body>
-<aside aria-label="Navigare principală">
+<aside aria-label="Primary navigation">
     <ul class="nav-links">
         <li><a href="index.html">📊 Dashboard</a></li><li><a href="twin.html">🧬 Digital Twin</a></li>
         <li><a href="telemetry.html">📈 Telemetry</a></li><li><a href="ai.html">🤖 AI Companion</a></li>
@@ -28,55 +28,55 @@
 <main class="records-main">
     <div class="records-page">
         <section class="records-page-head" aria-labelledby="recordsTitle">
-            <div><span class="records-eyebrow">DOSAR PERSONAL · ARTEMIS-IV</span><h1 id="recordsTitle">Medical Records</h1><p>Măsurători, observații și istoric. Începe cu cele mai recente valori; verifică întotdeauna ora și sursa.</p></div>
+            <div><span class="records-eyebrow">PERSONAL RECORD · ARTEMIS-IV</span><h1 id="recordsTitle">Medical Records</h1><p>Measurements, observations, and history. Start with the most recent values; always check the time and source.</p></div>
             <div class="records-actions">
-                <button class="records-primary" id="recordsRefreshBtn" type="button"><span aria-hidden="true">↻</span> Actualizează</button>
-                <div class="records-export-group" aria-label="Export dosar"><button class="records-secondary" id="exportCsvBtn" type="button">CSV</button><button class="records-secondary" id="exportJsonBtn" type="button">JSON</button></div>
+                <button class="records-primary" id="recordsRefreshBtn" type="button"><span aria-hidden="true">↻</span> Refresh</button>
+                <div class="records-export-group" aria-label="Export record"><button class="records-secondary" id="exportCsvBtn" type="button">CSV</button><button class="records-secondary" id="exportJsonBtn" type="button">JSON</button></div>
             </div>
         </section>
 
         <section class="records-help-banner" aria-labelledby="recordsHelpTitle">
             <div class="records-help-icon" aria-hidden="true">＋</div>
-            <div class="records-help-copy"><span class="records-card-kicker">AI NEVOIE DE AJUTOR?</span><h2 id="recordsHelpTitle">Nu te simți bine sau nu știi ce să faci?</h2><p>Contactează echipa medicală sau deschide Centrul de Urgență. Dosarul afișează datele disponibile, dar nu stabilește dacă o valoare este sigură.</p></div>
-            <div class="records-help-actions"><a class="records-help-primary" href="emergency.html">Deschide Centrul de Urgență <span aria-hidden="true">↗</span></a><a class="records-help-secondary" href="messages.html">Scrie echipei medicale <span aria-hidden="true">↗</span></a><button class="records-help-tertiary" id="openSymptomForm" type="button">Notează ce simți</button></div>
+            <div class="records-help-copy"><span class="records-card-kicker">NEED HELP?</span><h2 id="recordsHelpTitle">Not feeling well or unsure what to do?</h2><p>Contact the medical team or open the Emergency Center. The record displays available data, but does not determine if a value is safe.</p></div>
+            <div class="records-help-actions"><a class="records-help-primary" href="emergency.html">Open Emergency Center <span aria-hidden="true">↗</span></a><a class="records-help-secondary" href="messages.html">Message the medical team <span aria-hidden="true">↗</span></a><button class="records-help-tertiary" id="openSymptomForm" type="button">Record symptoms</button></div>
         </section>
 
-        <section class="records-file-status" aria-label="Starea și sursa dosarului">
-            <div class="records-status-primary"><span class="records-source-dot" id="recordsSourceDot"></span><strong id="recordsSourceValue">Se încarcă…</strong><span id="recordsDataNotice" role="status">Se verifică disponibilitatea datelor medicale.</span></div>
-            <div class="records-status-secondary"><small id="recordsUpdatedAt">Ultima actualizare: în așteptare</small><div id="recordsCrewControls" class="records-crew-controls" hidden><label for="astronautSelect">Profil din echipaj</label><select id="astronautSelect" aria-label="Alege astronautul"></select></div></div>
+        <section class="records-file-status" aria-label="Record status and source">
+            <div class="records-status-primary"><span class="records-source-dot" id="recordsSourceDot"></span><strong id="recordsSourceValue">Loading…</strong><span id="recordsDataNotice" role="status">Checking medical data availability.</span></div>
+            <div class="records-status-secondary"><small id="recordsUpdatedAt">Last updated: pending</small><div id="recordsCrewControls" class="records-crew-controls" hidden><label for="astronautSelect">Crew profile</label><select id="astronautSelect" aria-label="Choose astronaut"></select></div></div>
         </section>
-        <section class="records-summary-grid" id="medicalOverviewGrid" aria-label="Sumarul dosarului"></section>
-        <p class="records-feedback" id="recordsFeedback" role="status" aria-live="polite">Datele vor apărea aici după încărcare.</p>
+        <section class="records-summary-grid" id="medicalOverviewGrid" aria-label="Record summary"></section>
+        <p class="records-feedback" id="recordsFeedback" role="status" aria-live="polite">Data will appear here after loading.</p>
 
-        <section class="records-latest-section" aria-label="Valori recente și explicații">
+        <section class="records-latest-section" aria-label="Recent values and explanations">
             <article class="records-panel records-latest-panel">
-                <div class="records-panel-heading"><div><span class="records-card-kicker">ÎNCEPE DE AICI</span><h2>Ultima valoare pentru fiecare indicator</h2><p>Fiecare valoare este însoțită de momentul înregistrării. Compar-o cu măsurătorile tale anterioare.</p></div><span class="records-period-chip" id="latestPeriodLabel">ULTIMELE 30 ZILE</span></div>
+                <div class="records-panel-heading"><div><span class="records-card-kicker">START HERE</span><h2>Latest value for each metric</h2><p>Each value is accompanied by its recording time. Compare it with your previous measurements.</p></div><span class="records-period-chip" id="latestPeriodLabel">LAST 30 DAYS</span></div>
                 <div class="records-latest-list" id="latestMeasurements"></div>
             </article>
             <aside class="records-reading-guide" aria-labelledby="readingGuideTitle">
-                <span class="records-card-kicker">GHID RAPID</span><h2 id="readingGuideTitle">Cum citești o înregistrare</h2>
-                <ol><li><b>Valoare</b><span>Măsurătoarea și unitatea ei.</span></li><li><b>Moment</b><span>Data și ora la care a fost înregistrată.</span></li><li><b>Sursă</b><span>Senzor, aplicație sau date DEMO.</span></li></ol>
-                <p>O valoare izolată nu spune singură dacă ai o problemă. Dacă te îngrijorează cum te simți, cere ajutorul echipei medicale.</p>
+                <span class="records-card-kicker">QUICK GUIDE</span><h2 id="readingGuideTitle">How to read a record</h2>
+                <ol><li><b>Value</b><span>The measurement and its unit.</span></li><li><b>Time</b><span>Date and time it was recorded.</span></li><li><b>Source</b><span>Sensor, app, or DEMO data.</span></li></ol>
+                <p>An isolated value does not tell you alone if you have a problem. If you are worried about how you feel, ask the medical team for help.</p>
             </aside>
         </section>
 
         <details class="records-trends-disclosure">
-            <summary><span><b>Vezi evoluția indicatorilor</b><small>Grafic pe perioadă și indicator ales</small></span><span class="records-disclosure-mark" aria-hidden="true">＋</span></summary>
+            <summary><span><b>View indicator evolution</b><small>Chart by period and chosen metric</small></span><span class="records-disclosure-mark" aria-hidden="true">＋</span></summary>
             <article class="records-panel records-trend-panel">
-                <div class="records-panel-heading records-trend-heading"><div><span class="records-card-kicker">ISTORIC ÎN GRAFIC</span><h2>Tendințe medicale</h2><p>Graficul folosește valorile numerice din perioada selectată.</p></div><div class="records-chart-controls"><label for="metricChartSelect">Indicator<select id="metricChartSelect"><option value="">Detectare automată</option></select></label><label for="trendsPeriod">Perioadă<select id="trendsPeriod"><option value="7">7 zile</option><option value="30" selected>30 zile</option><option value="90">90 zile</option><option value="all">Tot istoricul</option></select></label></div></div>
-                <div class="records-chart-wrap"><canvas id="trendsChart1" aria-label="Graficul evoluției indicatorului selectat"></canvas></div><div class="records-chart-caption" id="chartCaption">Grafic informativ; verifică sursa și perioada selectată.</div>
+                <div class="records-panel-heading records-trend-heading"><div><span class="records-card-kicker">HISTORY IN CHART</span><h2>Medical trends</h2><p>The chart uses numerical values from the selected period.</p></div><div class="records-chart-controls"><label for="metricChartSelect">Metric<select id="metricChartSelect"><option value="">Automatic detection</option></select></label><label for="trendsPeriod">Period<select id="trendsPeriod"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="all">All history</option></select></label></div></div>
+                <div class="records-chart-wrap"><canvas id="trendsChart1" aria-label="Evolution chart of selected indicator"></canvas></div><div class="records-chart-caption" id="chartCaption">Informative chart; check source and selected period.</div>
             </article>
         </details>
 
         <section class="records-panel">
             <div class="records-panel-heading records-table-heading">
-                <div><span class="records-card-kicker">ISTORIC COMPLET</span><h2>Toate măsurătorile</h2><p>Folosește istoricul dacă ai nevoie să compari valorile, ora și sursa.</p></div>
-                <label class="records-filter" for="measurementFilter">Filtrează după indicator<select id="measurementFilter"><option value="ALL">Toți indicatorii</option></select></label>
+                <div><span class="records-card-kicker">COMPLETE HISTORY</span><h2>All measurements</h2><p>Use history if you need to compare values, time, and source.</p></div>
+                <label class="records-filter" for="measurementFilter">Filter by metric<select id="measurementFilter"><option value="ALL">All indicators</option></select></label>
             </div>
             <div class="records-table-wrap">
                 <table>
-                    <thead><tr><th>Indicator</th><th>Valoare</th><th>Data și ora</th><th>Sursă</th><th>Explicație</th></tr></thead>
-                    <tbody id="measurementsTableBody"><tr><td colspan="5">Se încarcă măsurătorile…</td></tr></tbody>
+                    <thead><tr><th>Metric</th><th>Value</th><th>Date and time</th><th>Source</th><th>Explanation</th></tr></thead>
+                    <tbody id="measurementsTableBody"><tr><td colspan="5">Loading measurements…</td></tr></tbody>
                 </table>
             </div>
             <div id="aiInsightResult" class="records-ai-insight" hidden aria-live="polite"></div>
@@ -84,28 +84,28 @@
 
         <section class="records-bottom-grid">
             <article class="records-panel records-timeline-panel">
-                <div class="records-panel-heading"><div><span class="records-card-kicker">JURNAL DE MISIUNE</span><h2>Cronologie medicală</h2><p>Check-in-uri, actualizări și evenimente raportate disponibile.</p></div></div>
-                <div class="records-timeline" id="timelineContainer"><p class="records-empty">Se încarcă cronologia…</p></div>
+                <div class="records-panel-heading"><div><span class="records-card-kicker">MISSION JOURNAL</span><h2>Medical timeline</h2><p>Check-ins, updates, and available reported events.</p></div></div>
+                <div class="records-timeline" id="timelineContainer"><p class="records-empty">Loading timeline…</p></div>
             </article>
             <article class="records-panel records-symptom-panel" id="symptomSection">
-                <div class="records-panel-heading"><div><span class="records-card-kicker">OBSERVAȚII PERSONALE</span><h2>Raport de simptom</h2><p id="symptomPersistenceNotice">Notele personale sunt păstrate local în acest browser.</p></div></div>
+                <div class="records-panel-heading"><div><span class="records-card-kicker">PERSONAL OBSERVATIONS</span><h2>Symptom report</h2><p id="symptomPersistenceNotice">Personal notes are kept locally in this browser.</p></div></div>
                 <details class="records-symptom-details" id="symptomDetails">
-                    <summary>Adaugă o observație</summary>
+                    <summary>Add a note</summary>
                     <form id="symptomForm">
                         <div class="records-form-grid">
-                            <label>Tip de simptom<select id="symptomType"><option value="Headache">Cefalee</option><option value="Fatigue">Oboseală</option><option value="Dizziness">Amețeală</option><option value="Nausea">Greață</option><option value="Sleep Disturbances">Tulburări de somn</option><option value="Muscle Pain">Durere musculară</option><option value="Other">Alt simptom</option></select></label>
-                            <label>Intensitate · 1–10<input type="number" id="symptomIntensity" min="1" max="10" value="3" required></label>
-                            <label>Durată estimată<input type="text" id="symptomDuration" placeholder="ex. 45 minute" required></label>
+                            <label>Symptom type<select id="symptomType"><option value="Headache">Headache</option><option value="Fatigue">Fatigue</option><option value="Dizziness">Dizziness</option><option value="Nausea">Nausea</option><option value="Sleep Disturbances">Sleep disturbances</option><option value="Muscle Pain">Muscle pain</option><option value="Other">Other symptom</option></select></label>
+                            <label>Intensity · 1–10<input type="number" id="symptomIntensity" min="1" max="10" value="3" required></label>
+                            <label>Estimated duration<input type="text" id="symptomDuration" placeholder="e.g. 45 minutes" required></label>
                         </div>
-                        <label class="records-description-label">Descriere și măsuri luate<textarea id="symptomDesc" rows="3" placeholder="Context, momentul apariției sau ce ai făcut…" required></textarea></label>
-                        <p class="records-local-warning">În modul API, această notă rămâne numai în browser și nu este vizibilă echipei medicale.</p>
-                        <button class="records-primary" type="submit">Salvează nota locală</button>
+                        <label class="records-description-label">Description and actions taken<textarea id="symptomDesc" rows="3" placeholder="Context, time of onset, or what you did…" required></textarea></label>
+                        <p class="records-local-warning">In API mode, this note remains only in the browser and is not visible to the medical team.</p>
+                        <button class="records-primary" type="submit">Save note locally</button>
                     </form>
                 </details>
                 <div class="records-symptom-list" id="symptomList"></div>
             </article>
         </section>
-        <p class="records-footnote">Datele marcate DEMO sunt simulate. Acest dosar nu formulează diagnostice și nu înlocuiește ajutorul echipei medicale.</p>
+        <p class="records-footnote">Values marked DEMO are simulated. This record does not formulate diagnoses and does not replace the help of the medical team.</p>
     </div>
 </main>
 <script src="js/demo-data.js"></script><script src="js/api.js"></script><script src="js/storage.js"></script>

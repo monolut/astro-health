@@ -88,14 +88,14 @@ class GlobalHeader {
         const pageTitle = activeLink?.textContent?.trim() || document.title.split(/[—·|]/)[0].trim() || 'Mission workspace';
 
         return `
-            <header class="astra-global-header ${isDoctor ? 'is-medical-header' : 'is-astronaut-header'}">
+            <header class="astra-global-header ${isDoctor ? 'is-clinical-header' : 'is-astronaut-header'}">
                 <div class="header-leading">
                     <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Open navigation menu" aria-controls="app-sidebar" aria-expanded="false"><span aria-hidden="true">☰</span></button>
                     <div class="header-page-context"><span class="header-kicker">${isDoctor ? 'ARTEMIS-IV · CLINICAL CONSOLE' : 'ARTEMIS-IV · MISSION HEALTH'}</span><strong>${pageTitle}</strong></div>
                 </div>
                 <div class="header-controls">
                     ${isDoctor ? '' : '<a class="header-astro-link" href="ai.html"><span aria-hidden="true">✦</span> ASTRO AI</a>'}
-                    <label class="header-api-toggle" title="Comută între datele API și modul demonstrativ"><span class="header-api-copy"><strong>API Mode</strong><small>Live data</small></span><input type="checkbox" id="apiModeToggle" aria-label="Activează modul API"></label>
+                    <label class="header-api-toggle" title="Switch between API data and demo mode"><span class="header-api-copy"><strong>API Mode</strong><small>Live data</small></span><input type="checkbox" id="apiModeToggle" aria-label="Enable API mode"></label>
                     <div class="header-auth-section" id="headerAuthContainer">
                         ${currentUser ? this.renderUserPill(currentUser) : this.renderAuthButtons()}
                     </div>
@@ -106,7 +106,7 @@ class GlobalHeader {
 
     renderUserPill(currentUser) {
         let roleDisplay = currentUser.role || 'Astronaut';
-        if (this.isMedicalUser(currentUser)) roleDisplay = 'MEDIC';
+        if (this.isMedicalUser(currentUser)) roleDisplay = 'DOCTOR';
         else if (roleDisplay === 'MISSION_COMMANDER') roleDisplay = 'Commander';
         else if (roleDisplay === 'ADMINISTRATOR') roleDisplay = 'Administrator';
         const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[character]));
@@ -166,7 +166,7 @@ class GlobalHeader {
                             <div style="font-size: 0.75rem; color: var(--text-muted); font-family: monospace;">${u.email} (${u.role || 'Astronaut'})</div>
                         </div>
                     </div>
-                    ${!isCurrent ? `<button class="btn-delete-account" data-email="${u.email || u.id}" title="Șterge contul" style="background: none; border: none; cursor: pointer; font-size: 1rem;">🗑️</button>` : `<span style="font-size: 0.7rem; color: var(--accent-cyan); font-family: monospace; background: rgba(0,240,255,0.1); padding: 4px 8px; border-radius: 4px;">ACTIV</span>`}
+                    ${!isCurrent ? `<button class="btn-delete-account" data-email="${u.email || u.id}" title="Delete account" style="background: none; border: none; cursor: pointer; font-size: 1rem;">🗑️</button>` : `<span style="font-size: 0.7rem; color: var(--accent-cyan); font-family: monospace; background: rgba(0,240,255,0.1); padding: 4px 8px; border-radius: 4px;">ACTIVE</span>`}
                 </div>
             `;
         }).join('');
@@ -175,7 +175,7 @@ class GlobalHeader {
             <div id="switchAccountModal" class="astra-modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.7); z-index: 9999; align-items: center; justify-content: center;">
                 <div class="astra-modal-content" style="background: var(--bg-card, #111a2e); border: 1px solid var(--border-color, #233554); border-radius: 12px; padding: 24px; width: 420px; max-width: 90%; box-shadow: 0 20px 40px rgba(0,0,0,0.6);">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                        <h3 style="margin: 0; color: var(--text-main); font-size: 1.1rem;">🔄 Comută sau Gestionează Conturile</h3>
+                        <h3 style="margin: 0; color: var(--text-main); font-size: 1.1rem;">🔄 Switch or Manage Accounts</h3>
                         <button id="closeSwitchModalBtn" style="background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer;">✕</button>
                     </div>
                     
@@ -184,10 +184,10 @@ class GlobalHeader {
                     </div>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 15px;">
-                        <div style="font-size: 0.8rem; font-weight: 600; margin-bottom: 8px; color: var(--text-main);">Conectează alt cont / Adaugă cont nou:</div>
+                        <div style="font-size: 0.8rem; font-weight: 600; margin-bottom: 8px; color: var(--text-main);">Connect another account / Add new account:</div>
                         <div style="display: flex; gap: 8px;">
                             <input type="email" id="quickAddEmail" placeholder="email@astra.space" style="flex-grow: 1; background: var(--bg-primary); border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px; color: var(--text-main); font-size: 0.85rem;">
-                            <button id="quickAddAccountBtn" style="background: var(--accent-cyan); color: var(--bg-primary); border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Conectare</button>
+                            <button id="quickAddAccountBtn" style="background: var(--accent-cyan); color: var(--bg-primary); border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Sign in</button>
                         </div>
                     </div>
                 </div>
@@ -232,7 +232,6 @@ class GlobalHeader {
         if (apiToggle) apiToggle.checked = Boolean(window.apiService?.isApiMode);
 
         this.mountAstronautCompanion();
-
     }
 
     mountAstronautCompanion() {
@@ -266,7 +265,7 @@ class GlobalHeader {
             script.onerror = () => reject(new Error(`Could not load ${file}`));
             document.body.appendChild(script);
         });
-        ["astro-character.js", "astro-speech-bubble.js", "astro-events.js", "astro-assistant-panel.js", "astro-companion.js"]
+        ["astro-character.js", "astro-speech-bubble.js", "astro-events.js", "astro-local-knowledge.js", "astro-assistant-panel.js", "astro-companion.js"]
             .reduce((chain, file) => chain.then(() => load(file)), Promise.resolve())
             .catch(() => { window.astroCompanionLoading = false; });
     }
@@ -277,7 +276,7 @@ class GlobalHeader {
         const user = window.authService?.getCurrentUser();
         const doctor = this.isMedicalUser(user);
         document.body.dataset.appShell = "true";
-        document.body.dataset.role = doctor ? "medical" : "astronaut";
+        document.body.dataset.role = doctor ? "clinical" : "astronaut";
         const astronautGroups = [
             ["Overview", [["index.html", "📊 Dashboard"], ["twin.html", "🧬 Digital Twin"]]],
             ["Health", [["telemetry.html", "📈 Telemetry"], ["assessment.html", "📝 Self-Assessment"], ["records.html", "📋 Medical Records"], ["insights.html", "🛡️ Insights & Risks"], ["alerts.html", "🔔 Smart Alerts"], ["exercise.html", "💪 Exercise"]]],
@@ -381,7 +380,7 @@ class GlobalHeader {
             pill?.focus();
         });
 
-        // Deschidere / Închidere Modal Switch folosind .closest() pentru a prinde și click-urile pe text/iconițe
+        // Open / Close Switch Modal using .closest() to catch clicks on text/icons as well
         document.addEventListener('click', (e) => {
             const modal = document.getElementById('switchAccountModal');
             if (!modal) return;
@@ -398,7 +397,7 @@ class GlobalHeader {
             }
         });
 
-        // Selectare cont existent din modal
+        // Select existing account from modal
         document.addEventListener('click', (e) => {
             const trigger = e.target.closest('.select-account-trigger');
             if (trigger && !window.apiService?.isApiMode) {
@@ -419,7 +418,7 @@ class GlobalHeader {
             }
         });
 
-        // Ștergere cont din listă
+        // Delete account from list
         document.addEventListener('click', (e) => {
             const deleteBtn = e.target.closest('.btn-delete-account');
             if (deleteBtn && !window.apiService?.isApiMode) {
@@ -436,7 +435,7 @@ class GlobalHeader {
             }
         });
 
-        // Adăugare cont nou / Conectare rapidă
+        // Add new account / Quick sign in
         document.addEventListener('click', (e) => {
             const addBtn = e.target.closest('#quickAddAccountBtn');
             if (addBtn && !window.apiService?.isApiMode) {

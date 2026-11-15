@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0a0f1d">
-    <title>ASTRA Health — Centru de alerte</title>
+    <title>ASTRA Health — Alert Center</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="css/global-layout.css">
@@ -17,7 +17,7 @@
         <li><a href="index.html">📊 Dashboard</a></li>
         <li><a href="twin.html">🧬 Digital Twin</a></li>
         <li><a href="telemetry.html">📈 Telemetry</a></li>
-        <li><a href="ai.html">🤖 AI Companion</a></li>
+        <li><a href="ai.html">🤖 You have Companion</a></li>
         <li><a href="insights.html">🛡️ Insights & Risks</a></li>
         <li><a href="assessment.html">📝 Self-Assessment</a></li>
         <li><a href="exercise.html">💪 Exercise & Countermeasures</a></li>
@@ -32,47 +32,47 @@
 </aside>
 
 <main class="alerts-main">
-    <header><div class="mission-info">Alerte medicale · verificare, urmărire și istoric</div></header>
+    <header><div class="mission-info">Medical alerts · review, follow-up, and history</div></header>
     <div class="dashboard-container alerts-page">
         <section class="alerts-hero" aria-labelledby="alertsTitle">
             <div class="alerts-hero-copy">
                 <span class="alerts-eyebrow"><i></i> ASTRA HEALTH <b>·</b> ALERT CENTER</span>
-                <h1 id="alertsTitle">Centru de alerte</h1>
-                <p>Revizuiește notificările active, confirmă primirea lor și urmărește istoricul. Alertele sunt semnale de revizuire; deciziile medicale urmează protocoalele aprobate ale misiunii.</p>
-                <div class="alerts-hero-links"><a href="medical-center.html">Medical Operations <span aria-hidden="true">↗</span></a><a href="emergency.html">Proceduri de urgență <span aria-hidden="true">↗</span></a></div>
+                <h1 id="alertsTitle">Alert Center</h1>
+                <p>Review active notifications, acknowledge them, and follow their history. Alerts are review signals; medical decisions follow approved mission protocols.</p>
+                <div class="alerts-hero-links"><a href="medical-center.html">Medical Operations <span aria-hidden="true">↗</span></a><a href="emergency.html">Emergency procedures <span aria-hidden="true">↗</span></a></div>
             </div>
             <div class="alerts-hero-panel">
-                <div class="alerts-status-badge" id="alertsSourceBadge" data-state="demo"><span class="alerts-status-dot"></span><span><strong>Mod demonstrativ</strong><small>Date exemplificative · nu sunt monitorizare live</small></span></div>
-                <div class="alerts-quick-note"><span aria-hidden="true">⌁</span><p><strong>Ai nevoie de ajutor imediat?</strong><br>Deschide Emergency Center și urmează procedura misiunii.</p><a href="emergency.html" aria-label="Deschide Emergency Center">→</a></div>
+                <div class="alerts-status-badge" id="alertsSourceBadge" data-state="demo"><span class="alerts-status-dot"></span><span><strong>Demo mode</strong><small>Demo data · no live monitoring</small></span></div>
+                <div class="alerts-quick-note"><span aria-hidden="true">⌁</span><p><strong>Need immediate help?</strong><br>Open Emergency Center and follow the mission procedure.</p><a href="emergency.html" aria-label="Open Emergency Center">→</a></div>
             </div>
         </section>
 
-        <div id="backendAlertsStatus" class="alerts-source-note" role="status" aria-live="polite">Se pregătește fluxul de alerte…</div>
+        <div id="backendAlertsStatus" class="alerts-source-note" role="status" aria-live="polite">Preparing the alert feed…</div>
 
         <section class="alerts-section" aria-labelledby="overviewTitle">
-            <div class="alerts-section-heading"><div><span class="alerts-kicker">PRIORIZARE RAPIDĂ</span><h2 id="overviewTitle">Situația alertelor</h2></div><p>Numerele se actualizează după profil și filtrele selectate.</p></div>
-            <div class="alerts-overview-grid" id="overviewGrid"><div class="alerts-empty">Se încarcă sumarul alertelor…</div></div>
+            <div class="alerts-section-heading"><div><span class="alerts-kicker">QUICK PRIORITIZATION</span><h2 id="overviewTitle">Alert overview</h2></div><p>Counts update based on the selected profile and filters.</p></div>
+            <div class="alerts-overview-grid" id="overviewGrid"><div class="alerts-empty">Loading alert summary…</div></div>
         </section>
 
         <section class="alerts-section" aria-labelledby="activeTitle">
-            <div class="alerts-section-heading"><div><span class="alerts-kicker">ACȚIUNE ȘI REVIZUIRE</span><h2 id="activeTitle">Alerte active</h2></div><button class="alerts-demo-action" id="runEvaluationBtn" type="button"><span aria-hidden="true">↻</span> Evaluează regulile demo</button></div>
+            <div class="alerts-section-heading"><div><span class="alerts-kicker">ACTION AND REVIEW</span><h2 id="activeTitle">Active alerts</h2></div><button class="alerts-demo-action" id="runEvaluationBtn" type="button"><span aria-hidden="true">↻</span> Evaluate demo rules</button></div>
             <div class="alerts-filter-card">
-                <div class="alerts-filter-heading"><div><strong>Filtrează lista</strong><small>Restrânge rezultatele după prioritate, indicator sau membru al echipajului.</small></div><label class="alerts-select" for="astronautSelect">Profil selectat<select id="astronautSelect" aria-label="Selectează profilul astronautului"></select></label></div>
+                <div class="alerts-filter-heading"><div><strong>Filter list</strong><small>Filter by priority, metric, or crew member.</small></div><label class="alerts-select" for="astronautSelect">Selected profile<select id="astronautSelect" aria-label="Select astronaut profile"></select></label></div>
                 <div class="alerts-filters">
-                    <label for="filterSeverity">Prioritate<select id="filterSeverity"><option value="ALL">Toate prioritățile</option><option value="CRITICAL">Critică</option><option value="HIGH">Ridicată</option><option value="MEDIUM">Medie</option><option value="LOW">Scăzută</option><option value="INFO">Informativă</option></select></label>
-                    <label for="filterSource">Indicator / modul<select id="filterSource"><option value="ALL">Toate modulele</option><option value="Sleep">Somn</option><option value="Exercise">Exerciții</option><option value="Medical Assessment">Autoevaluare</option><option value="Environment">Mediu</option><option value="Telemetry">Telemetrie</option></select></label>
-                    <label for="filterAstronaut">Echipaj<select id="filterAstronaut"><option value="ALL">Tot echipajul</option></select></label>
+                    <label for="filterSeverity">Priority<select id="filterSeverity"><option value="ALL">All priorities</option><option value="CRITICAL">Critical</option><option value="HIGH">Highă</option><option value="MEDIUM">Environmentm</option><option value="LOW">Lowă</option><option value="INFO">Informational</option></select></label>
+                    <label for="filterSource">Metric / module<select id="filterSource"><option value="ALL">All modules</option><option value="Sleep">Sleep</option><option value="Exercise">Exercise</option><option value="Medical Assessment">Self-assessment</option><option value="Environment">Environment</option><option value="Telemetry">Telemetry</option></select></label>
+                    <label for="filterAstronaut">Crew<select id="filterAstronaut"><option value="ALL">All crew</option></select></label>
                 </div>
             </div>
-            <div class="alerts-list" id="activeAlertsContainer" aria-live="polite"><div class="alerts-empty">Se încarcă alertele active…</div></div>
+            <div class="alerts-list" id="activeAlertsContainer" aria-live="polite"><div class="alerts-empty">Loading active alerts…</div></div>
         </section>
 
         <details class="alerts-history" open>
-            <summary><span><span class="alerts-kicker">JURNAL</span><strong>Istoric rezolvat</strong><small>Alerte închise pentru profilul și filtrele selectate</small></span><span class="history-chevron" aria-hidden="true">⌄</span></summary>
-            <div class="alerts-list resolved-list" id="resolvedAlertsContainer"><div class="alerts-empty">Se încarcă istoricul…</div></div>
+            <summary><span><span class="alerts-kicker">JOURNAL</span><strong>Resolved history</strong><small>Closed alerts for the selected profile and filters</small></span><span class="history-chevron" aria-hidden="true">⌄</span></summary>
+            <div class="alerts-list resolved-list" id="resolvedAlertsContainer"><div class="alerts-empty">Loading history…</div></div>
         </details>
 
-        <footer class="alerts-footer"><span>ⓘ</span><p>Alertele demo sunt exemple locale, iar absența alertelor nu confirmă o stare medicală nominală. Alertele backend reflectă înregistrările și regulile disponibile pentru profilul autentificat.</p></footer>
+        <footer class="alerts-footer"><span>ⓘ</span><p>Demo alerts are local examples; no alerts does not confirm a normal medical status. Backend alerts reflect records and rules available for the signed-in profile.</p></footer>
     </div>
 </main>
 
