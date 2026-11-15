@@ -50,7 +50,7 @@ public class HealthMetric {
     @Column(name = "metric_type", nullable = false, length = 50)
     private MetricType metricType;
 
-    @Column(nullable = false, precision = 12, scale = 4)
+    @Column(nullable = false, precision = 32, scale = 24)
     private BigDecimal value;
 
     @Column(nullable = false, length = 30)
@@ -65,6 +65,9 @@ public class HealthMetric {
 
     @Column(name = "external_reference", length = 255)
     private String externalReference;
+
+    @Column(name = "source_device", length = 200)
+    private String sourceDevice;
 
     @Column(name = "dataset_id", length = 100)
     private String datasetId;

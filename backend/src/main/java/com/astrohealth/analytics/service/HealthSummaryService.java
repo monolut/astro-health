@@ -51,6 +51,6 @@ public class HealthSummaryService {
     private HealthMetricResponse map(HealthMetric metric) {
         return new HealthMetricResponse(metric.getId(), metric.getAstronaut().getId(), metric.getMetricType(),
                 metric.getValue(), metric.getUnit(), metric.getMeasuredAt(), metric.getSource(),
-                metric.getExternalReference(), metric.getCreatedAt());
+                metric.getExternalReference(), metric.getSourceDevice(), metric.getCreatedAt());
     }
 }

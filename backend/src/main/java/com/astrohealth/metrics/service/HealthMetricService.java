@@ -221,6 +221,7 @@ public class HealthMetricService {
                 metric.getMeasuredAt(),
                 metric.getSource(),
                 metric.getExternalReference(),
+                metric.getSourceDevice(),
                 metric.getCreatedAt()
         );
     }

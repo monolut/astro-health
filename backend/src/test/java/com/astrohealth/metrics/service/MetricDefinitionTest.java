@@ -24,6 +24,9 @@ class MetricDefinitionTest {
         assertDoesNotThrow(() -> MetricDefinition.validate(MetricType.HEART_RATE, new BigDecimal("72"), "bpm"));
         assertDoesNotThrow(() -> MetricDefinition.validate(MetricType.SLEEP_QUALITY, new BigDecimal("4"), "score_1_5"));
         assertDoesNotThrow(() -> MetricDefinition.validate(MetricType.ENVIRONMENT_TEMPERATURE, new BigDecimal("-5"), "°C"));
+        assertDoesNotThrow(() -> MetricDefinition.validate(MetricType.HEART_RATE_VARIABILITY_SDNN, new BigDecimal("42"), "ms"));
+        assertDoesNotThrow(() -> MetricDefinition.validate(MetricType.RESPIRATORY_RATE, new BigDecimal("15"), "breaths/min"));
+        assertDoesNotThrow(() -> MetricDefinition.validate(MetricType.STEP_COUNT, new BigDecimal("1200"), "count"));
     }
 
     @Test

@@ -126,6 +126,7 @@ public class DoctorMetricsService {
                 metric.getMeasuredAt(),
                 metric.getSource(),
                 metric.getExternalReference(),
+                metric.getSourceDevice(),
                 metric.getCreatedAt()
         );
     }

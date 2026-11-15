@@ -29,6 +29,12 @@ public interface HealthMetricRepository
     @Query(value = "select distinct on (metric_type) * from health_metrics where astronaut_id = :astronautId order by metric_type, measured_at desc, id desc", nativeQuery = true)
     List<HealthMetric> latestByMetricType(@Param("astronautId") Long astronautId);
 
+    @Query(value = "select distinct on (metric_type) * from health_metrics where astronaut_id = :astronautId and source = 'SENSOR' and check_in_id is null order by metric_type, measured_at desc, id desc", nativeQuery = true)
+    List<HealthMetric> latestSensorByMetricType(@Param("astronautId") Long astronautId);
+
+    Optional<HealthMetric> findFirstByAstronaut_IdAndSourceAndExternalReference(
+            Long astronautId, MetricSource source, String externalReference);
+
     List<HealthMetric> findAllByAstronaut_IdAndMeasuredAtGreaterThanEqualOrderByMeasuredAtAscIdAsc(
             Long astronautId, Instant from);
 

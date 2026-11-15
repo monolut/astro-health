@@ -25,6 +25,10 @@ spring:
 
 server:
   port: 8080
+  ssl:
+    enabled: ${SERVER_SSL_ENABLED:false}
+    certificate: ${SERVER_SSL_CERTIFICATE:}
+    certificate-private-key: ${SERVER_SSL_PRIVATE_KEY:}
 
 app:
   jwt:

@@ -15,6 +15,7 @@ public record HealthMetricResponse(
         Instant measuredAt,
         MetricSource source,
         String externalReference,
+        String sourceDevice,
         Instant createdAt
 ) {
 }

@@ -11,6 +11,11 @@ public record MetricDefinition(String unit, BigDecimal minimum, BigDecimal maxim
     public static MetricDefinition forType(MetricType type) {
         return switch (type) {
             case HEART_RATE, RESTING_HEART_RATE -> range("bpm", 25, 240);
+            case HEART_RATE_VARIABILITY_SDNN -> range("ms", 0, 1000);
+            case STEP_COUNT -> range("count", 0, 200000);
+            case ACTIVE_ENERGY_BURNED -> range("kcal", 0, 50000);
+            case RESPIRATORY_RATE -> range("breaths/min", 1, 100);
+            case WRIST_TEMPERATURE -> range("°C", 0, 60);
             case SPO2 -> range("%", 50, 100);
             case CARDIOVASCULAR_STATUS -> range("score_1_5", 1, 5);
             case BLOOD_PRESSURE_SYSTOLIC -> range("mmHg", 50, 300);
@@ -47,7 +52,8 @@ public record MetricDefinition(String unit, BigDecimal minimum, BigDecimal maxim
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     type + " must be between " + definition.minimum.toPlainString() + " and " + definition.maximum.toPlainString() + " " + definition.unit);
         }
-        if (type == MetricType.SLEEP_INTERRUPTION_COUNT && value.stripTrailingZeros().scale() > 0) {
+        if ((type == MetricType.SLEEP_INTERRUPTION_COUNT || type == MetricType.STEP_COUNT)
+                && value.stripTrailingZeros().scale() > 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, type + " must be a whole-number count");
         }
     }
