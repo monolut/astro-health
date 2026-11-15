@@ -12,14 +12,70 @@ class ChartsManager {
         this.bindMetricType();
         document.getElementById("historyMetricType")?.addEventListener("change", event => this.renderHistoryChart(event.target.value));
         if (window.apiService?.isApiMode) await this.loadBackendData();
-        else this.renderDemoCharts();
+        else {
+            this.setTelemetryMode("demo", "Mod demonstrativ", "Exemple locale · fără senzori live");
+            this.updateMetricSummary([], true);
+            this.renderDemoCharts();
+        }
         this.initTimeButtons();
+    }
+
+    setTelemetryMode(state, title, detail) {
+        const badge = document.getElementById("telemetryDataMode");
+        if (!badge) return;
+        badge.dataset.state = state;
+        const strong = badge.querySelector("strong");
+        const small = badge.querySelector("small");
+        if (strong) strong.textContent = title;
+        if (small) small.textContent = detail;
+    }
+
+    updateMetricSummary(records, allowDemo = false) {
+        const demoProfile = DEMO_DATA?.vitals?.["ast-01"] || {};
+        const configs = [
+            {type:"HEART_RATE", prefix:"telemetryHeartRate", demo:demoProfile.heartRate},
+            {type:"SPO2", prefix:"telemetrySpo2", demo:demoProfile.spo2},
+            {type:"BODY_TEMPERATURE", prefix:"telemetryTemperature", demo:demoProfile.temperature}
+        ];
+        const timestamp = record => Date.parse(record?.measuredAt || record?.timestamp || "") || 0;
+        const latestOf = type => records.filter(record => record.metricType === type).sort((a,b) => timestamp(b) - timestamp(a))[0];
+        const show = (prefix, record, fallback) => {
+            const value = document.getElementById(`${prefix}Value`);
+            const unit = document.getElementById(`${prefix}Unit`);
+            const meta = document.getElementById(`${prefix}Meta`);
+            const demo = !record && allowDemo && fallback;
+            const raw = record ? record.value : demo ? fallback.value : null;
+            if (value) value.textContent = raw == null ? "—" : (Number.isFinite(Number(raw)) ? new Intl.NumberFormat("ro-RO", {maximumFractionDigits:2}).format(Number(raw)) : String(raw));
+            if (unit) unit.textContent = record?.unit || fallback?.unit || "";
+            if (meta) {
+                const date = record?.measuredAt || record?.timestamp;
+                meta.textContent = record
+                    ? `${record.source || "API"} · ${date ? new Date(date).toLocaleString("ro-RO", {day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit"}) : "oră indisponibilă"}`
+                    : demo ? "DEMO · exemplu local, fără timestamp" : "Fără măsurători disponibile";
+            }
+        };
+        configs.forEach(config => show(config.prefix, latestOf(config.type), config.demo));
+        const systolic = latestOf("BLOOD_PRESSURE_SYSTOLIC");
+        const diastolic = latestOf("BLOOD_PRESSURE_DIASTOLIC");
+        const bpValue = document.getElementById("telemetryBloodPressureValue");
+        const bpUnit = document.getElementById("telemetryBloodPressureUnit");
+        const bpMeta = document.getElementById("telemetryBloodPressureMeta");
+        if (bpValue) bpValue.textContent = systolic && diastolic ? `${systolic.value}/${diastolic.value}` : (allowDemo ? demoProfile.bloodPressure?.value || "—" : "—");
+        if (bpUnit) bpUnit.textContent = systolic?.unit || diastolic?.unit || (allowDemo ? demoProfile.bloodPressure?.unit : null) || "mmHg";
+        if (bpMeta) {
+            const latest = [systolic, diastolic].filter(Boolean).sort((a,b) => timestamp(b) - timestamp(a))[0];
+            bpMeta.textContent = latest
+                ? `${latest.source || "API"} · ${latest.measuredAt ? new Date(latest.measuredAt).toLocaleString("ro-RO", {day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit"}) : "oră indisponibilă"}`
+                : allowDemo ? "DEMO · exemplu local, fără timestamp" : records.length ? "Nu există ambele componente în datele disponibile" : "Fără măsurători disponibile";
+        }
     }
 
     async loadBackendData() {
         const user = window.authService?.getCurrentUser();
         const form = document.getElementById("quickUpdateForm");
         if (user?.role !== "ASTRONAUT" || !user?.astronautId) {
+            this.setTelemetryMode("unavailable", "Profil fără acces personal", "Autentifică-te cu un cont de astronaut");
+            this.updateMetricSummary([]);
             if (form) form.hidden = true;
             this.showChartMessage("vitalsChart", "Datele personale sunt disponibile pentru contul de astronaut autentificat.");
             this.showChartMessage("vitalsChartSpo2", "Deschide Medical Operations pentru datele echipajului autorizat.");
@@ -29,11 +85,15 @@ class ChartsManager {
         try {
             const summary = await window.apiService.getHealthSummary(user.astronautId);
             this.metrics = [...(summary.history || []), ...(summary.latest || [])];
+            this.setTelemetryMode("api", "Conectat la backend", `${this.metrics.length} înregistrări disponibile · fără senzori live`);
+            this.updateMetricSummary(this.metrics);
             this.renderMetricCharts(this.metrics);
             this.populateHistoryMetricSelect();
             this.renderHistoryChart(document.getElementById("historyMetricType")?.value);
             await this.loadQuickUpdateHistory();
         } catch (error) {
+            this.setTelemetryMode("unavailable", "Date indisponibile", "Backendul nu a returnat măsurători");
+            this.updateMetricSummary([]);
             this.setQuickStatus(error.message);
             this.showChartMessage("vitalsChart", `Nu s-au putut încărca măsurătorile: ${error.message}`);
             this.showChartMessage("vitalsChartSpo2", `Nu s-au putut încărca măsurătorile: ${error.message}`);
@@ -112,6 +172,7 @@ class ChartsManager {
     renderDemoCharts(range = "all") {
         this.showChartMessage("healthHistoryChart", "DEMO mode-ul local nu are date sleep sau telemetrie istorică integrate.");
         if (typeof Chart === "undefined") {
+            this.setTelemetryMode("unavailable", "Grafice indisponibile", "Chart.js nu s-a putut încărca");
             this.showChartMessage("vitalsChart", "Grafic indisponibil; folosește istoricul măsurătorilor.");
             this.showChartMessage("vitalsChartSpo2", "Grafic indisponibil; folosește istoricul măsurătorilor.");
             return;
@@ -184,6 +245,7 @@ class ChartsManager {
                     if (saved?.id == null) throw new Error("Backendul nu a confirmat crearea Quick Update-ului.");
                     this.setQuickStatus("Quick Update salvat în backend. Acesta nu modifică niciun Check-in.");
                     this.metrics = await window.apiService.getMetrics(window.authService.getCurrentUser().astronautId);
+                    this.updateMetricSummary(this.metrics);
                     this.renderMetricCharts(this.metrics);
                     await this.loadQuickUpdateHistory();
                 } else {
@@ -220,8 +282,10 @@ class ChartsManager {
     renderQuickRows(rows) {
         const container = document.getElementById("quickUpdatesHistory");
         if (!container) return;
-        if (!rows?.length) { container.textContent = "Nu există Quick Updates încă."; return; }
-        container.innerHTML = `<div style="overflow-x:auto"><table class="history-table"><thead><tr><th>Indicator</th><th>Valoare</th><th>Moment</th><th>Sursă</th></tr></thead><tbody>${rows.slice(0,30).map(item => `<tr><td>${escapeHtml(item.metricType)}</td><td>${escapeHtml(item.value)} ${escapeHtml(item.unit)}</td><td>${escapeHtml(new Date(item.measuredAt).toLocaleString("ro-RO"))}</td><td>${escapeHtml(item.source || "DEMO LOCAL")}</td></tr>`).join("")}</tbody></table></div>`;
+        if (!rows?.length) { container.innerHTML = "<p>Nu există măsurători manuale înregistrate încă.</p>"; return; }
+        const names = {HEART_RATE:"Ritm cardiac",RESTING_HEART_RATE:"Ritm cardiac în repaus",SPO2:"Saturație oxigen",BODY_TEMPERATURE:"Temperatură corporală",BLOOD_PRESSURE_SYSTOLIC:"Tensiune sistolică",BLOOD_PRESSURE_DIASTOLIC:"Tensiune diastolică",SLEEP_DURATION:"Durata somnului",STRESS_LEVEL:"Stres",FATIGUE_LEVEL:"Oboseală",MOOD_LEVEL:"Dispoziție",WATER_INTAKE:"Aport de apă",RADIATION_EXPOSURE:"Expunere radiații"};
+        const sorted = [...rows].sort((a,b) => (Date.parse(b.measuredAt || "") || 0) - (Date.parse(a.measuredAt || "") || 0));
+        container.innerHTML = `<div><table class="history-table"><thead><tr><th>Indicator</th><th>Valoare</th><th>Moment</th><th>Sursă</th></tr></thead><tbody>${sorted.slice(0,30).map(item => `<tr><td>${escapeHtml(names[item.metricType] || item.metricType.replaceAll("_", " "))}</td><td>${escapeHtml(item.value)} ${escapeHtml(item.unit)}</td><td>${escapeHtml(item.measuredAt ? new Date(item.measuredAt).toLocaleString("ro-RO") : "—")}</td><td>${escapeHtml(item.source || "DEMO LOCAL")}</td></tr>`).join("")}</tbody></table></div>`;
     }
 
     setQuickStatus(message) {

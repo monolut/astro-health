@@ -2,86 +2,153 @@
 <html lang="ro">
 <head>
     <meta charset="UTF-8">
-    <title>ASTRA Health - Telemetry</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0a0f1d">
+    <title>ASTRA Health — Telemetrie</title>
     <link rel="stylesheet" href="css/style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="css/nasa.css">
     <link rel="stylesheet" href="css/global-layout.css">
+    <link rel="stylesheet" href="css/telemetry.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 <aside>
-
     <ul class="nav-links">
         <li><a href="index.html">📊 Dashboard</a></li>
         <li><a href="twin.html">🧬 Digital Twin</a></li>
-        <li class="active"><a href="telemetry.html">📈 Telemetry</a></li>
+        <li class="active"><a href="telemetry.html" aria-current="page">📈 Telemetry</a></li>
         <li><a href="ai.html">🤖 AI Companion</a></li>
         <li><a href="insights.html">🛡️ Insights & Risks</a></li>
         <li><a href="assessment.html">📝 Self-Assessment</a></li>
-
         <li><a href="exercise.html">💪 Exercise & Countermeasures</a></li>
-
         <li><a href="procedures.html">🩺 Guided Procedures</a></li>
-
         <li><a href="records.html">📋 Medical Records</a></li>
         <li><a href="offline.html">🛰️ Mission Autonomy</a></li>
         <li><a href="emergency.html">🚨 Emergency Center</a></li>
         <li><a href="alerts.html">🔔 Smart Alerts</a></li>
         <li><a href="medical-center.html">🩺 Medical Operations</a></li>
-
     </ul>
     <div class="mode-toggle-box">
         <label><span>API Mode · Dashboard API</span><input type="checkbox" id="apiModeToggle"></label>
     </div>
 </aside>
 
-<main>
-    <header>
-        <div class="mission-info">Fluxuri Biometrice in Timp Real</div>
-    </header>
-    <div class="dashboard-container">
-        <div class="panel-box">
-            <div class="panel-title">Ritm cardiac · bpm</div>
-            <div class="chart-wrapper" style="height: 400px; margin-top: 15px;">
-                <canvas id="vitalsChart"></canvas>
+<main class="telemetry-main">
+    <header><div class="mission-info">Monitorizare biometrică și de mediu</div></header>
+    <div class="telemetry-page">
+        <section class="telemetry-hero" aria-labelledby="telemetryTitle">
+            <div>
+                <div class="telemetry-eyebrow"><span class="telemetry-pulse"></span> ASTRA HEALTH <span>·</span> MISSION TELEMETRY</div>
+                <h1 id="telemetryTitle">Telemetrie</h1>
+                <p>O vedere clară asupra măsurătorilor recente și a evoluției lor. Folosește valorile împreună cu sursa și momentul înregistrării.</p>
             </div>
-        </div>
-        <div class="panel-box">
-            <div class="panel-title">Saturație oxigen · %</div>
-            <div class="chart-wrapper" style="height: 280px; margin-top: 15px;"><canvas id="vitalsChartSpo2"></canvas></div>
-        </div>
-        <div class="panel-box">
-            <div class="panel-title">Istoric metrică · ultimele 90 de zile</div>
-            <label for="historyMetricType">Metrică</label><select id="historyMetricType"><option value="">Se încarcă…</option></select>
-            <div class="chart-wrapper" style="height: 360px; margin-top: 15px;"><canvas id="healthHistoryChart"></canvas></div>
-        </div>
-        <section class="panel-box" aria-labelledby="quickUpdateTitle">
-            <div class="panel-title" id="quickUpdateTitle">Quick Update · măsurătoare suplimentară</div>
-            <p style="color:var(--text-muted);margin-bottom:14px">Unitățile sunt stabilite de tipul metricii; scorurile de dispoziție, stres, oboseală și intensitate folosesc scala 1–5. Înregistrările sunt MANUAL și nu schimbă check-in-urile.</p>
-            <form id="quickUpdateForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end">
-                <label class="form-group" for="quickMetricType">Indicator
-                    <select id="quickMetricType" required>
-                        <option value="HEART_RATE">Heart rate</option><option value="RESTING_HEART_RATE">Resting heart rate</option><option value="SPO2">SpO₂</option><option value="BLOOD_PRESSURE_SYSTOLIC">Blood pressure · systolic</option><option value="BLOOD_PRESSURE_DIASTOLIC">Blood pressure · diastolic</option>
-                        <option value="BODY_TEMPERATURE">Body temperature</option><option value="BLOOD_GLUCOSE">Blood glucose</option><option value="BODY_WEIGHT">Body weight</option><option value="BMI">BMI</option><option value="BONE_DENSITY">Bone density</option><option value="MUSCLE_MASS">Muscle mass</option>
-                        <option value="SLEEP_DURATION">Sleep duration</option><option value="SLEEP_QUALITY">Sleep quality</option><option value="SLEEP_INTERRUPTION_COUNT">Sleep interruptions</option><option value="SLEEP_SCHEDULE_DEVIATION">Sleep schedule deviation</option><option value="RECOVERY_SCORE">Recovery score</option>
-                        <option value="MOOD_LEVEL">Mood</option><option value="STRESS_LEVEL">Stress</option><option value="FATIGUE_LEVEL">Fatigue</option><option value="WELLBEING_LEVEL">Wellbeing</option><option value="ANXIETY_LEVEL">Anxiety / strain</option>
-                        <option value="EXERCISE_DURATION">Exercise duration</option><option value="EXERCISE_INTENSITY">Exercise intensity</option><option value="PHYSICAL_ACTIVITY_LEVEL">Physical activity</option><option value="POST_EXERCISE_RECOVERY">Post-exercise recovery</option>
-                        <option value="WATER_INTAKE">Water intake</option><option value="CALORIE_INTAKE">Calorie intake</option><option value="NUTRITION_SCORE">Nutrition score</option><option value="HYDRATION_STATUS">Hydration status</option>
-                        <option value="RADIATION_EXPOSURE">Radiation exposure</option><option value="OXYGEN_CONCENTRATION">Cabin oxygen</option><option value="CO2_CONCENTRATION">Cabin CO₂</option><option value="ENVIRONMENT_TEMPERATURE">Cabin temperature</option><option value="HUMIDITY">Humidity</option><option value="CABIN_PRESSURE">Cabin pressure</option><option value="SUIT_PRESSURE">Suit pressure</option>
-                    </select>
-                </label>
-                <label class="form-group" for="quickMetricValue">Valoare<input id="quickMetricValue" type="number" step="0.01" required></label>
-                <label class="form-group" for="quickMetricUnit">Unitate<input id="quickMetricUnit" maxlength="30" required></label>
-                <label class="form-group" for="quickMetricTime">Data și ora<input id="quickMetricTime" type="datetime-local" required></label>
-                <button class="btn-action" type="submit">Salvează Quick Update</button>
-            </form>
-            <div id="quickUpdateStatus" role="status" style="margin:10px 0;color:var(--text-muted)"></div>
-            <div class="panel-title" style="margin-top:12px">Quick Updates recente</div>
-            <div id="quickUpdatesHistory" aria-live="polite">Se încarcă istoricul…</div>
+            <div class="telemetry-mode" id="telemetryDataMode" data-state="demo">
+                <span class="telemetry-mode-dot"></span>
+                <span><strong>Mod demonstrativ</strong><small>Exemple locale · fără senzori live</small></span>
+            </div>
         </section>
+
+        <section class="telemetry-section" aria-labelledby="latestTitle">
+            <div class="telemetry-section-heading">
+                <div><span class="telemetry-kicker">ULTIMELE ÎNREGISTRĂRI</span><h2 id="latestTitle">Starea măsurătorilor</h2></div>
+                <a href="records.html">Deschide dosarul medical <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="telemetry-metrics">
+                <article class="telemetry-metric" style="--metric-accent:#5ce0e5">
+                    <div class="telemetry-metric-top"><span>Ritm cardiac</span><span class="metric-glyph">♡</span></div>
+                    <div class="telemetry-reading"><strong id="telemetryHeartRateValue">74</strong><span id="telemetryHeartRateUnit">bpm</span></div>
+                    <p id="telemetryHeartRateMeta">DEMO · exemplu local</p>
+                </article>
+                <article class="telemetry-metric" style="--metric-accent:#70d8bc">
+                    <div class="telemetry-metric-top"><span>Saturație oxigen</span><span class="metric-glyph">◉</span></div>
+                    <div class="telemetry-reading"><strong id="telemetrySpo2Value">98</strong><span id="telemetrySpo2Unit">%</span></div>
+                    <p id="telemetrySpo2Meta">DEMO · exemplu local</p>
+                </article>
+                <article class="telemetry-metric" style="--metric-accent:#9bb8ff">
+                    <div class="telemetry-metric-top"><span>Temperatură corporală</span><span class="metric-glyph">⌁</span></div>
+                    <div class="telemetry-reading"><strong id="telemetryTemperatureValue">36,6</strong><span id="telemetryTemperatureUnit">°C</span></div>
+                    <p id="telemetryTemperatureMeta">DEMO · exemplu local</p>
+                </article>
+                <article class="telemetry-metric" style="--metric-accent:#f2bf78">
+                    <div class="telemetry-metric-top"><span>Tensiune arterială</span><span class="metric-glyph">⌗</span></div>
+                    <div class="telemetry-reading"><strong id="telemetryBloodPressureValue">118/78</strong><span id="telemetryBloodPressureUnit">mmHg</span></div>
+                    <p id="telemetryBloodPressureMeta">DEMO · exemplu local</p>
+                </article>
+            </div>
+            <p class="telemetry-note"><span aria-hidden="true">ⓘ</span> Valorile demonstrative sunt doar exemple de interfață. Această pagină nu interpretează măsurătorile și nu înlocuiește evaluarea echipei medicale.</p>
+        </section>
+
+        <section class="telemetry-section" aria-labelledby="trendsTitle">
+            <div class="telemetry-section-heading telemetry-trends-heading">
+                <div><span class="telemetry-kicker">TENDINȚE</span><h2 id="trendsTitle">Evoluție în timp</h2><p>Compară valorile înregistrate. Fiecare grafic indică sursa și intervalul disponibil.</p></div>
+                <div class="telemetry-range" role="group" aria-label="Interval demonstrativ">
+                    <span>Interval demo</span>
+                    <button class="btn-time" type="button" data-range="1h">1 h</button>
+                    <button class="btn-time" type="button" data-range="6h">6 h</button>
+                    <button class="btn-time active" type="button" data-range="all">Zi</button>
+                </div>
+            </div>
+            <div class="telemetry-chart-grid">
+                <article class="telemetry-chart-card">
+                    <div class="telemetry-chart-heading"><div><span class="chart-accent heart-accent"></span><h3>Ritm cardiac</h3></div><span>bpm</span></div>
+                    <p class="telemetry-chart-caption">Măsurători succesive · etichetele arată ora din setul demonstrativ sau momentul din backend.</p>
+                    <div class="telemetry-chart-frame"><canvas id="vitalsChart" aria-label="Grafic ritm cardiac"></canvas></div>
+                </article>
+                <article class="telemetry-chart-card">
+                    <div class="telemetry-chart-heading"><div><span class="chart-accent oxygen-accent"></span><h3>Saturație oxigen</h3></div><span>%</span></div>
+                    <p class="telemetry-chart-caption">Istoric disponibil pentru profilul autentificat.</p>
+                    <div class="telemetry-chart-frame"><canvas id="vitalsChartSpo2" aria-label="Grafic saturație oxigen"></canvas></div>
+                </article>
+            </div>
+            <article class="telemetry-chart-card telemetry-history-card">
+                <div class="telemetry-history-heading">
+                    <div><span class="telemetry-kicker">ISTORIC PERSONAL</span><h3>Explorează o măsurătoare</h3><p>Alege indicatorul pentru a vedea înregistrările istorice disponibile.</p></div>
+                    <label class="telemetry-select-label" for="historyMetricType">Indicator
+                        <select id="historyMetricType"><option value="">Se încarcă…</option></select>
+                    </label>
+                </div>
+                <div class="telemetry-history-frame"><canvas id="healthHistoryChart" aria-label="Grafic istoric metrică"></canvas></div>
+            </article>
+        </section>
+
+        <section class="telemetry-bottom-grid">
+            <section class="telemetry-panel telemetry-entry-panel" aria-labelledby="quickUpdateTitle">
+                <div class="telemetry-panel-heading"><span class="telemetry-panel-icon">＋</span><div><span class="telemetry-kicker">ADAUGĂ ÎNREGISTRARE</span><h2 id="quickUpdateTitle">Măsurătoare manuală</h2></div></div>
+                <p>Înregistrează o valoare suplimentară cu momentul măsurării. În modul demo rămâne în acest browser; în modul API este trimisă la backend.</p>
+                <form id="quickUpdateForm" class="telemetry-form">
+                    <label for="quickMetricType">Indicator
+                        <select id="quickMetricType" required>
+                            <option value="HEART_RATE">Ritm cardiac</option><option value="RESTING_HEART_RATE">Ritm cardiac în repaus</option><option value="SPO2">Saturație oxigen</option><option value="BLOOD_PRESSURE_SYSTOLIC">Tensiune sistolică</option><option value="BLOOD_PRESSURE_DIASTOLIC">Tensiune diastolică</option>
+                            <option value="BODY_TEMPERATURE">Temperatură corporală</option><option value="BLOOD_GLUCOSE">Glicemie</option><option value="BODY_WEIGHT">Greutate</option><option value="BMI">IMC</option><option value="BONE_DENSITY">Densitate osoasă</option><option value="MUSCLE_MASS">Masă musculară</option>
+                            <option value="SLEEP_DURATION">Durata somnului</option><option value="SLEEP_QUALITY">Calitatea somnului</option><option value="SLEEP_INTERRUPTION_COUNT">Întreruperi somn</option><option value="SLEEP_SCHEDULE_DEVIATION">Abatere program somn</option><option value="RECOVERY_SCORE">Scor recuperare</option>
+                            <option value="MOOD_LEVEL">Dispoziție</option><option value="STRESS_LEVEL">Stres</option><option value="FATIGUE_LEVEL">Oboseală</option><option value="WELLBEING_LEVEL">Stare generală</option><option value="ANXIETY_LEVEL">Tensiune resimțită</option>
+                            <option value="EXERCISE_DURATION">Durata exercițiului</option><option value="EXERCISE_INTENSITY">Intensitatea exercițiului</option><option value="PHYSICAL_ACTIVITY_LEVEL">Activitate fizică</option><option value="POST_EXERCISE_RECOVERY">Recuperare post-exercițiu</option>
+                            <option value="WATER_INTAKE">Aport de apă</option><option value="CALORIE_INTAKE">Aport caloric</option><option value="NUTRITION_SCORE">Scor nutriție</option><option value="HYDRATION_STATUS">Hidratare</option>
+                            <option value="RADIATION_EXPOSURE">Expunere radiații</option><option value="OXYGEN_CONCENTRATION">Oxigen cabină</option><option value="CO2_CONCENTRATION">CO₂ cabină</option><option value="ENVIRONMENT_TEMPERATURE">Temperatură cabină</option><option value="HUMIDITY">Umiditate cabină</option><option value="CABIN_PRESSURE">Presiune cabină</option><option value="SUIT_PRESSURE">Presiune costum</option>
+                        </select>
+                    </label>
+                    <label for="quickMetricValue">Valoare<input id="quickMetricValue" type="number" step="0.01" inputmode="decimal" required></label>
+                    <label for="quickMetricUnit">Unitate<input id="quickMetricUnit" maxlength="30" required></label>
+                    <label for="quickMetricTime">Data și ora<input id="quickMetricTime" type="datetime-local" required></label>
+                    <button class="telemetry-submit" type="submit">Salvează măsurătoarea <span aria-hidden="true">→</span></button>
+                </form>
+                <p class="telemetry-form-hint">Scorurile subiective folosesc scala 1–5. Înregistrările manuale nu modifică check-in-urile.</p>
+                <div id="quickUpdateStatus" class="telemetry-status" role="status" aria-live="polite"></div>
+            </section>
+            <section class="telemetry-panel telemetry-recent-panel" aria-labelledby="recentUpdatesTitle">
+                <div class="telemetry-panel-heading"><span class="telemetry-panel-icon recent-icon">↻</span><div><span class="telemetry-kicker">JURNAL DE MĂSURĂTORI</span><h2 id="recentUpdatesTitle">Înregistrări recente</h2></div></div>
+                <p class="telemetry-panel-intro">Quick Updates apar aici cu valoarea, ora și sursa lor.</p>
+                <div id="quickUpdatesHistory" class="telemetry-updates" aria-live="polite">Se încarcă istoricul…</div>
+            </section>
+        </section>
+
+        <section class="telemetry-nasa" aria-labelledby="nasaTelemetryTitle">
+            <div class="telemetry-nasa-heading"><div><span class="telemetry-kicker">CONTEXTUL MISIUNII</span><h2 id="nasaTelemetryTitle">Activitate solară NASA</h2><p>Evenimentele spațiale oferă context pentru misiune; ele nu reprezintă doza individuală de radiații a echipajului.</p></div><a href="nasa.html">Deschide NASA Data Center <span aria-hidden="true">↗</span></a></div>
+            <div id="nasaContextEvents" class="nasa-event-list"><div class="nasa-state">Se încarcă contextul NASA…</div></div>
+        </section>
+        <footer class="telemetry-footer">Datele afișate depind de modul activ, accesul profilului și istoricul disponibil. Pentru măsurători clinice, consultă Medical Records sau echipa medicală.</footer>
     </div>
-    <section class="nasa-panel"><div class="nasa-section-title"><div><span class="eyebrow">MISSION CONTEXT</span><h2>NASA Space Weather</h2></div><a href="nasa.html">NASA Data Center →</a></div><p class="nasa-disclaimer">Solar activity context is shown alongside telemetry but is not an astronaut radiation dose.</p><div id="nasaContextEvents" class="nasa-event-list"><div class="nasa-state">Loading NASA context…</div></div></section>
 </main>
 
 <script src="js/demo-data.js"></script>

@@ -4,6 +4,7 @@ class SmartAlertsManager {
         const linked = DEMO_DATA.astronauts?.find(astronaut => astronaut.userId === user?.id || astronaut.name === user?.fullName);
         this.currentAstronautId = linked?.id || "ast-01";
         this.storageKeyAlerts = "astra_smart_alerts";
+        this.backendReadOnly = false;
         this.init();
     }
 
@@ -12,6 +13,7 @@ class SmartAlertsManager {
             await this.initBackendAlerts();
             return;
         }
+        this.setAlertsSource("demo", "Mod demonstrativ", "Date exemplificative · nu sunt monitorizare live");
         const astronauts = DEMO_DATA.astronauts;
         const select = document.getElementById("astronautSelect");
         if (select) {
@@ -39,7 +41,8 @@ class SmartAlertsManager {
         document.getElementById("filterSource")?.addEventListener("change", () => this.renderActiveAlerts());
         document.getElementById("runEvaluationBtn")?.addEventListener("click", () => {
             const count = this.evaluateRules();
-            alert(`${count} indicatori demonstrativi au depășit regulile configurate. Lipsa alertelor nu confirmă o stare nominală.`);
+            const status = document.getElementById("backendAlertsStatus");
+            if (status) status.textContent = `${count} semnale demonstrative au fost evaluate și salvate local. Sunt exemple, nu rezultate clinice.`;
         });
 
         this.initDefaultAlertsIfNeeded();
@@ -49,42 +52,73 @@ class SmartAlertsManager {
     async initBackendAlerts() {
         this.backendAlerts = [];
         const user = window.authService?.getCurrentUser();
-        const status = document.createElement("div");
-        status.id = "backendAlertsStatus";
-        status.setAttribute("role", "status");
-        status.style.cssText = "color:var(--text-muted);margin:12px 0";
-        document.querySelector(".dashboard-container")?.prepend(status);
+        const status = document.getElementById("backendAlertsStatus");
         const evaluate = document.getElementById("runEvaluationBtn");
         if (evaluate) evaluate.hidden = true;
         document.getElementById("filterSeverity")?.addEventListener("change", () => this.renderBackendAlerts());
         document.getElementById("filterSource")?.addEventListener("change", () => this.renderBackendAlerts());
         document.getElementById("filterAstronaut")?.addEventListener("change", () => this.renderBackendAlerts());
-        if (user?.role !== "DOCTOR") {
-            status.textContent = "Lista alertelor astronautului nu este expusă de API-ul actual. Lipsa alertelor nu confirmă o stare nominală.";
-            document.getElementById("overviewGrid").textContent = "Alerte disponibile exclusiv în interfața medicului prin endpoint-ul curent.";
-            document.getElementById("activeAlertsContainer").textContent = "Niciun endpoint de listare a alertelor pentru rolul astronaut nu este implementat.";
-            document.getElementById("resolvedAlertsContainer").textContent = "—";
+        const astronautSelect = document.getElementById("astronautSelect");
+        const astronautFilter = document.getElementById("filterAstronaut");
+        const demoProfileLabel = astronautSelect?.closest("label");
+        if (demoProfileLabel) demoProfileLabel.hidden = true;
+        if (user?.role === "ASTRONAUT") {
+            this.backendReadOnly = true;
+            if (astronautFilter?.parentElement) astronautFilter.parentElement.hidden = true;
+            if (status) status.textContent = "Se încarcă alertele asociate profilului tău…";
+            try {
+                this.backendAlerts = await window.apiService.getAstronautAlerts();
+                this.setAlertsSource("api", "Alerte personale din backend", `${this.backendAlerts.length} înregistrări · vizualizare read-only`);
+                if (status) status.textContent = "Afișăm alertele returnate pentru profilul autentificat. Confirmarea și rezolvarea sunt gestionate de echipa medicală.";
+                this.populateBackendMetricFilter();
+                this.renderBackendAlerts();
+            } catch (error) {
+                this.setAlertsSource("unavailable", "Alertele nu s-au încărcat", "Verifică conexiunea sau profilul autentificat");
+                if (status) status.textContent = `Alertele personale nu s-au putut încărca: ${error.message}`;
+                document.getElementById("activeAlertsContainer").innerHTML = `<div class="alerts-empty">Nu am putut încărca alertele. Încearcă din nou după verificarea conexiunii.</div>`;
+            }
             return;
         }
-        status.textContent = "Se încarcă alertele echipajului din backend…";
+        if (user?.role !== "DOCTOR") {
+            this.backendReadOnly = true;
+            this.setAlertsSource("unavailable", "Profil neautorizat", "Autentifică-te pentru a consulta alertele");
+            if (status) status.textContent = "Nu există un profil autentificat cu acces la această listă.";
+            return;
+        }
+        if (status) status.textContent = "Se încarcă alertele echipajului din backend…";
         try {
             const [alertsResult, crewResult] = await Promise.allSettled([window.apiService.getDoctorAlerts(), window.apiService.getCrewAstronauts()]);
             if (alertsResult.status === "rejected") throw alertsResult.reason;
             this.backendAlerts = alertsResult.value;
-            status.textContent = "Alertele și severitatea sunt furnizate de logica deterministă backend.";
-            const astronautFilter = document.getElementById("filterAstronaut");
+            this.backendReadOnly = false;
+            this.setAlertsSource("api", "Centru medical conectat", `${this.backendAlerts.length} alerte · acțiunile sunt înregistrate de backend`);
+            if (status) status.textContent = "Alertele și severitatea sunt furnizate de logica backend. Confirmările și rezolvările sunt salvate în sistem.";
             if (astronautFilter && crewResult.status === "fulfilled") {
                 astronautFilter.innerHTML = '<option value="ALL">Tot echipajul</option>' + crewResult.value.map(person => `<option value="${escapeHtml(person.id)}">${escapeHtml(person.fullName)} · ${escapeHtml(person.id)}</option>`).join("");
             }
-            const source = document.getElementById("filterSource");
-            if (source) {
-                const types = [...new Set(this.backendAlerts.map(alert => alert.metricType).filter(Boolean))];
-                source.innerHTML = '<option value="ALL">Toate tipurile</option>' + types.map(type => `<option value="${escapeHtml(type)}">${escapeHtml(type)}</option>`).join("");
-            }
+            this.populateBackendMetricFilter();
             this.renderBackendAlerts();
         } catch (error) {
-            status.textContent = `Alertele backend nu s-au putut încărca: ${error.message}`;
+            this.setAlertsSource("unavailable", "Alertele nu s-au încărcat", "Verifică conexiunea sau accesul");
+            if (status) status.textContent = `Alertele backend nu s-au putut încărca: ${error.message}`;
+            document.getElementById("activeAlertsContainer").innerHTML = `<div class="alerts-empty">Nu am putut încărca alertele echipajului. Verifică starea backendului și accesul contului.</div>`;
         }
+    }
+
+    setAlertsSource(state, title, description) {
+        const badge = document.getElementById("alertsSourceBadge");
+        if (!badge) return;
+        badge.dataset.state = state;
+        const strong = badge.querySelector("strong"), small = badge.querySelector("small");
+        if (strong) strong.textContent = title;
+        if (small) small.textContent = description;
+    }
+
+    populateBackendMetricFilter() {
+        const source = document.getElementById("filterSource");
+        if (!source) return;
+        const types = [...new Set((this.backendAlerts || []).map(alert => alert.metricType).filter(Boolean))];
+        source.innerHTML = '<option value="ALL">Toate valorile</option>' + types.map(type => `<option value="${escapeHtml(type)}">${escapeHtml(String(type).replaceAll("_", " "))}</option>`).join("");
     }
 
     renderBackendAlerts() {
@@ -97,7 +131,7 @@ class SmartAlertsManager {
         const resolved = filtered.filter(alert => alert.status === "RESOLVED");
         const critical = active.filter(alert => ["CRITICAL", "HIGH"].includes(alert.severity)).length;
         const stats = document.getElementById("overviewGrid");
-        if (stats) stats.innerHTML = `<div class="metric-card"><div class="metric-title">Active</div><div class="metric-val">${active.length}</div></div><div class="metric-card"><div class="metric-title">High / Critical</div><div class="metric-val" style="color:var(--accent-red)">${critical}</div></div><div class="metric-card"><div class="metric-title">Awaiting acknowledgement</div><div class="metric-val">${active.filter(alert => alert.status === "ACTIVE").length}</div></div><div class="metric-card"><div class="metric-title">Resolved</div><div class="metric-val">${resolved.length}</div></div>`;
+        if (stats) stats.innerHTML = `<div class="metric-card"><div class="metric-title">Alerte active</div><div class="metric-val">${active.length}</div><small>ne-rezolvate</small></div><div class="metric-card priority-stat"><div class="metric-title">Prioritate ridicată / critică</div><div class="metric-val">${critical}</div><small>necesită revizuire atentă</small></div><div class="metric-card pending-stat"><div class="metric-title">Neconfirmate</div><div class="metric-val">${active.filter(alert => alert.status === "ACTIVE").length}</div><small>așteaptă confirmarea medicului</small></div><div class="metric-card resolved-stat"><div class="metric-title">Rezolvate</div><div class="metric-val">${resolved.length}</div><small>în intervalul filtrat</small></div>`;
         this.renderBackendAlertList("activeAlertsContainer", active, false);
         this.renderBackendAlertList("resolvedAlertsContainer", resolved, true);
     }
@@ -106,17 +140,25 @@ class SmartAlertsManager {
         const container = document.getElementById(containerId);
         if (!container) return;
         container.innerHTML = "";
-        if (!alerts.length) { container.textContent = resolved ? "Nu există alerte rezolvate." : "Nu există alerte active conform răspunsului backend."; return; }
+        if (!alerts.length) { container.innerHTML = `<div class="alerts-empty">${resolved ? "Nu există alerte rezolvate în selecția curentă." : "Nu sunt alerte active returnate pentru această selecție. Absența alertelor nu confirmă o stare medicală nominală."}</div>`; return; }
+        const priority = {CRITICAL:0,HIGH:1,MEDIUM:2,LOW:3,INFO:4};
+        alerts.sort((a,b) => resolved
+            ? (Date.parse(b.resolvedAt || b.createdAt || "") || 0) - (Date.parse(a.resolvedAt || a.createdAt || "") || 0)
+            : (priority[a.severity] ?? 5) - (priority[b.severity] ?? 5) || (Date.parse(b.createdAt || "") || 0) - (Date.parse(a.createdAt || "") || 0));
         alerts.forEach(alert => {
             const card = document.createElement("article");
-            card.className = "alert-card";
-            const color = alert.severity === "CRITICAL" || alert.severity === "HIGH" ? "var(--accent-red)" : alert.severity === "MEDIUM" ? "var(--accent-yellow)" : "var(--accent-cyan)";
-            card.innerHTML = `<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong style="color:${color}">${alert.source === "SIMULATED" ? "DEMO · " : ""}${escapeHtml(alert.severity)} · ${escapeHtml(alert.title)}</strong><span>${escapeHtml(alert.status)}</span></div><p>${escapeHtml(alert.description)}</p><p style="color:var(--text-muted)">Astronaut: ${escapeHtml(alert.astronautName || alert.astronautId)} · ${escapeHtml(alert.metricType || "Indicator")}: ${escapeHtml(alert.metricValue ?? "—")} ${escapeHtml(alert.metricUnit || "")} · ${escapeHtml(alert.createdAt)} · ${alert.source === "SIMULATED" ? "DEMO / SIMULATED" : escapeHtml(alert.source || "Source unavailable")}</p>`;
+            const safeSeverity = ["INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"].includes(String(alert.severity).toUpperCase()) ? String(alert.severity).toLowerCase() : "info";
+            card.className = `alerts-record severity-${safeSeverity}${resolved ? " is-resolved" : ""}`;
+            const time = alert.createdAt || alert.measuredAt;
+            const sourceName = alert.source === "SIMULATED" ? "DEMO / simulat" : alert.source || "sursă indisponibilă";
+            const value = alert.metricValue == null ? "" : `<span class="alerts-record-value">${escapeHtml(alert.metricType || "Măsurătoare")}: ${escapeHtml(alert.metricValue)} ${escapeHtml(alert.metricUnit || "")}</span>`;
+            const crew = alert.astronautName || (alert.astronautId ? `Astronaut ${alert.astronautId}` : "Profil personal");
+            card.innerHTML = `<div class="alerts-record-head"><div class="alerts-record-title"><span class="alerts-severity-badge badge-${safeSeverity}">${alert.source === "SIMULATED" ? "DEMO · " : ""}${escapeHtml(alert.severity || "INFO")}</span><h3>${escapeHtml(alert.title || "Alertă fără titlu")}</h3></div><span class="alerts-state-chip">${escapeHtml(String(alert.status || "ACTIVE").replaceAll("_", " "))}</span></div><p class="alerts-record-description">${escapeHtml(alert.description || "Nu este disponibilă o descriere pentru această alertă.")}</p><div class="alerts-record-meta"><span>👤 ${escapeHtml(crew)}</span>${value}<span>◷ ${escapeHtml(time ? new Date(time).toLocaleString("ro-RO") : "Moment indisponibil")}</span><span>↗ ${escapeHtml(sourceName)}</span></div>`;
             if (!resolved && alert.source !== "SIMULATED" && !this.backendReadOnly) {
                 const actions = document.createElement("div");
-                actions.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";
-                if (alert.status === "ACTIVE") actions.innerHTML += '<button type="button" class="btn-action backend-alert-ack">Confirmă primirea</button>';
-                actions.innerHTML += '<button type="button" class="btn-action backend-alert-resolve">Marchează rezolvată</button>';
+                actions.className = "alerts-record-actions";
+                if (alert.status === "ACTIVE") actions.innerHTML += '<button type="button" class="alerts-action alerts-ack backend-alert-ack">Confirmă primirea</button>';
+                actions.innerHTML += '<button type="button" class="alerts-action alerts-resolve backend-alert-resolve">Marchează rezolvată</button>';
                 actions.querySelector(".backend-alert-ack")?.addEventListener("click", () => this.updateBackendAlert(alert.id, "acknowledge"));
                 actions.querySelector(".backend-alert-resolve")?.addEventListener("click", () => this.updateBackendAlert(alert.id, "resolve"));
                 card.appendChild(actions);
@@ -131,7 +173,7 @@ class SmartAlertsManager {
         try {
             const saved = action === "acknowledge" ? await window.apiService.acknowledgeDoctorAlert(id) : await window.apiService.resolveDoctorAlert(id);
             this.backendAlerts = this.backendAlerts.map(alert => alert.id === saved.id ? saved : alert);
-            if (status) status.textContent = "Statusul alertei a fost actualizat de backend.";
+            if (status) status.textContent = "Statusul alertei a fost actualizat și salvat de backend.";
             this.renderBackendAlerts();
         } catch (error) {
             if (status) status.textContent = `Actualizarea nu a reușit: ${error.message}`;
@@ -333,10 +375,10 @@ class SmartAlertsManager {
         if (!grid) return;
 
         grid.innerHTML = `
-            <div class="metric-card"><div class="metric-title">Active Alerts</div><div class="metric-val" style="color: var(--accent-cyan);">${active.length}</div></div>
-            <div class="metric-card"><div class="metric-title">Critical & High</div><div class="metric-val" style="color: var(--accent-red);">${critical + high}</div></div>
-            <div class="metric-card"><div class="metric-title">New (Awaiting Ack)</div><div class="metric-val" style="color: var(--accent-yellow);">${newUnack}</div></div>
-            <div class="metric-card"><div class="metric-title">Resolved History</div><div class="metric-val" style="color: var(--accent-green);">${resolved}</div></div>
+            <div class="metric-card"><div class="metric-title">Alerte active</div><div class="metric-val">${active.length}</div><small>ne-rezolvate</small></div>
+            <div class="metric-card priority-stat"><div class="metric-title">Prioritate ridicată / critică</div><div class="metric-val">${critical + high}</div><small>de revizuit cu atenție</small></div>
+            <div class="metric-card pending-stat"><div class="metric-title">Neconfirmate</div><div class="metric-val">${newUnack}</div><small>așteaptă confirmarea primirii</small></div>
+            <div class="metric-card resolved-stat"><div class="metric-title">Rezolvate</div><div class="metric-val">${resolved}</div><small>în istoricul local demo</small></div>
         `;
     }
 

@@ -33,6 +33,9 @@ public class NasaDataController {
         return service.studies(q, category, mission, page, size);
     }
 
+    @GetMapping("/references")
+    public List<NasaReferenceTopicResponse> references() { return service.referenceTopics(); }
+
     @GetMapping("/studies/{accession}") public NasaResearchStudyResponse study(@PathVariable String accession) { return service.study(accession); }
 
     @GetMapping("/sync-status/{source}") public NasaSyncStatusResponse status(@PathVariable String source) {

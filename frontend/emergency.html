@@ -2,416 +2,95 @@
 <html lang="ro">
 <head>
     <meta charset="UTF-8">
-    <title>ASTRA Health - Emergency Center</title>
-    <style>
-        :root {
-            --bg-primary: #0a0f1d;
-            --bg-secondary: #111a2e;
-            --bg-card: #16223f;
-            --border-color: #233554;
-            --text-main: #e2e8f0;
-            --text-muted: #8892b0;
-            --accent-cyan: #00f0ff;
-            --accent-green: #10b981;
-            --accent-yellow: #f59e0b;
-            --accent-orange: #f97316;
-            --accent-red: #ef4444;
-            --font-tech: 'Courier New', Courier, monospace;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background-color: var(--bg-primary);
-            color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            overflow-x: hidden;
-        }
-
-        aside {
-            width: 260px;
-            background-color: var(--bg-secondary);
-            border-right: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
-            padding: 20px;
-            flex-shrink: 0;
-        }
-
-        .logo-area {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 30px;
-        }
-
-        .logo-area h1 {
-            font-size: 1.2rem;
-            letter-spacing: 1px;
-            color: var(--accent-cyan);
-            font-family: var(--font-tech);
-        }
-
-        .nav-links {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            flex-grow: 1;
-        }
-
-        .nav-links li a {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 15px;
-            color: var(--text-muted);
-            text-decoration: none;
-            border-radius: 6px;
-            transition: all 0.3s ease;
-            font-size: 0.95rem;
-        }
-
-        .nav-links li.active a, .nav-links li a:hover {
-            background-color: var(--bg-card);
-            color: var(--accent-cyan);
-            border-left: 3px solid var(--accent-cyan);
-        }
-
-        .mode-toggle-box {
-            background: var(--bg-card);
-            padding: 12px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            border: 1px solid var(--border-color);
-        }
-
-        .mode-toggle-box label {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-            color: var(--text-muted);
-        }
-
-        main {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-            overflow-y: auto;
-        }
-
-        header {
-            background-color: var(--bg-secondary);
-            padding: 15px 30px;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .mission-info span {
-            color: var(--accent-cyan);
-            font-family: var(--font-tech);
-        }
-
-        .astronaut-selector select {
-            background: var(--bg-card);
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
-            padding: 8px 12px;
-            border-radius: 4px;
-            outline: none;
-        }
-
-        .dashboard-container {
-            padding: 25px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            max-width: 1300px;
-            margin: 0 auto;
-            width: 100%;
-        }
-
-        .disclaimer-banner {
-            background: rgba(239, 68, 68, 0.1);
-            border: 1px solid var(--accent-red);
-            color: var(--accent-red);
-            padding: 10px 15px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            font-family: var(--font-tech);
-        }
-
-        .panel-box {
-            background-color: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .panel-title {
-            font-size: 1rem;
-            font-weight: bold;
-            color: var(--text-main);
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .procedure-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 15px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            cursor: pointer;
-            transition: border-color 0.2s;
-        }
-
-        .procedure-card:hover {
-            border-color: var(--accent-red);
-        }
-
-        .btn-action {
-            background: var(--accent-red);
-            color: #fff;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 0.95rem;
-            width: fit-content;
-            transition: opacity 0.2s;
-        }
-
-        .btn-action:hover {
-            opacity: 0.85;
-        }
-
-        .badge-verified {
-            background: rgba(16, 185, 129, 0.15);
-            color: var(--accent-green);
-            padding: 3px 8px;
-            border-radius: 3px;
-            font-size: 0.7rem;
-            font-family: var(--font-tech);
-        }
-
-        .badge-demo {
-            background: rgba(245, 158, 11, 0.15);
-            color: var(--accent-yellow);
-            padding: 3px 8px;
-            border-radius: 3px;
-            font-size: 0.7rem;
-            font-family: var(--font-tech);
-        }
-
-        .grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-
-        @media (max-width: 900px) {
-            .grid-2 {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            background: var(--bg-card);
-            padding: 12px;
-            border-radius: 6px;
-            border: 1px solid var(--border-color);
-        }
-
-        .form-group label {
-            font-size: 0.85rem;
-            color: var(--text-main);
-            font-weight: 600;
-        }
-
-        .form-group input, .form-group select, .form-group textarea {
-            background: var(--bg-primary);
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            padding: 8px;
-            border-radius: 4px;
-            font-size: 0.9rem;
-            outline: none;
-            width: 100%;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07111f">
+    <title>Centrul de Urgență · ASTRA Health</title>
+    <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="css/global-layout.css">
+    <link rel="stylesheet" href="css/emergency.css">
 </head>
 <body>
-<aside>
-
+<aside aria-label="Navigare principală">
     <ul class="nav-links">
-        <li><a href="index.html">📊 Dashboard</a></li>
-        <li><a href="twin.html">🧬 Digital Twin</a></li>
-        <li><a href="telemetry.html">📈 Telemetry</a></li>
-        <li><a href="ai.html">👤 AI Companion</a></li>
-        <li><a href="insights.html">🛡️ Insights & Risks</a></li>
-        <li><a href="assessment.html">📝 Self-Assessment</a></li>
-
-        <li><a href="exercise.html">💪 Exercise & Countermeasures</a></li>
-
-        <li><a href="procedures.html">🩺 Guided Procedures</a></li>
-
-        <li><a href="records.html">📋 Medical Records</a></li>
-        <li><a href="offline.html">🛰️ Mission Autonomy</a></li>
-        <li class="active"><a href="emergency.html">🚨 Emergency Center</a></li>
-        <li><a href="alerts.html">🔔 Smart Alerts</a></li>
-        <li><a href="medical-center.html">🩺 Medical Operations</a></li>
+        <li><a href="index.html">📊 Dashboard</a></li><li><a href="twin.html">🧬 Digital Twin</a></li>
+        <li><a href="telemetry.html">📈 Telemetry</a></li><li><a href="ai.html">🤖 AI Companion</a></li>
+        <li><a href="insights.html">🛡️ Insights &amp; Risks</a></li><li><a href="assessment.html">📝 Self-Assessment</a></li>
+        <li><a href="exercise.html">💪 Exercise</a></li><li><a href="procedures.html">🩺 Guided Procedures</a></li>
+        <li><a href="records.html">📋 Medical Records</a></li><li><a href="offline.html">🛰️ Mission Autonomy</a></li>
+        <li class="active"><a href="emergency.html" aria-current="page">🚨 Emergency Center</a></li>
+        <li><a href="alerts.html">🔔 Smart Alerts</a></li><li><a href="medical-center.html">🩺 Medical Operations</a></li>
     </ul>
-    <div class="mode-toggle-box">
-        <label><span>API Mode · Dashboard API</span><input type="checkbox" id="apiModeToggle"></label>
-    </div>
+    <div class="mode-toggle-box"><label><span>API Mode · Dashboard API</span><input type="checkbox" id="apiModeToggle"></label></div>
 </aside>
-
 <main>
-    <header>
-        <div class="mission-info">Misiune: <span>ARTEMIS-IV LUNAR BASE</span> | Emergency Medical Response Center</div>
-        <div class="astronaut-selector"><select id="astronautSelect"></select></div>
-    </header>
+    <div class="emergency-page">
+        <section class="emergency-hero" aria-labelledby="emergencyTitle">
+            <div class="emergency-hero-copy">
+                <span class="emergency-eyebrow"><span class="emergency-beacon" aria-hidden="true"></span> ASTRA HEALTH · RĂSPUNS DE MISIUNE</span>
+                <h1 id="emergencyTitle">Centrul de Urgență</h1>
+                <p>Folosește procedura oficială a misiunii și contactează echipa medicală prin canalul stabilit. Această aplicație nu trimite apeluri sau alerte de urgență.</p>
+                <a class="emergency-primary-action" href="#responseSteps">Vezi pașii de coordonare <span aria-hidden="true">↓</span></a>
+            </div>
+            <div class="emergency-contact-card">
+                <span class="contact-card-icon" aria-hidden="true">!</span>
+                <div><span class="contact-label">DACĂ ESTE O URGENȚĂ ACUM</span><strong>Contactează imediat echipa medicală</strong><p>Utilizează canalul oficial de comunicații al misiunii și urmează protocolul aprobat pentru echipajul tău.</p></div>
+                <span class="contact-card-state"><i></i> CANAL EXTERN APLICAȚIEI</span>
+            </div>
+        </section>
 
-    <div class="dashboard-container">
-        <div class="disclaimer-banner">
-            🚨 CONȚINUT DEMONSTRATIV, NEVERIFICAT. Nu urmați pașii din acest prototip pentru îngrijire. Contactați echipa
-            medicală și folosiți exclusiv procedurile oficiale ale misiunii.
-        </div>
+        <div class="emergency-system-notice" role="note"><span aria-hidden="true">ⓘ</span><p><strong>Limită importantă:</strong> datele și rapoartele de mai jos nu sunt trimise automat către Mission Control sau echipa medicală. Folosește aplicația doar pentru a consulta informații și a pregăti un rezumat.</p></div>
 
-        <!-- 2. EMERGENCY DASHBOARD -->
-        <div class="panel-box"
-             style="background: linear-gradient(135deg, var(--bg-secondary) 0%, rgba(239,68,68,0.03) 100%);">
-            <div class="panel-title">
-                <span>Emergency Status & Quick Actions</span>
-                <span class="badge-verified"
-                      style="background: rgba(239,68,68,0.15); color: var(--accent-red); border: 1px solid var(--accent-red);">STATUS: NOMINAL / NO ACTIVE INCIDENT</span>
+        <section class="emergency-response-section" id="responseSteps" aria-labelledby="responseTitle">
+            <div class="emergency-section-heading"><div><span class="emergency-kicker">COORDONARE RAPIDĂ</span><h2 id="responseTitle">Ce poți face în acest centru</h2><p>Urmează responsabilitățile și pașii definiți de procedura oficială a misiunii.</p></div><span class="response-time-label">GHID DE UTILIZARE · NU ESTE PROTOCOL CLINIC</span></div>
+            <div class="response-grid">
+                <article class="response-card"><span class="response-index">01</span><span class="response-icon" aria-hidden="true">◉</span><h3>Contactează echipa</h3><p>Deschide canalul de comunicații desemnat pentru urgențe și solicită sprijinul echipei medicale.</p><small>Aplicația nu poate iniția acest contact.</small></article>
+                <article class="response-card"><span class="response-index">02</span><span class="response-icon" aria-hidden="true">▤</span><h3>Consultă procedura aprobată</h3><p>Folosește documentul și echipamentul autorizate pentru misiunea și situația curentă.</p><small>Conținutul demonstrativ din aplicație nu înlocuiește procedurile de zbor.</small></article>
+                <article class="response-card"><span class="response-index">03</span><span class="response-icon" aria-hidden="true">✎</span><h3>Pregătește un rezumat</h3><p>Notează ce s-a observat, când a început și ce informații măsurate sunt disponibile.</p><small>Verifică ora, unitatea și sursa fiecărei valori.</small></article>
             </div>
-            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-                <button class="btn-action"
-                        onclick="document.getElementById('proceduresLibrarySection').scrollIntoView({behavior:'smooth'})">
-                    ACCESEAZĂ PROCEDURI DE URGENȚĂ
-                </button>
-                <button class="btn-action"
-                        style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color);"
-                        onclick="document.getElementById('communicationSection').scrollIntoView({behavior:'smooth'})">
-                    GHID CONTACTARE ECHIPĂ MEDICALĂ
-                </button>
-            </div>
-        </div>
+        </section>
 
-        <!-- 3. EMERGENCY PROCEDURES LIBRARY -->
-        <div class="panel-box" id="proceduresLibrarySection">
-            <div class="panel-title">Biblioteca de Proceduri Medicale de Urgență (Verified / Demo)</div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 15px;"
-                 id="emergencyProceduresGrid">
-                <!-- Populat din JS -->
-            </div>
-        </div>
+        <section class="emergency-panel medical-context-panel" aria-labelledby="contextTitle">
+            <div class="emergency-section-heading context-heading"><div><span class="emergency-kicker">DATE PERSONALE DISPONIBILE</span><h2 id="contextTitle">Context medical recent</h2><p>Valori afișate ca înregistrate, fără interpretare sau clasificare clinică.</p></div><button id="refreshMedicalContext" class="emergency-secondary-button" type="button">Reîncarcă datele <span aria-hidden="true">↻</span></button></div>
+            <div id="medicalContextSource" class="medical-context-source" role="status" aria-live="polite">Se verifică sursa datelor…</div>
+            <div id="relevantMedicalInfoBox" class="emergency-vitals-grid" aria-live="polite"></div>
+            <div class="context-limit-note"><span aria-hidden="true">ⓘ</span><span>Alergiile, medicația și istoricul clinic pot să nu fie disponibile în acest ecran. Verifică dosarul oficial al misiunii; lipsa unei înregistrări aici nu înseamnă că nu există.</span><a href="records.html">Deschide Dosarul Medical ↗</a></div>
+        </section>
 
-        <!-- INTERACTIVE PROCEDURE WIZARD CONTAINER (Hidden by default) -->
-        <div class="panel-box" id="emergencyWizardBox" style="display: none; border: 2px solid var(--accent-red);">
-            <div class="panel-title">
-                <span id="ewTitle" style="color: var(--accent-red);">Ghid Urgență</span>
-                <span id="ewStepIndicator"
-                      style="font-size: 0.8rem; font-family: var(--font-tech);">Pasul 1 din 6</span>
-            </div>
-            <div id="ewContentArea"
-                 style="font-size: 0.9rem; line-height: 1.5; color: var(--text-main); display: flex; flex-direction: column; gap: 10px;">
-                <!-- Dinamic -->
-            </div>
-            <div style="display: flex; justify-content: space-between; margin-top: 10px; border-top: 1px solid var(--border-color); padding-top: 15px;">
-                <button class="btn-action" id="ewPrevBtn"
-                        style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color);">
-                    ← Anterior
-                </button>
-                <button class="btn-action" id="ewNextBtn">Următorul Pas →</button>
-            </div>
-        </div>
-
-        <!-- 5. RELEVANT MEDICAL INFORMATION & 6. INCIDENT REPORTING -->
-        <div class="grid-2">
-            <div class="panel-box">
-                <div class="panel-title">Informații Medicale Relevante (Din Dosar)</div>
-                <div style="font-size: 0.85rem; color: var(--text-muted); display: flex; flexDirection: column; gap: 8px;"
-                     id="relevantMedicalInfoBox">
-                    <div><strong>Alergii înregistrate:</strong> Niciuna raportată în sesiune.</div>
-                    <div><strong>Ultimele semne vitale:</strong> Tensiune 120/80 mmHg | Puls 72 BPM | SpO₂ 98%.</div>
-                    <div><strong>Ultima actualizare dosar:</strong> Acum 15 minute.</div>
-                </div>
-            </div>
-            <div class="panel-box">
-                <div class="panel-title">Raportare Rapidă Incident (Incident Reporting)</div>
-                <form id="incidentForm" style="display: flex; flex-direction: column; gap: 10px;">
-                    <div class="form-group" style="padding: 8px;">
-                        <label for="incType">Tip Incident</label>
-                        <select id="incType">
-                            <option value="Cardiovascular">Cardiovascular Emergency</option>
-                            <option value="Respiratory">Respiratory Difficulty</option>
-                            <option value="Trauma">Trauma / Injury</option>
-                            <option value="Burns">Burns & Wounds</option>
-                            <option value="Other">Other Medical Incident</option>
-                        </select>
-                    </div>
-                    <div class="form-group" style="padding: 8px;">
-                        <label for="incDesc">Descriere Scurtă & Status</label>
-                        <input type="text" id="incDesc" placeholder="ex: Dificultate respiratorie ușoară în habitat..."
-                               required>
-                    </div>
-                    <button type="submit" class="btn-action" style="width: 100%; background: var(--accent-orange);">
-                        SALVEAZĂ RAPORTUL DE INCIDENT
-                    </button>
+        <section class="emergency-report-grid">
+            <article class="emergency-panel incident-form-panel" aria-labelledby="incidentTitle">
+                <div class="emergency-section-heading"><div><span class="emergency-kicker">NOTĂ LOCALĂ</span><h2 id="incidentTitle">Pregătește un rezumat de incident</h2><p>Completează doar informațiile pe care le cunoști. Nota se salvează în acest browser.</p></div><span class="local-only-badge">LOCAL · NETRANSMIS</span></div>
+                <form id="incidentForm" class="incident-form">
+                    <label class="incident-field"><span>Tipul situației</span><select id="incType" required><option value="Respiratory">Respirație</option><option value="Cardiovascular">Piept sau circulație</option><option value="Trauma">Lovitură sau accidentare</option><option value="Burns">Arsură sau rană</option><option value="Neurological">Stare neurologică</option><option value="Other">Altă situație</option><option value="Unspecified">Nu știu / nespecificat</option></select></label>
+                    <label class="incident-field"><span>Când a fost observată? <small>(opțional)</small></span><input id="incObservedAt" type="datetime-local"></label>
+                    <label class="incident-field incident-description"><span>Ce ai observat?</span><textarea id="incDesc" rows="4" maxlength="1200" placeholder="Descrie pe scurt ce s-a întâmplat, ce s-a schimbat și ce informații ar trebui transmise. Evită presupunerile sau diagnosticele." required></textarea></label>
+                    <label class="incident-field incident-description"><span>Alte informații utile <small>(opțional)</small></span><textarea id="incContext" rows="2" maxlength="600" placeholder="Cine este prezent? Ce măsurători au fost făcute și de ce echipament?"></textarea></label>
+                    <div class="incident-form-footer"><p>Salvarea locală nu contactează echipajul, medicul sau Mission Control.</p><button class="emergency-primary-button" type="submit">Salvează rezumatul local <span aria-hidden="true">↓</span></button></div>
+                    <div id="incidentFormFeedback" class="incident-feedback" role="status" aria-live="polite"></div>
                 </form>
-            </div>
-        </div>
+            </article>
 
-        <!-- 7. MEDICAL COMMUNICATION & ESCALATION -->
-        <div class="panel-box" id="communicationSection">
-            <div class="panel-title">Ghid de Comunicare & Escaladare (Medical Communication)</div>
-            <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;" id="communicationGuideContent">
-                <p><strong>Când trebuie contactată echipa medicală de la sol?</strong> Oricând apar simptome persistente
-                    care nu se ameliorează în urma protocoalelor de prim ajutor sau în caz de valori anormale ale
-                    semnelor vitale.</p>
-                <p style="margin-top: 8px;"><strong>Canalul oficial de misiune:</strong> Utilizați terminalul de
-                    comunicare securizat al habitatului (Direct Loop Medical Ground Control).</p>
-                <p style="margin-top: 8px;"><strong>Date de transmisie pregătite automat:</strong> ID Astronaut,
-                    Timestamp curent, Ultimele măsurători înregistrate și istoricul incidentului activ.</p>
-            </div>
-        </div>
+            <aside class="emergency-panel communication-panel" aria-labelledby="communicationTitle">
+                <span class="emergency-kicker">CANALE ȘI SURSE</span><h2 id="communicationTitle">Unde găsești ajutor</h2>
+                <div class="contact-option"><span aria-hidden="true">⌁</span><div><strong>Urgență medicală</strong><p>Folosește canalul de comunicații și protocolul oficial desemnate de misiunea ta.</p><small>Detaliile de contact trebuie configurate de echipa misiunii.</small></div></div>
+                <div class="contact-option"><span aria-hidden="true">✉</span><div><strong>Mesaj medical obișnuit</strong><p>Pentru comunicare care nu este urgentă.</p><small>Chat-ul aplicației nu este un canal de urgență.</small><a href="messages.html">Deschide Mesaje ↗</a></div></div>
+                <div class="official-source-links"><strong>Context NASA</strong><a href="https://www.nasa.gov/directorates/esdmd/hhp/flight-surgeons/" target="_blank" rel="noopener">Rolul Flight Surgeon ↗</a><a href="https://www.nasa.gov/reference/6-0-medical-operations/" target="_blank" rel="noopener">NASA Medical Operations ↗</a><small>Aceste referințe descriu contextul general NASA. Protocolul aplicabil rămâne cel aprobat pentru misiunea curentă.</small></div>
+            </aside>
+        </section>
 
+        <section class="emergency-panel incident-history-panel" aria-labelledby="incidentHistoryTitle">
+            <div class="emergency-section-heading"><div><span class="emergency-kicker">ISTORICUL ACESTUI DISPOZITIV</span><h2 id="incidentHistoryTitle">Rezumate locale</h2><p>Înregistrările de aici rămân numai în stocarea browserului curent.</p></div><span class="local-only-badge">NU SUNT SINCRONIZATE</span></div>
+            <div id="incidentHistoryList" class="incident-history-list" aria-live="polite"></div>
+        </section>
+
+        <footer class="emergency-footer">ASTRA Health nu face triaj, nu stabilește diagnostice și nu transmite alerte. Într-o urgență, urmează procedura aprobată și canalul de comunicații al misiunii.</footer>
     </div>
 </main>
-
-<!-- JS Scripts -->
 <script src="js/demo-data.js"></script>
 <script src="js/api.js"></script>
 <script src="js/storage.js"></script>
-<script src="js/emergency.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/emergency.js"></script>
 <script src="js/global-header.js"></script>
 </body>
 </html>

@@ -274,20 +274,18 @@ class GlobalHeader {
         const doctor = this.isMedicalUser(user);
         document.body.dataset.appShell = "true";
         document.body.dataset.role = doctor ? "medical" : "astronaut";
-        const astronautLinks = [
-            ["index.html", "📊 Dashboard"], ["twin.html", "🧬 Digital Twin"], ["telemetry.html", "📈 Telemetry"],
-            ["ai.html", "✦ ASTRO AI"], ["insights.html", "🛡️ Insights & Risks"], ["assessment.html", "📝 Self-Assessment"],
-            ["nasa.html", "🛰️ NASA Data Center"],
-            ["exercise.html", "💪 Exercise"], ["procedures.html", "🩺 Guided Procedures"],
-            ["records.html", "📋 Medical Records"], ["offline.html", "🛰️ Mission Autonomy"], ["emergency.html", "🚨 Emergency Center"],
-            ["alerts.html", "🔔 Smart Alerts"], ["messages.html", "💬 Crew Communications"]
+        const astronautGroups = [
+            ["Overview", [["index.html", "📊 Dashboard"], ["twin.html", "🧬 Digital Twin"]]],
+            ["Health", [["telemetry.html", "📈 Telemetry"], ["assessment.html", "📝 Self-Assessment"], ["records.html", "📋 Medical Records"], ["insights.html", "🛡️ Insights & Risks"], ["alerts.html", "🔔 Smart Alerts"], ["exercise.html", "💪 Exercise"]]],
+            ["Mission", [["nasa.html", "🛰️ NASA Data Center"], ["offline.html", "🛰️ Mission Autonomy"]]],
+            ["Support", [["procedures.html", "🩺 Guided Procedures"], ["emergency.html", "🚨 Emergency Center"], ["messages.html", "💬 Crew Communications"], ["ai.html", "✦ ASTRO AI"]]]
         ];
-        const doctorLinks = [
-            ["medical-center.html", "⌂ Medical Operations"], ["crew-monitoring.html", "◉ Crew Monitoring"],
-            ["medical-profiles.html", "▤ Medical Profiles"], ["alerts.html", "⚑ Medical Alerts"],
-            ["messages.html", "✉ Crew Communications"], ["medical-activity.html", "◷ Medical Activity Log"]
+        const doctorGroups = [
+            ["Overview", [["medical-center.html", "⌂ Medical Operations"], ["crew-monitoring.html", "◉ Crew Monitoring"]]],
+            ["Clinical records", [["medical-profiles.html", "▤ Medical Profiles"], ["alerts.html", "⚑ Medical Alerts"], ["medical-activity.html", "◷ Medical Activity Log"]]],
+            ["Coordination", [["messages.html", "✉ Crew Communications"]]]
         ];
-        const links = doctor ? doctorLinks : astronautLinks;
+        const groups = doctor ? doctorGroups : astronautGroups;
         const page = window.location.pathname.split("/").pop() || (doctor ? "medical-center.html" : "index.html");
         document.querySelectorAll("body > aside").forEach((sidebar, index) => {
             sidebar.id ||= index === 0 ? "app-sidebar" : `app-sidebar-${index + 1}`;
@@ -311,7 +309,7 @@ class GlobalHeader {
         });
         document.querySelectorAll("aside .nav-links").forEach(list => {
             list.setAttribute("aria-label", doctor ? "Medical navigation" : "Astronaut navigation");
-            list.innerHTML = links.map(([href, label]) => `<li${page === href ? ' class="active"' : ''}><a href="${href}"${page === href ? ' aria-current="page"' : ''}>${label}</a></li>`).join("");
+            list.innerHTML = groups.map(([title, links]) => `<li class="nav-section-title" role="presentation">${title}</li>${links.map(([href, label]) => `<li${page === href ? ' class="active"' : ''}><a href="${href}"${page === href ? ' aria-current="page"' : ''}>${label}</a></li>`).join("")}`).join("");
         });
         if (doctor) {
             document.querySelectorAll("body.medical-console > aside").forEach(sidebar => {
