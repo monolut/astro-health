@@ -2,36 +2,36 @@
 
 ASTRA Health is a Java 21 / Spring Boot 4 service with a PostgreSQL database and a static Vanilla JavaScript frontend. PostgreSQL is the source of truth for accounts, check-ins, measurements, exercise sessions, alerts, and analytics.
 
-## Start locally
+## Start locally on macOS
 
-1. Install Java 21, Maven, PostgreSQL, and Python 3. Create a database named `astro_health`.
-2. Set database credentials and a private JWT secret in PowerShell:
+Install Java 21, PostgreSQL, Node.js, Python 3, and Xcode. Create the `astro_health` database and start PostgreSQL using the service manager installed with your PostgreSQL distribution.
 
-   ```powershell
-   $env:DB_USERNAME = "postgres"
-   $env:DB_PASSWORD = "<your PostgreSQL password>"
-   $env:JWT_SECRET = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-   $env:ASTRA_DEMO_DATA_ENABLED = "true"
-   ```
+Set backend credentials and a fresh JWT secret in the same Terminal session that will run Spring Boot:
 
-3. Start Spring Boot from `backend/`:
+```sh
+export DB_USERNAME="postgres"
+export DB_PASSWORD="<your PostgreSQL password>"
+export JWT_SECRET="$(openssl rand -base64 32)"
+export ASTRA_DEMO_DATA_ENABLED="true"
+```
 
-   ```powershell
-   mvn spring-boot:run
-   ```
+Start Spring Boot from `backend/`:
 
-   The API listens on `http://localhost:8080`; check `http://localhost:8080/actuator/health`.
-4. In a second terminal, serve the frontend from the repository root:
+```sh
+./mvnw spring-boot:run
+```
 
-   ```powershell
-   python -m http.server 5500 --directory frontend
-   ```
+The API listens on `http://localhost:8080`; check `http://localhost:8080/actuator/health`. Serve the static frontend from the repository root in another Terminal window:
 
-5. Open `http://localhost:5500/login.html`. Use the API Mode checkbox. To view the seeded crew, register a doctor with crew ID `DEMO-CREW`, then sign in. If you register a different crew, restart the backend once to seed that crew's synthetic profiles.
+```sh
+python3 -m http.server 5500 --directory frontend
+```
+
+Open `http://localhost:5500/login.html`. Use the API Mode checkbox. To view the seeded crew, register a doctor with crew ID `DEMO-CREW`, then sign in. If you register a different crew, restart the backend once to seed that crew's synthetic profiles.
 
 Set `ASTRA_DEMO_DATA_ENABLED=false` outside development. Synthetic astronaut accounts have random, unusable passwords; the doctor roster can view their records only through normal crew authorization.
 
-The existing project has no checked-in Flyway migrations and has Flyway disabled. It uses the existing `spring.jpa.hibernate.ddl-auto=update` schema mechanism; an idempotent startup step removes stale Hibernate enum checks when expanding metric types. The demonstration data initializer is idempotent per crew and adds only profiles explicitly named `DEMO · …` and records with source `SIMULATED`. It does not alter user-submitted measurements. For production schema management, introduce versioned migrations before disabling Hibernate schema updates.
+The project uses versioned Flyway migrations under `backend/src/main/resources/db/migration/` and retains `spring.jpa.hibernate.ddl-auto=update` for the existing Hibernate-managed schema. Keep applied Flyway files in source control and add a new version for future schema changes. The demonstration data initializer is idempotent per crew and adds only profiles explicitly named `DEMO · …` and records with source `SIMULATED`. It does not alter user-submitted measurements.
 
 ## Data model
 
@@ -39,6 +39,7 @@ The existing project has no checked-in Flyway migrations and has Flyway disabled
 - `HealthCheckIn` stores the check-in type/date, associated measurements, symptom severity, reported symptoms, and observations.
 - `ExerciseSession` stores exercise type, duration, 1–5 intensity, optional recovery score, time, notes, and source. Its duration/intensity/recovery values are also projected into the shared `HealthMetric` history for charts and trends.
 - `MedicalAlert` links to the source measurement. Simulated alerts are marked `SIMULATED` in the API and are read-only.
+- Apple Health samples use `HealthMetric` with source `SENSOR`, the HealthKit timestamp and sample identifier, and optional device metadata. They remain separate from scheduled Check-ins and manual Quick Updates.
 - Existing patterns/trend services calculate informational statistics from stored history. No predictive medical AI or diagnosis is introduced.
 
 The default development initializer creates three synthetic astronaut profiles per crew. Per crew it writes 90 days of daily history (34 generic metric types per day), 270 evening check-ins, 135 exercise sessions, three exercise metric projections per session, and three explicitly marked demonstration sleep alerts. Recent short sleep is reflected in the synthetic fatigue, stress, mood, and recovery records. Restarting the app does not duplicate the seeded set.
@@ -53,6 +54,7 @@ All routes use the existing bearer-token authentication and crew authorization r
 | `GET /api/v1/doctors/me/astronauts/{id}/health-summary` | Same summary for an astronaut in the signed-in doctor's crew. |
 | `GET /api/v1/astronauts/me/metrics` | Paginated metric history with type, source, and date filters. |
 | `POST /api/v1/astronauts/me/quick-updates` | Save a validated manual measurement. |
+| `POST/GET /api/v1/astronauts/me/sensor-measurements` | Import an idempotent HealthKit batch and read latest/history for the signed-in astronaut (`SENSOR` source). |
 | `GET/POST /api/v1/astronauts/me/check-ins` | Read or submit a check-in and its measurements, symptoms, and observations. Check-ins remain restricted to the configured mission-time windows. |
 | `GET /api/v1/doctors/me/astronauts/{id}/check-ins` | Authorized check-in history for a doctor's assigned astronaut. |
 | `GET/POST /api/v1/astronauts/me/exercise-sessions` | Read or save structured exercise and recovery records. |
@@ -68,10 +70,10 @@ NASA records are a separate domain from astronaut `HealthMetric` records. DONKI 
 
 Optionally configure a NASA API key in the Spring Boot process environment (never in HTML, JavaScript, or a committed config file):
 
-```powershell
-$env:NASA_API_KEY = "<NASA API key>"
-$env:NASA_DONKI_SYNC_ENABLED = "true"
-$env:NASA_OSDR_SYNC_ENABLED = "true"
+```sh
+export NASA_API_KEY="<NASA API key>"
+export NASA_DONKI_SYNC_ENABLED="true"
+export NASA_OSDR_SYNC_ENABLED="true"
 ```
 
 The backend uses these official interfaces:
@@ -81,16 +83,19 @@ The backend uses these official interfaces:
 
 The first scheduled sync runs 45 seconds (DONKI) and 60 seconds (OSDR) after startup. Doctors can trigger either sync from `nasa.html`; read-only NASA endpoints require a signed-in user. Existing event and research records remain available when an upstream NASA service is unavailable. Sync outcomes and timestamps are exposed by `GET /api/v1/nasa/sync-status/{DONKI|OSDR}`. The event feed accepts `type`, `from`, and `to`; the OSDR feed accepts `q`, `category`, `mission`, `page`, and `size`.
 
-NASA data is stored in `nasa_donki_events`, `nasa_osdr_studies`, and `nasa_sync_state`, created/updated by the project's existing Hibernate schema update configuration (the repository has Flyway dependencies but Flyway is disabled and has no applied migrations). Unique NASA event-type/identifier and OSDR accession constraints make sync repeatable. Existing user health measurements are not touched.
+NASA data is stored in `nasa_donki_events`, `nasa_osdr_studies`, and `nasa_sync_state` under the existing Hibernate schema update configuration. Unique NASA event-type/identifier and OSDR accession constraints make sync repeatable. Existing user health measurements are not touched.
 
 The `NASA Data Center` page shows stored event history, optional event classification/links, OSDR studies and source timestamps. Dashboard, Telemetry, Insights & Risks, Medical Operations, and Environment Monitoring show relevant NASA context separately from individual measurements. If an explicitly configured `NASA_API_KEY` is rejected, DONKI sync status reports the upstream error; the current CCMC and OSDR endpoints work without a key.
 
 Optional sync interval overrides (milliseconds): `NASA_DONKI_INITIAL_DELAY_MS`, `NASA_DONKI_SYNC_INTERVAL_MS`, `NASA_OSDR_INITIAL_DELAY_MS`, and `NASA_OSDR_SYNC_INTERVAL_MS`.
 
+For a trusted HTTPS backend reachable from a physical iPhone, configure Spring Boot with `SERVER_SSL_ENABLED=true`, `SERVER_SSL_CERTIFICATE=/path/to/certificate.pem`, and `SERVER_SSL_PRIVATE_KEY=/path/to/private-key.pem`. Keep certificate and private-key files outside the repository.
+
 ## Connected pages
 
 - **Dashboard:** fetches one health summary and renders current cardiovascular, body, sleep, wellbeing, exercise, nutrition/hydration, and environment values with timestamps and sources.
 - **Telemetry:** charts heart rate, SpO₂, and a selected metric's 90-day history; validated Quick Updates save to PostgreSQL.
+- **Apple Health:** AstroHealth Companion requests read access on iPhone, incrementally imports available HealthKit samples, and Telemetry shows synchronized values, source device, timestamps, and history. Missing samples are not synthesized.
 - **Sleep & Recovery:** displays latest sleep, interruption, recovery, fatigue, stress, mood, and wellbeing values plus the 90-day sleep trend.
 - **Self-Assessment:** saves supported measurements and check-in symptom/observation details. It reports failure if persistence fails.
 - **Exercise & Countermeasures:** saves structured exercise sessions to the backend; demo/local workouts remain separate in local mode.
@@ -102,12 +107,33 @@ Digital Twin anatomical values, bone scan interaction, NASA import UI, and local
 
 ## Verification
 
-Run backend tests with `mvn test` from `backend/`. Frontend scripts can be syntax-checked with:
+Run backend tests, including PostgreSQL sensor-sync integration checks, with `./mvnw clean test` from `backend/`. Frontend scripts can be syntax-checked with:
 
-```powershell
-Get-ChildItem frontend/js/*.js | ForEach-Object { node --check $_.FullName }
+```sh
+find frontend/js -type f -name '*.js' -print0 | xargs -0 -n1 node --check
 ```
 
 NASA unit tests use mocked upstream responses to check DONKI field mapping, optional values, OSDR accession deduplication, and category extraction. To verify a live DONKI sync, start the backend and sign in as a doctor; `NASA_API_KEY` is optional for the current public CCMC API. An upstream API failure is recorded as an error and does not prevent ASTRA startup.
 
 The initial integration test uses the configured PostgreSQL database; it verifies startup and persistent synthetic record counts. Do not point test runs at a production database. JWT access tokens expire after the configured TTL (15 minutes by default); there is no refresh-token endpoint.
+
+## Apple Health / Apple Watch companion
+
+The iOS app is in `ios/AstroHealthCompanion/AstroHealthCompanion.xcodeproj`. It reads HealthKit on the paired iPhone; a separate watchOS app is not required. Supported sample types include heart rate, HRV SDNN, steps, active energy, respiratory rate, sleep stages/duration, oxygen saturation, sleeping wrist temperature, and workout duration/energy when samples exist. HealthKit results vary by device, region, available permissions, and source app.
+
+1. Install and launch Xcode, then open the project. Choose the `AstroHealthCompanion` scheme and an iPhone simulator or the paired iPhone 17 Pro.
+2. In **Signing & Capabilities**, select a development team and enable **HealthKit** and **HealthKit Background Delivery** for the app identifier. The project declares the read and background-delivery entitlements; device signing still requires a provisioning profile for the selected team.
+3. Run the app and enter the backend base URL and an existing astronaut login. The simulator can use `http://127.0.0.1:8080`; HTTP loopback is the only local exception. A physical iPhone must use a trusted HTTPS endpoint reachable over its network.
+4. Sign in and select **Connect Apple Health** to review the system permission sheet. Then select **Synchronize now**. HealthKit observer queries and hourly background delivery are requested where supported, but iOS controls when background work runs. Incremental anchors advance only after a batch is accepted by the backend.
+5. Open Telemetry in API mode to view the synchronized samples and history. A HealthKit empty result cannot distinguish a denied read permission from a store with no available samples.
+
+Sensor imports use `MetricSource.SENSOR`, sample IDs, original timestamps, and optional source-device metadata. The endpoint binds ownership to the authenticated astronaut; it does not accept an astronaut ID. It never creates scheduled Check-ins or manual Quick Updates. HealthKit deletions remove only imported sensor records belonging to the signed-in astronaut. The app does not write HealthKit values or make diagnoses.
+
+After installing/selecting full Xcode (Command Line Tools alone cannot build an iOS app), run core unit tests with `swift test` from `ios/AstroHealthCompanion/`. Build the simulator app with:
+
+```sh
+xcodebuild -project AstroHealthCompanion.xcodeproj -scheme AstroHealthCompanion \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' CODE_SIGNING_ALLOWED=NO build
+```
+
+Background delivery and Apple Watch data availability must be verified on the signed physical iPhone; simulator results do not establish hardware availability.

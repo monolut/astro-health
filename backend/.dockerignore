@@ -1,0 +1,10 @@
+.git
+.env
+.env.*
+!.env.example
+.idea
+**/.idea
+target
+**/target
+*.log
+.DS_Store

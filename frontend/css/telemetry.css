@@ -83,6 +83,19 @@
 .telemetry-nasa-heading p { margin-top: 7px; color: #8ca3af; font-size: .7rem; line-height: 1.5; }
 .telemetry-nasa .nasa-event-list { margin-top: 13px; }
 .telemetry-footer { padding: 1px 0 0; color: #718593; font-size: .66rem; line-height: 1.5; }
+.sensor-monitoring { padding: 21px; border: 1px solid rgba(81, 187, 192, .2); border-radius: 16px; background: linear-gradient(145deg, rgba(14, 32, 47, .82), rgba(9, 20, 32, .94)); }
+.sensor-connection-state { max-width: 340px; padding: 9px 12px; border: 1px solid rgba(96, 146, 160, .2); border-radius: 9px; color: #91b4bc; background: rgba(10, 23, 36, .65); font-size: .68rem; line-height: 1.45; }
+.sensor-connection-state[data-state="connected"] { border-color: rgba(77, 193, 156, .3); color: #8fe1c2; }
+.sensor-connection-state[data-state="empty"] { color: #a1aeb8; }
+.sensor-connection-state[data-state="error"] { border-color: rgba(229, 145, 112, .3); color: #efb09a; }
+.sensor-summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 17px; }
+.sensor-metric-card { min-width: 0; padding: 14px; border: 1px solid rgba(87, 133, 153, .17); border-radius: 11px; background: rgba(9, 22, 34, .62); }
+.sensor-metric-card > span { display: block; color: #8ba3af; font-size: .66rem; }
+.sensor-metric-card > strong { display: block; margin-top: 8px; color: #d9f5f1; font: 600 1.2rem var(--font-tech, monospace); overflow-wrap: anywhere; }
+.sensor-metric-card > small { display: block; margin-top: 7px; color: #718a98; font-size: .6rem; line-height: 1.45; }
+.sensor-history-card { margin-top: 14px; padding: 18px; border: 1px solid rgba(87, 133, 153, .16); border-radius: 12px; background: rgba(8, 20, 32, .5); }
+.sensor-history-card .telemetry-history-frame { margin-top: 10px; }
+.sensor-history-card .history-table td { min-width: 90px; }
 
 @media (max-width: 1080px) {
     .telemetry-page { padding-inline: 24px; gap: 24px; }
@@ -95,6 +108,7 @@
     .telemetry-chart-grid,.telemetry-bottom-grid { grid-template-columns: 1fr; }
     .telemetry-hero { align-items: flex-start; }
     .telemetry-mode { min-width: 200px; }
+    .sensor-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
     .telemetry-page { padding: 18px 14px 26px; gap: 20px; }
@@ -120,6 +134,11 @@
     .telemetry-form { grid-template-columns: 1fr; }
     .telemetry-submit { min-height: 48px; }
     .telemetry-nasa-heading > a { align-self: flex-start; }
+    .sensor-monitoring { padding: 16px 14px; }
+    .sensor-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .sensor-metric-card { padding: 12px; }
+    .sensor-metric-card > strong { font-size: 1rem; }
+    .sensor-history-card { padding: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .telemetry-submit { transition: none; }

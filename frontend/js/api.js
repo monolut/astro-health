@@ -149,6 +149,20 @@ class ApiService {
         });
     }
 
+    getSensorMeasurements({metricType, page = 0, size = 100, from, to} = {}) {
+        const params = new URLSearchParams({page: String(page), size: String(Math.min(100, size))});
+        if (metricType) params.set("metricType", metricType);
+        if (from) params.set("from", from);
+        if (to) params.set("to", to);
+        return this.request(`/astronauts/me/sensor-measurements?${params}`);
+    }
+
+    syncSensorMeasurements(payload) {
+        return this.request("/astronauts/me/sensor-measurements", {
+            method: "POST", body: JSON.stringify(payload)
+        });
+    }
+
     createMetric(id, metric) {
         return this.request("/astronauts/me/quick-updates", {
             method: "POST",

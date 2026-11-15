@@ -113,6 +113,28 @@
             </article>
         </section>
 
+        <section class="telemetry-section sensor-monitoring" aria-labelledby="sensorMonitoringTitle">
+            <div class="telemetry-section-heading">
+                <div><span class="telemetry-kicker">APPLE HEALTH · SENSOR</span><h2 id="sensorMonitoringTitle">Apple Watch measurements</h2><p>HealthKit measurements synced by AstroHealth Companion, with their source and original measurement time.</p></div>
+                <div class="sensor-connection-state" id="sensorConnectionState" role="status" aria-live="polite">Checking sensor history…</div>
+            </div>
+            <div class="sensor-summary-grid" id="sensorLatestMeasurements" aria-live="polite">
+                <p class="no-data-message">Loading Apple Health history…</p>
+            </div>
+            <div class="sensor-history-card">
+                <div class="telemetry-history-heading">
+                    <div><span class="telemetry-kicker">SENSOR HISTORY</span><h3>Measurement trend</h3><p id="sensorLastSync">Latest synchronization time will appear here.</p></div>
+                    <label class="telemetry-select-label" for="sensorMetricType">Metric
+                        <select id="sensorMetricType"><option value="">No sensor history</option></select>
+                    </label>
+                </div>
+                <div class="telemetry-history-frame"><canvas id="sensorHistoryChart" aria-label="Apple Health sensor history chart"></canvas></div>
+                <div id="sensorHistoryState" class="telemetry-status" role="status" aria-live="polite">Sensor history is loading.</div>
+                <div id="sensorHistoryRows" class="telemetry-updates" aria-live="polite"></div>
+            </div>
+            <p class="telemetry-note"><span aria-hidden="true">ⓘ</span> HealthKit read access may be limited and does not let an app distinguish denied read permission from an empty data store. No sensor-based medical thresholds are applied here.</p>
+        </section>
+
         <section class="telemetry-bottom-grid">
             <section class="telemetry-panel telemetry-entry-panel" aria-labelledby="quickUpdateTitle">
                 <div class="telemetry-panel-heading"><span class="telemetry-panel-icon">＋</span><div><span class="telemetry-kicker">ADAUGĂ ÎNREGISTRARE</span><h2 id="quickUpdateTitle">Măsurătoare manuală</h2></div></div>
@@ -157,6 +179,7 @@
 <script src="js/auth.js"></script>
 <script src="js/nasa.js"></script>
 <script src="js/charts.js"></script>
+<script src="js/sensors.js"></script>
 <script src="js/global-header.js"></script>
 </body>
 </html>
