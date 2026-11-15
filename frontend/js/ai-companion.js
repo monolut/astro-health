@@ -265,9 +265,9 @@ class AICompanion {
     }
     renderMessage(speaker,content,createdAt) {
         const assistant=speaker!=="ASTRONAUT";const item=document.createElement("article");item.className=`astro-message ${assistant?"assistant-message":"user-message"}`;
-        const meta=document.createElement("div");meta.className="message-meta";const author=document.createElement("span");author.className="message-author";author.textContent=assistant?"ASTRO · ASISTENT MEDICAL":"TU";const time=document.createElement("time");time.textContent=createdAt?new Intl.DateTimeFormat("ro-RO",{hour:"2-digit",minute:"2-digit"}).format(new Date(createdAt)):"";meta.append(author,time);const text=document.createElement("p");text.textContent=content;item.append(meta,text);this.chatBox.appendChild(item);return item;
+        const meta=document.createElement("div");meta.className="message-meta";const author=document.createElement("span");author.className="message-author";author.textContent=assistant?"ASTRO · MEDICAL ASSISTANT":"YOU";const time=document.createElement("time");time.textContent=createdAt?new Intl.DateTimeFormat("en-US",{hour:"2-digit",minute:"2-digit"}).format(new Date(createdAt)):"";meta.append(author,time);const text=document.createElement("p");text.textContent=content;item.append(meta,text);this.chatBox.appendChild(item);return item;
     }
-    renderPending(){const item=document.createElement("div");item.className="pending-message";item.innerHTML='<span class="thinking-dots"><i></i><i></i><i></i></span><span>ASTRO analizează întrebarea…</span>';this.chatBox.appendChild(item);this.scrollChat();return item;}
+    renderPending(){const item=document.createElement("div");item.className="pending-message";item.innerHTML='<span class="thinking-dots"><i></i><i></i><i></i></span><span>ASTRO is preparing a response…</span>';this.chatBox.appendChild(item);this.scrollChat();return item;}
     renderError(message){const item=document.createElement("div");item.className="chat-error";item.textContent=message;this.chatBox.appendChild(item);}
     scrollChat(){this.chatBox.scrollTop=this.chatBox.scrollHeight;}
 }
