@@ -8,8 +8,6 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="css/ai-command-center.css">
-    <link rel="stylesheet" href="css/global-layout.css">
-    <link rel="stylesheet" href="css/ai-voice.css">
 </head>
 <body>
 <aside>
@@ -51,20 +49,15 @@
         <section class="workspace-grid">
             <article class="chat-panel" id="astro-chat" aria-labelledby="chatTitle" tabindex="-1">
                 <div class="panel-heading"><div class="astro-mini">A</div><div><span class="section-kicker">ASISTENT PRIVAT</span><h2 id="chatTitle">Întreabă-l pe ASTRO</h2></div><span class="conversation-tag">ISTORIC PERSISTENT</span></div>
-                <div class="chat-context-note">Răspunsurile te ajută să înțelegi înregistrările și nu înlocuiesc medicul. ASTRO nu modifică recomandările medicale.</div>
-                <section class="voice-console" id="astroVoiceConsole" aria-label="Conversație vocală cu ASTRO">
-                    <div class="voice-console-heading"><div><span class="section-kicker">MICROFON LOCAL</span><h3>Vorbește cu ASTRO</h3></div><span class="voice-runtime-chip" id="voiceRuntimeChip">Se verifică serviciile</span></div>
-                    <p class="voice-description">Înregistrarea este procesată de serviciile locale Whisper, Ollama și Piper. Audio brut este șters după procesare; transcrierea și răspunsul se păstrează în istoricul ASTRO.</p>
-                    <div class="voice-mode-switch" role="group" aria-label="Mod vocal">
-                        <button id="voiceModeMessage" type="button" aria-pressed="true">Mesaj vocal</button>
-                        <button id="voiceModeLive" type="button" aria-pressed="false">Conversație live</button>
-                    </div>
-                    <div class="voice-controls">
-                        <button id="voiceRecordToggle" class="voice-record-button" type="button" disabled><span aria-hidden="true">●</span><span id="voiceRecordLabel">Înregistrează mesajul</span></button>
-                        <button id="voiceInterrupt" class="voice-secondary-button" type="button" hidden>Oprește vocea ASTRO</button>
-                        <button id="voicePlayAgain" class="voice-secondary-button" type="button" hidden>Redă răspunsul</button>
-                    </div>
-                    <p class="voice-status" id="voiceStatus" role="status" aria-live="polite">Conectează-te ca astronaut în modul API pentru a începe.</p>
+                <div class="chat-context-note">Responses help you understand your records and do not replace your clinician. ASTRO does not change medical instructions.</div>
+                <section class="voice-panel" aria-labelledby="voiceTitle">
+                    <div class="voice-heading"><div><span class="section-kicker">VOICE ASSISTANT</span><h3 id="voiceTitle">Speak with ASTRO</h3></div><span id="voiceAvailability" class="voice-availability" role="status">Checking voice services…</span></div>
+                    <div class="voice-mode"><button type="button" class="voice-mode-button is-selected" data-mode="message" aria-pressed="true">Voice Message</button><button type="button" class="voice-mode-button" data-mode="conversation" aria-pressed="false">Live Conversation</button></div>
+                    <p class="voice-note" id="voiceModeNote">Record a message, then submit it for transcription and an assistant reply.</p>
+                    <div class="voice-controls"><button type="button" id="voiceRecord" aria-label="Start recording">Start recording</button><button type="button" id="voiceStop" disabled>Stop</button><button type="button" id="voiceCancel" disabled>Cancel</button><span id="voiceTimer" aria-live="off">00:00</span><button type="button" id="voiceSubmit" disabled>Send voice message</button></div>
+                    <div id="voiceState" class="voice-state" role="status" aria-live="polite">Ready</div>
+                    <audio id="voicePlayback" controls hidden aria-label="Assistant voice reply"></audio>
+                    <p id="voiceError" class="voice-error" role="alert" hidden></p>
                 </section>
                 <div id="chatContainer" class="chat-messages" aria-live="polite" aria-label="Istoricul conversației"><div class="chat-loading"><span class="loading-orbit"></span>Se conectează la istoricul ASTRO…</div></div>
                 <div class="chat-compose"><label class="sr-only" for="chatInput">Întrebarea ta pentru ASTRO</label><textarea id="chatInput" rows="1" placeholder="Întreabă despre înregistrări sau recomandări…" maxlength="4000"></textarea><button id="sendChatBtn" class="send-button" type="button" aria-label="Trimite mesajul" disabled><span aria-hidden="true">↑</span></button><div class="compose-hint">Enter — trimite <span>·</span> Shift + Enter — rând nou</div></div>
@@ -88,6 +81,6 @@
         <footer class="command-footer"><span>ASTRO HEALTH <i>·</i> SISTEM MEDICAL DE MISIUNE</span><span>Deciziile medicale se iau împreună cu medicul tău.</span></footer>
     </div>
 </main>
-<script src="js/api.js"></script><script src="js/auth.js"></script><script src="js/astro-character.js"></script><script src="js/ai-companion.js"></script><script src="js/ai-voice.js"></script><script src="js/global-header.js"></script>
+<script src="js/api.js"></script><script src="js/auth.js"></script><script src="js/astro-character.js"></script><script src="js/ai-companion.js"></script><script src="js/voice-assistant.js"></script><script src="js/global-header.js"></script>
 </body>
 </html>

@@ -1,271 +1,163 @@
 package com.astrohealth.ai.voice;
 
 import com.astrohealth.ai.longitudinal.dto.AssistantChatRequest;
+import com.astrohealth.ai.longitudinal.dto.LongitudinalResponses.AssistantReply;
 import com.astrohealth.ai.longitudinal.service.LocalHealthAssistantService;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.nio.file.*;
+import java.io.ByteArrayOutputStream;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeoutException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 
 @Service
 public class VoiceAssistantService {
-    private static final List<String> SUPPORTED_AUDIO_TYPES = List.of(
-            "audio/webm", "audio/ogg", "audio/mp4", "audio/m4a", "audio/wav", "audio/x-wav", "audio/mpeg"
-    );
-
+    private static final Logger log = LoggerFactory.getLogger(VoiceAssistantService.class);
     private final LocalHealthAssistantService assistant;
-    private final ObjectMapper objectMapper;
-    private final HttpClient localHttpClient;
-    private final String whisperCommand;
-    private final String whisperModel;
-    private final int whisperThreads;
-    private final long whisperTimeoutSeconds;
-    private final String ffmpegCommand;
-    private final long ffmpegTimeoutSeconds;
-    private final String piperBaseUrl;
-    private final long piperTimeoutSeconds;
-    private final long maxUploadBytes;
-    private final int maxRecordingSeconds;
-    private final Path tempDirectory;
-    private final String ollamaBaseUrl;
-    private final String ollamaModel;
+    @Value("${app.voice.whisper-bin:}") private String whisperBin;
+    @Value("${app.voice.whisper-model:}") private String whisperModel;
+    @Value("${app.voice.ffmpeg-bin:/opt/homebrew/bin/ffmpeg}") private String ffmpegBin;
+    @Value("${app.voice.ollama-url:${app.ai.ollama.base-url:http://127.0.0.1:11434}}") private String ollamaUrl;
+    @Value("${app.ai.ollama.model:qwen3.5:4b}") private String ollamaModel;
+    @Value("${app.voice.piper-url:http://127.0.0.1:5000}") private String piperUrl;
+    @Value("${app.voice.piper-voice:en_US-lessac-medium}") private String piperVoice;
+    @Value("${app.voice.max-upload-bytes:15728640}") private long maxUploadBytes;
+    @Value("${app.voice.max-recording-seconds:120}") private int maxSeconds;
+    @Value("${app.voice.whisper-timeout-seconds:180}") private int whisperTimeout;
+    @Value("${app.voice.whisper-threads:4}") private int whisperThreads;
+    @Value("${app.voice.whisper-language:en}") private String whisperLanguage;
+    @Value("${app.voice.ffmpeg-timeout-seconds:30}") private int ffmpegTimeout;
+    @Value("${app.voice.piper-timeout-seconds:60}") private int piperTimeout;
+    @Value("${app.voice.temp-directory:${java.io.tmpdir}/astrohealth-voice}") private String tempDirectory;
+    private final java.net.http.HttpClient http = java.net.http.HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
 
-    public VoiceAssistantService(
-            LocalHealthAssistantService assistant,
-            ObjectMapper objectMapper,
-            @Value("${app.voice.whisper.command:whisper-cli}") String whisperCommand,
-            @Value("${app.voice.whisper.model:}") String whisperModel,
-            @Value("${app.voice.whisper.threads:4}") int whisperThreads,
-            @Value("${app.voice.whisper.timeout-seconds:180}") long whisperTimeoutSeconds,
-            @Value("${app.voice.ffmpeg.command:ffmpeg}") String ffmpegCommand,
-            @Value("${app.voice.ffmpeg.timeout-seconds:30}") long ffmpegTimeoutSeconds,
-            @Value("${app.voice.piper.base-url:http://127.0.0.1:5000}") String piperBaseUrl,
-            @Value("${app.voice.piper.timeout-seconds:60}") long piperTimeoutSeconds,
-            @Value("${app.voice.max-upload-bytes:15728640}") long maxUploadBytes,
-            @Value("${app.voice.max-recording-seconds:120}") int maxRecordingSeconds,
-            @Value("${app.voice.temp-directory:${java.io.tmpdir}/astrohealth-voice}") String tempDirectory,
-            @Value("${app.ai.ollama.base-url:http://localhost:11434}") String ollamaBaseUrl,
-            @Value("${app.ai.ollama.model:qwen3.5:4b}") String ollamaModel
-    ) {
-        this.assistant = assistant;
-        this.objectMapper = objectMapper;
-        this.localHttpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
-        this.whisperCommand = whisperCommand;
-        this.whisperModel = whisperModel;
-        this.whisperThreads = Math.max(1, Math.min(whisperThreads, 8));
-        this.whisperTimeoutSeconds = whisperTimeoutSeconds;
-        this.ffmpegCommand = ffmpegCommand;
-        this.ffmpegTimeoutSeconds = ffmpegTimeoutSeconds;
-        this.piperBaseUrl = stripTrailingSlash(piperBaseUrl);
-        this.piperTimeoutSeconds = piperTimeoutSeconds;
-        this.maxUploadBytes = maxUploadBytes;
-        this.maxRecordingSeconds = maxRecordingSeconds;
-        this.tempDirectory = Paths.get(tempDirectory).toAbsolutePath().normalize();
-        this.ollamaBaseUrl = stripTrailingSlash(ollamaBaseUrl);
-        this.ollamaModel = ollamaModel;
-    }
+    public VoiceAssistantService(LocalHealthAssistantService assistant) { this.assistant = assistant; }
 
-    public VoiceRuntimeStatus status() {
-        boolean whisperBinary = commandAvailable(whisperCommand);
-        boolean whisperModelPresent = !whisperModel.isBlank() && Files.isReadable(Paths.get(whisperModel));
-        boolean converterReady = commandAvailable(ffmpegCommand);
-        boolean piperReady = httpAvailable(piperBaseUrl + "/info");
-        boolean ollamaReady = modelAvailable();
-        boolean whisperReady = whisperBinary && whisperModelPresent;
-        return new VoiceRuntimeStatus(
-                whisperReady,
-                converterReady,
-                piperReady,
-                ollamaReady,
-                whisperReady && converterReady && piperReady,
-                whisperReady && converterReady && piperReady && ollamaReady,
-                whisperBinary ? (whisperModelPresent ? "Whisper ready" : "Set WHISPER_MODEL_PATH") : "whisper-cli was not found",
-                converterReady ? "ffmpeg ready" : "ffmpeg was not found",
-                piperReady ? "Piper ready" : "Piper HTTP service is unavailable",
-                ollamaReady ? "Configured Ollama model is ready" : "Ollama or its configured model is unavailable"
-        );
-    }
+    public record ComponentStatus(boolean available) {}
+    public record VoiceStatus(ComponentStatus whisper, ComponentStatus ffmpeg, ComponentStatus ollama, ComponentStatus piper, boolean available) {}
+    public record VoiceReply(String transcription, String assistantResponse, String audioBase64, String audioContentType,
+                             Long userMessageId, Long assistantMessageId, String audioError, String trendNotice) {}
 
-    public VoiceAssistantReply respond(MultipartFile upload) {
-        validateUpload(upload);
-        VoiceRuntimeStatus status = status();
-        if (!status.speechReady()) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "Voice services are not ready: " + String.join("; ", List.of(
-                            status.whisperMessage(), status.audioConverterMessage(), status.piperMessage())));
-        }
-
-        Path workDirectory = null;
+    public VoiceStatus status() {
+        boolean whisper = executable(whisperBin) && regularFile(whisperModel);
+        boolean ffmpeg = executable(ffmpegBin) && executable(expand(ffmpegBin).replaceAll("ffmpeg$", "ffprobe"));
+        boolean ollama = false;
         try {
-            Files.createDirectories(tempDirectory);
-            workDirectory = Files.createTempDirectory(tempDirectory, "turn-");
-            Path uploaded = workDirectory.resolve("input" + extensionFor(upload.getContentType()));
-            Path normalized = workDirectory.resolve("normalized.wav");
-            Files.write(uploaded, upload.getBytes());
-            convertAudio(uploaded, normalized);
-            String transcript = transcribe(normalized, workDirectory.resolve("transcript"));
-            if (transcript.isBlank()) {
-                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
-                        "No speech was recognized. Try a clearer or slightly longer recording.");
+            var request = java.net.http.HttpRequest.newBuilder(java.net.URI.create(trim(ollamaUrl) + "/api/tags")).timeout(Duration.ofSeconds(3)).GET().build();
+            var response = http.send(request, java.net.http.HttpResponse.BodyHandlers.ofString());
+            String body = response.body().replace(" ", "");
+            ollama = response.statusCode() == 200 && (body.contains("\"name\":\"" + ollamaModel + "\"") || body.contains("\"model\":\"" + ollamaModel + "\""));
+        } catch (Exception ignored) { }
+        boolean piper = false;
+        try {
+            var req = java.net.http.HttpRequest.newBuilder(java.net.URI.create(trim(piperUrl) + "/voices")).timeout(Duration.ofSeconds(3)).GET().build();
+            var response = http.send(req, java.net.http.HttpResponse.BodyHandlers.ofString());
+            var infoRequest = java.net.http.HttpRequest.newBuilder(java.net.URI.create(trim(piperUrl) + "/info")).timeout(Duration.ofSeconds(3)).GET().build();
+            var infoResponse = http.send(infoRequest, java.net.http.HttpResponse.BodyHandlers.ofString());
+            piper = response.statusCode() == 200 && response.body().contains("\"" + piperVoice + "\"")
+                    && infoResponse.statusCode() == 200 && infoResponse.body().contains("\"name\":\"" + piperVoice + "\"");
+        } catch (Exception ignored) { }
+        return new VoiceStatus(new ComponentStatus(whisper), new ComponentStatus(ffmpeg), new ComponentStatus(ollama), new ComponentStatus(piper), whisper && ffmpeg && ollama && piper);
+    }
+
+    public VoiceReply process(MultipartFile audio) {
+        if (audio == null || audio.isEmpty()) throw error(HttpStatus.BAD_REQUEST, "The audio recording is empty.");
+        if (audio.getSize() > maxUploadBytes) throw error(HttpStatus.PAYLOAD_TOO_LARGE, "The audio recording exceeds the 15 MB limit.");
+        VoiceStatus dependencies = status();
+        if (!dependencies.whisper().available()) throw error(HttpStatus.SERVICE_UNAVAILABLE, "Speech recognition is not configured or available.");
+        if (!dependencies.ffmpeg().available()) throw error(HttpStatus.SERVICE_UNAVAILABLE, "Audio conversion is unavailable.");
+        Path dir = null;
+        try {
+            Files.createDirectories(Path.of(expand(tempDirectory)));
+            dir = Files.createTempDirectory(Path.of(expand(tempDirectory)), "voice-");
+            Path input = dir.resolve("upload.bin"), wav = dir.resolve("normalized.wav"), outBase = dir.resolve("transcript");
+            try (var inputStream = audio.getInputStream(); var outputStream = Files.newOutputStream(input)) { inputStream.transferTo(outputStream); }
+            double seconds = probeDuration(input);
+            if (seconds <= 0.05) throw error(HttpStatus.BAD_REQUEST, "The recording contains no usable audio.");
+            if (seconds > maxSeconds) throw error(HttpStatus.PAYLOAD_TOO_LARGE, "The recording is longer than the " + maxSeconds + "-second limit.");
+            run(List.of(expand(ffmpegBin), "-nostdin", "-v", "error", "-i", input.toString(), "-ac", "1", "-ar", "16000", "-y", wav.toString()), ffmpegTimeout, "Audio conversion failed. Check that the recording is a supported audio format.");
+            run(List.of(expand(whisperBin), "-m", expand(whisperModel), "-f", wav.toString(), "-l", whisperLanguage, "-otxt", "-of", outBase.toString(), "-t", String.valueOf(whisperThreads), "-np"), whisperTimeout, "Speech recognition failed. Please record a clearer message and try again.");
+            Path transcriptFile = dir.resolve("transcript.txt");
+            if (!Files.isRegularFile(transcriptFile)) throw error(HttpStatus.BAD_GATEWAY, "Speech recognition did not return a transcription.");
+            String transcript = Files.readString(transcriptFile, StandardCharsets.UTF_8).trim();
+            if (transcript.isBlank()) throw error(HttpStatus.BAD_REQUEST, "No speech was recognized. Please try again.");
+            if (transcript.length() > 2000) transcript = transcript.substring(0, 2000);
+            AssistantReply reply;
+            try { reply = assistant.send(new AssistantChatRequest(transcript)); }
+            catch (RuntimeException e) { throw error(HttpStatus.BAD_GATEWAY, "The assistant could not process this message. Please try again."); }
+            String text = reply.assistantMessage().content();
+            try {
+                var request = java.net.http.HttpRequest.newBuilder(java.net.URI.create(trim(piperUrl) + "/synthesize")).timeout(Duration.ofSeconds(piperTimeout))
+                        .header("Content-Type", "application/json")
+                        .POST(java.net.http.HttpRequest.BodyPublishers.ofString("{\"text\":" + json(text) + ",\"voice\":" + json(piperVoice) + "}")).build();
+                var result = http.send(request, java.net.http.HttpResponse.BodyHandlers.ofByteArray());
+                byte[] audioBytes = result.body();
+                if (result.statusCode() < 200 || result.statusCode() >= 300 || !isWav(audioBytes)) throw new IOException("Piper did not return WAV audio");
+                return new VoiceReply(transcript, text, Base64.getEncoder().encodeToString(audioBytes), "audio/wav",
+                        reply.astronautMessage().id(), reply.assistantMessage().id(), null, reply.trendNotice());
+            } catch (Exception ttsError) {
+                log.warn("Piper synthesis unavailable ({})", ttsError.getClass().getSimpleName());
+                return new VoiceReply(transcript, text, null, null, reply.astronautMessage().id(), reply.assistantMessage().id(), "The assistant replied, but audio playback is unavailable right now.", reply.trendNotice());
             }
-
-            var reply = assistant.send(new AssistantChatRequest(transcript));
-            byte[] wav = synthesize(reply.assistantMessage().content());
-            return new VoiceAssistantReply(transcript, reply, "audio/wav", Base64.getEncoder().encodeToString(wav));
-        } catch (ResponseStatusException exception) {
-            throw exception;
-        } catch (InterruptedException exception) {
-            Thread.currentThread().interrupt();
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Voice processing was interrupted.");
-        } catch (IOException exception) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Voice processing could not access its temporary audio files.");
-        } catch (RuntimeException exception) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "A local voice service did not complete the request.");
-        } finally {
-            deleteTree(workDirectory);
-        }
+        } catch (ResponseStatusException e) { throw e; }
+        catch (Exception e) { log.warn("Voice processing failed ({})", e.getClass().getSimpleName()); throw error(HttpStatus.BAD_GATEWAY, "Voice processing failed. Please try again."); }
+        finally { if (dir != null) try (var paths = Files.walk(dir)) { paths.sorted(java.util.Comparator.reverseOrder()).forEach(p -> { try { Files.deleteIfExists(p); } catch (IOException ignored) { } }); } catch (IOException ignored) { } }
     }
 
-    private void validateUpload(MultipartFile upload) {
-        if (upload == null || upload.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Record a voice message before sending it.");
-        }
-        if (upload.getSize() > maxUploadBytes) {
-            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Voice message is larger than the configured upload limit.");
-        }
-        String contentType = upload.getContentType() == null ? "" : upload.getContentType().split(";", 2)[0].trim().toLowerCase();
-        if (!SUPPORTED_AUDIO_TYPES.contains(contentType)) {
-            throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Use a browser recording in WebM, Ogg, MP4, WAV, or MP3 format.");
-        }
+    private double probeDuration(Path input) {
+        String ffprobe = expand(ffmpegBin).replaceAll("ffmpeg$", "ffprobe");
+        if (!executable(ffprobe)) return maxSeconds + 1d;
+        try { String output = run(List.of(ffprobe, "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", input.toString()), ffmpegTimeout, "Unable to inspect the recording duration."); return Double.parseDouble(output.trim()); }
+        catch (Exception e) { throw error(HttpStatus.BAD_REQUEST, "The audio recording is invalid or its duration could not be read."); }
     }
-
-    private void convertAudio(Path input, Path output) throws IOException, InterruptedException {
-        run(List.of(ffmpegCommand, "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-i", input.toString(),
-                "-t", Integer.toString(maxRecordingSeconds), "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", output.toString()),
-                ffmpegTimeoutSeconds, "Audio conversion failed. Check the recording and ffmpeg installation.");
-    }
-
-    private String transcribe(Path wav, Path outputBase) throws IOException, InterruptedException {
-        List<String> command = new ArrayList<>(List.of(whisperCommand, "-m", whisperModel, "-f", wav.toString(),
-                "-l", "auto", "-t", Integer.toString(whisperThreads), "-otxt", "-of", outputBase.toString(), "-np", "-nt"));
-        run(command, whisperTimeoutSeconds, "Whisper transcription failed. Check WHISPER_MODEL_PATH and the whisper.cpp build.");
-        Path textFile = Path.of(outputBase + ".txt");
-        return Files.exists(textFile) ? Files.readString(textFile, StandardCharsets.UTF_8).trim() : "";
-    }
-
-    private byte[] synthesize(String text) throws IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(piperBaseUrl + "/synthesize"))
-                .timeout(Duration.ofSeconds(piperTimeoutSeconds))
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofByteArray(objectMapper.writeValueAsBytes(Map.of("text", text))))
-                .build();
-        HttpResponse<byte[]> response = localHttpClient.send(request, HttpResponse.BodyHandlers.ofByteArray());
-        if (response.statusCode() < 200 || response.statusCode() >= 300) {
-            throw new IllegalStateException("Piper returned HTTP " + response.statusCode());
-        }
-        byte[] audio = response.body();
-        if (audio == null || audio.length == 0) throw new IllegalStateException("Piper returned no audio.");
-        return audio;
-    }
-
-    private void run(List<String> command, long timeoutSeconds, String safeFailure) throws IOException, InterruptedException {
-        Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
-        CompletableFuture<byte[]> output = CompletableFuture.supplyAsync(() -> {
-            try (var stream = process.getInputStream()) { return stream.readAllBytes(); }
-            catch (IOException exception) { return new byte[0]; }
-        });
-        if (!process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {
-            process.destroyForcibly();
-            throw new ResponseStatusException(HttpStatus.GATEWAY_TIMEOUT, safeFailure + " The local process timed out.");
-        }
-        byte[] log;
-        try { log = output.get(2, TimeUnit.SECONDS); }
-        catch (ExecutionException | TimeoutException exception) {
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, safeFailure);
-        }
-        if (process.exitValue() != 0) {
-            String details = new String(log, StandardCharsets.UTF_8).strip();
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, details.isBlank() ? safeFailure : safeFailure + " " + details.substring(0, Math.min(500, details.length())));
-        }
-    }
-
-    private boolean modelAvailable() {
+    private String run(List<String> command, int timeout, String message) {
         try {
-            HttpRequest request = HttpRequest.newBuilder(URI.create(ollamaBaseUrl + "/api/tags"))
-                    .timeout(Duration.ofSeconds(3)).GET().build();
-            HttpResponse<byte[]> response = localHttpClient.send(request, HttpResponse.BodyHandlers.ofByteArray());
-            if (response.statusCode() < 200 || response.statusCode() >= 300) return false;
-            JsonNode models = objectMapper.readTree(response.body()).path("models");
-            if (!models.isArray()) return false;
-            for (JsonNode model : models) if (ollamaModel.equals(model.path("name").asText())) return true;
-            return false;
-        } catch (Exception unavailable) { return false; }
-    }
-
-    private boolean httpAvailable(String url) {
-        try {
-            HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(3)).GET().build();
-            int status = localHttpClient.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
-            return status >= 200 && status < 300;
-        } catch (Exception unavailable) { return false; }
-    }
-
-    private static boolean commandAvailable(String command) {
-        Path requested;
-        try { requested = Paths.get(command); } catch (RuntimeException invalid) { return false; }
-        if (requested.isAbsolute() || command.contains("/")) return Files.isExecutable(requested);
-        String path = System.getenv("PATH");
-        if (path == null) return false;
-        for (String directory : path.split(java.io.File.pathSeparator)) {
-            if (Files.isExecutable(Paths.get(directory).resolve(command))) return true;
+            Process p = new ProcessBuilder(command).redirectErrorStream(true).start();
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            Thread reader = Thread.ofVirtual().start(() -> { try { p.getInputStream().transferTo(output); } catch (IOException ignored) { } });
+            boolean done = p.waitFor(timeout, TimeUnit.SECONDS);
+            if (!done) { p.destroyForcibly(); p.waitFor(); reader.join(); throw error(HttpStatus.GATEWAY_TIMEOUT, "Voice processing timed out. Please try a shorter recording."); }
+            reader.join();
+            if (p.exitValue() != 0) throw error(HttpStatus.BAD_GATEWAY, message);
+            return output.toString(StandardCharsets.UTF_8);
         }
-        return false;
+        catch (ResponseStatusException e) { throw e; } catch (Exception e) { throw error(HttpStatus.SERVICE_UNAVAILABLE, message); }
     }
-
-    private static String extensionFor(String contentType) {
-        if (contentType == null) return ".webm";
-        String type = contentType.split(";", 2)[0].trim().toLowerCase();
-        return switch (type) {
-            case "audio/ogg" -> ".ogg";
-            case "audio/mp4", "audio/m4a" -> ".m4a";
-            case "audio/wav", "audio/x-wav" -> ".wav";
-            case "audio/mpeg" -> ".mp3";
-            default -> ".webm";
-        };
+    private boolean executable(String path) { try { return Files.isExecutable(Path.of(expand(path))); } catch (Exception e) { return false; } }
+    private boolean regularFile(String path) { try { return Files.isRegularFile(Path.of(expand(path))); } catch (Exception e) { return false; } }
+    private String expand(String value) { if (value == null) return ""; return value.replace("${user.home}", System.getProperty("user.home")).replace("$HOME", System.getProperty("user.home")); }
+    private String trim(String value) { return value.replaceAll("/+$", ""); }
+    private String json(String value) {
+        StringBuilder escaped = new StringBuilder("\"");
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            switch (c) {
+                case '"' -> escaped.append("\\\"");
+                case '\\' -> escaped.append("\\\\");
+                case '\b' -> escaped.append("\\b");
+                case '\f' -> escaped.append("\\f");
+                case '\n' -> escaped.append("\\n");
+                case '\r' -> escaped.append("\\r");
+                case '\t' -> escaped.append("\\t");
+                default -> { if (c < 0x20) escaped.append(String.format("\\u%04x", (int) c)); else escaped.append(c); }
+            }
+        }
+        return escaped.append('"').toString();
     }
-
-    private static void deleteTree(Path directory) {
-        if (directory == null || !Files.exists(directory)) return;
-        try (var files = Files.walk(directory)) {
-            files.sorted(java.util.Comparator.reverseOrder()).forEach(path -> {
-                try { Files.deleteIfExists(path); } catch (IOException ignored) { }
-            });
-        } catch (IOException ignored) { }
+    private boolean isWav(byte[] bytes) {
+        return bytes != null && bytes.length >= 44
+                && bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F'
+                && bytes[8] == 'W' && bytes[9] == 'A' && bytes[10] == 'V' && bytes[11] == 'E';
     }
-
-    private static String stripTrailingSlash(String value) {
-        return value.endsWith("/") ? value.substring(0, value.length() - 1) : value;
-    }
+    private ResponseStatusException error(HttpStatus status, String message) { return new ResponseStatusException(status, message); }
 }

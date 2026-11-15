@@ -29,6 +29,18 @@ ASTRA Health is a Java 21 / Spring Boot 4 service with a PostgreSQL database and
 
 5. Open `http://localhost:5500/login.html`. Use the API Mode checkbox. To view the seeded crew, register a doctor with crew ID `DEMO-CREW`, then sign in. If you register a different crew, restart the backend once to seed that crew's synthetic profiles.
 
+### macOS voice assistant stack
+
+The integrated voice controls are inside the astronaut AI chat. Configure `.env` from `.env.example` (keep your existing `.env`; do not overwrite it) with database credentials and the installed Whisper/Piper paths. Defaults use `http://127.0.0.1:11434` for Ollama and `http://127.0.0.1:5001` for Piper with `en_US-lessac-medium`.
+
+Start the configured local stack from the repository root:
+
+```bash
+./scripts/start-local-voice-stack.sh
+```
+
+The script checks PostgreSQL, the configured Ollama model, Whisper and FFmpeg, reuses Piper if the configured voice is available, and logs services under `~/Library/Logs/astrohealth/`. If the local JWT secret is unset or invalid, it uses a random in-memory secret for that run without editing `.env`; accounts need to sign in again after restart. Press Ctrl+C to stop only processes it started. Open `http://127.0.0.1:5500/login.html`, sign in as an astronaut, open **AI**, allow microphone access, choose **Voice Message** or **Live Conversation**, record, stop, then send. Live Conversation is turn-based: each turn ends before the next recording.
+
 Set `ASTRA_DEMO_DATA_ENABLED=false` outside development. Synthetic astronaut accounts have random, unusable passwords; the doctor roster can view their records only through normal crew authorization.
 
 The existing project has no checked-in Flyway migrations and has Flyway disabled. It uses the existing `spring.jpa.hibernate.ddl-auto=update` schema mechanism; an idempotent startup step removes stale Hibernate enum checks when expanding metric types. The demonstration data initializer is idempotent per crew and adds only profiles explicitly named `DEMO · …` and records with source `SIMULATED`. It does not alter user-submitted measurements. For production schema management, introduce versioned migrations before disabling Hibernate schema updates.
@@ -59,6 +71,8 @@ All routes use the existing bearer-token authentication and crew authorization r
 | `GET /api/v1/doctors/me/astronauts/{id}/exercise-sessions` | Authorized exercise history for a doctor's assigned astronaut. |
 | `GET /api/v1/astronauts/me/health-trends` | Historical aggregates and trend series. |
 | `GET /api/v1/doctors/me/astronauts/{id}/health-trends` | Crew-authorized historical aggregates and trend series. |
+| `GET /api/v1/astronauts/me/ai/voice/status` | Availability of Whisper, FFmpeg, the configured Ollama model, and Piper voice (astronaut role only). |
+| `POST /api/v1/astronauts/me/ai/assistant/voice` | Multipart `audio` upload; transcribes, reuses assistant history, and returns a Piper WAV as `audioBase64`, with `transcription`, `assistantResponse`, message IDs, `audioContentType`, and optional `audioError`. |
 
 The frontend centralizes API calls and errors in `frontend/js/api.js`. `window.ASTRA_API_ORIGIN` or `localStorage.astra_api_origin` can override the backend origin. CORS permits local development origins on `localhost` and `127.0.0.1`.
 

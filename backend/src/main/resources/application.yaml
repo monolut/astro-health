@@ -62,21 +62,19 @@ app:
       model: ${GEMINI_MODEL:}
 
     ollama:
-      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      base-url: ${OLLAMA_BASE_URL:http://127.0.0.1:11434}
       model: ${OLLAMA_MODEL:qwen3.5:4b}
-
   voice:
+    whisper-bin: ${WHISPER_CPP_BIN:}
+    whisper-model: ${WHISPER_MODEL_PATH:}
+    ffmpeg-bin: ${FFMPEG_BIN:/opt/homebrew/bin/ffmpeg}
+    piper-url: ${PIPER_BASE_URL:http://127.0.0.1:5001}
+    piper-voice: ${PIPER_VOICE:en_US-lessac-medium}
     max-upload-bytes: ${VOICE_MAX_UPLOAD_BYTES:15728640}
     max-recording-seconds: ${VOICE_MAX_RECORDING_SECONDS:120}
+    whisper-language: ${WHISPER_LANGUAGE:en}
     temp-directory: ${VOICE_TEMP_DIRECTORY:${java.io.tmpdir}/astrohealth-voice}
-    whisper:
-      command: ${WHISPER_CPP_BIN:whisper-cli}
-      model: ${WHISPER_MODEL_PATH:}
-      threads: ${WHISPER_THREADS:4}
-      timeout-seconds: ${WHISPER_TIMEOUT_SECONDS:180}
-    ffmpeg:
-      command: ${FFMPEG_BIN:ffmpeg}
-      timeout-seconds: ${FFMPEG_TIMEOUT_SECONDS:30}
-    piper:
-      base-url: ${PIPER_BASE_URL:http://127.0.0.1:5000}
-      timeout-seconds: ${PIPER_TIMEOUT_SECONDS:60}
+    whisper-timeout-seconds: ${WHISPER_TIMEOUT_SECONDS:180}
+    whisper-threads: ${WHISPER_THREADS:4}
+    ffmpeg-timeout-seconds: ${FFMPEG_TIMEOUT_SECONDS:30}
+    piper-timeout-seconds: ${PIPER_TIMEOUT_SECONDS:60}
