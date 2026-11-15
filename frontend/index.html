@@ -12,6 +12,7 @@
         {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
     </script>
     <link rel="stylesheet" href="css/global-layout.css">
+    <link rel="stylesheet" href="css/dashboard-design-system.css">
 </head>
 <body class="is-dashboard">
 <aside aria-label="Navigare principală">
@@ -108,6 +109,15 @@
             </a>
         </section>
 
+        <section class="dashboard-lone-wolf panel-box" id="astronautCrewProtocol" aria-labelledby="loneWolfDashboardTitle" hidden>
+            <div class="dashboard-panel-heading"><div><span class="section-kicker">COORDONARE ECHIPAJ</span><h2 id="loneWolfDashboardTitle">Lone Wolf Protocol</h2></div><span id="astronautProtocolStatus" class="lwp-pill">Se încarcă…</span></div>
+            <p id="astronautCrewSituation" class="panel-description" role="status">Se încarcă situația echipajului…</p>
+            <div id="astronautOperationalSummary" class="astronaut-protocol-summary"></div>
+            <div class="astronaut-protocol-grid"><section><h3>Sarcinile mele</h3><div id="astronautProtocolTasks" role="status">Se încarcă sarcinile…</div></section><section><h3>Actualizări de program</h3><div id="astronautScheduleUpdates" role="status">Se încarcă actualizările…</div></section></div>
+            <section><h3>Alerte operaționale</h3><div id="astronautProtocolAlerts" role="status"></div></section>
+            <small id="astronautAIStatus" class="dashboard-protocol-note"></small>
+        </section>
+
         <section class="dashboard-nasa panel-box" id="dashboardNasaWidget" aria-labelledby="nasaHeading">
             <div class="nasa-icon" aria-hidden="true">☄</div>
             <div class="nasa-summary-copy">
@@ -127,6 +137,7 @@
 <script src="js/api.js"></script>
 <script src="js/app.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/lone-wolf-astronaut.js"></script>
 <script src="js/nasa.js"></script>
 <script src="js/global-header.js"></script>
 <script type="module" src="js/dashboard-preview.js"></script>

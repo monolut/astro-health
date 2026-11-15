@@ -123,12 +123,19 @@ public class ChatService {
             throw new ResourceNotFoundException("Conversation participant not found");
     }
     private boolean isCurrentlyAssigned(Conversation c) {
+        if (c.getDoctor() == null || c.getAstronaut() == null) return false;
         return userRepository.findByAstronaut_IdAndRole(c.getAstronaut().getId(), UserRole.ASTRONAUT)
                 .map(au -> au.getCrewId() != null && au.getCrewId().equals(c.getDoctor().getCrewId()))
                 .orElse(false);
     }
     private ConversationResponse conversationDto(Conversation c) {
-        return new ConversationResponse(c.getId(), c.getAstronaut().getId(), c.getAstronaut().getFullName(), c.getDoctor().getId(), c.getCreatedAt(), NOTICE);
+        ChatMessage latest = messageRepository.findFirstByConversation_IdOrderByCreatedAtDescIdDesc(c.getId()).orElse(null);
+        User reader = currentUser();
+        return new ConversationResponse(c.getId(), c.getAstronaut().getId(), c.getAstronaut().getFullName(),
+                c.getDoctor().getId(), c.getCreatedAt(), NOTICE, c.getDoctor().getEmail(),
+                c.getAstronaut().getMissionName(), latest == null ? null : latest.getContent(),
+                latest == null ? null : latest.getCreatedAt(),
+                messageRepository.countByConversation_IdAndSender_IdNotAndReadAtIsNull(c.getId(), reader.getId()));
     }
     private ChatMessageResponse messageDto(ChatMessage m) {
         return new ChatMessageResponse(m.getId(), m.getConversation().getId(), m.getSender().getId(), m.getSender().getRole(), m.getContent(), m.getCreatedAt(), m.getReadAt());

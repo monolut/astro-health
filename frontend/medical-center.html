@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="css/nasa.css">
     <link rel="stylesheet" href="css/global-layout.css">
     <link rel="stylesheet" href="css/medical-center.css">
+    <link rel="stylesheet" href="css/dashboard-design-system.css">
 </head>
 <body class="medical-console">
 <aside><ul class="nav-links"></ul></aside>
@@ -61,15 +62,10 @@
             </article>
             <article class="medical-card medical-comms-card">
                 <div class="medical-heading"><div><span class="medical-section-kicker">LEGĂTURĂ CU ECHIPAJUL</span><h2>Comunicări</h2><p class="medical-muted">Conversații partajate prin serviciul de chat al aplicației.</p></div><a class="medical-button" href="messages.html">Deschide chatul <span aria-hidden="true">↗</span></a></div>
-                <p id="messagesStatus" class="medical-muted" role="status">Se încarcă conversațiile…</p>
-                <div id="openConversationControls" class="medical-open-conversation" hidden><h3 class="crew-list-heading">Membri ai echipajului</h3></div>
-                <div id="conversationList" class="medical-conversation-list" aria-label="Membri ai echipajului și conversații"></div>
-                <div class="medical-chat-panel">
-                    <h3 id="conversationTitle">Selectează o conversație</h3>
-                    <div id="chatNotice" class="message-notice" hidden></div>
-                    <button id="loadOlderMessages" class="medical-button" type="button" hidden>Încarcă mesaje anterioare</button>
-                    <div id="messageList" class="message-list" aria-live="polite"><span class="medical-muted">Mesajele vor apărea aici.</span></div>
-                    <form id="messageComposeForm" class="message-compose" hidden><textarea id="messageInput" maxlength="5000" required placeholder="Scrie un mesaj…"></textarea><button type="submit" class="medical-button">Trimite</button></form>
+                <div class="medical-chat-launch">
+                    <span class="medical-section-kicker">DOCTOR–ASTRONAUT CHANNEL</span>
+                    <p>Deschide comunicările securizate pentru a selecta un membru al echipajului, citi istoricul și trimite un mesaj.</p>
+                    <a class="medical-button" href="messages.html">Deschide comunicările <span aria-hidden="true">↗</span></a>
                 </div>
             </article>
         </section>
@@ -92,7 +88,6 @@
 <script src="js/nasa.js"></script>
 <script src="js/medical-portal.js"></script>
 <script src="js/medical-center.js"></script>
-<script src="js/messages.js"></script>
 <script src="js/global-header.js"></script>
 </body>
 </html>

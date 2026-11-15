@@ -62,10 +62,6 @@ All routes use the existing bearer-token authentication and crew authorization r
 
 The frontend centralizes API calls and errors in `frontend/js/api.js`. `window.ASTRA_API_ORIGIN` or `localStorage.astra_api_origin` can override the backend origin. CORS permits local development origins on `localhost` and `127.0.0.1`.
 
-## Local ASTRO voice
-
-ASTRO supports astronaut voice messages and manual turn-by-turn spoken conversations using local whisper.cpp, FFmpeg, the existing Ollama assistant, and Piper TTS. Install/configure the local models and services with the [macOS voice setup guide](docs/VOICE_SETUP_GUIDE.md); copy `.env.example` to `.env` and keep local credentials out of git. The speech models and binaries are not bundled, so voice readiness requires completing that setup.
-
 ## NASA space weather and research integration
 
 NASA records are a separate domain from astronaut `HealthMetric` records. DONKI events are not used to infer a person's radiation dose, and OSDR study metadata is not treated as live telemetry or a diagnosis.
